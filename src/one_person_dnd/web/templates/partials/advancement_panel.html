@@ -1,0 +1,16 @@
+<section id="advancement-panel" class="sheet-panel">
+  <div class="panel-section__title">{{ t('advancement.title') }}</div>
+  {% if advancement_view.level %}<div class="muted">{{ t('advancement.level', level=advancement_view.level, pb=advancement_view.pb) }}</div>{% endif %}
+  {% if advancement_view.at_cap %}<p class="muted">{{ t('advancement.at_cap') }}</p>
+  {% elif advancement_view.eligible %}
+    <details class="advanced advanced--spaced"><summary>{{ t('advancement.request') }}</summary>
+      <p class="muted">{{ t('advancement.policy') }}</p>
+      <form class="form" hx-post="/character/advancement/request" hx-target="#character-panel" hx-indicator="#advancement-saving">
+        <label class="label">{{ t('advancement.thread') }}<select class="input" name="thread_id" required>{% for thread in advancement_view.eligible %}<option value="{{ thread.id }}">{{ thread.title }}</option>{% endfor %}</select></label>
+        <label class="label"><input type="checkbox" name="confirmed" value="yes" required> {{ t('advancement.confirm') }}</label>
+        <button class="btn" type="submit">{{ t('advancement.request') }}</button>
+        <span id="advancement-saving" class="htmx-indicator spinner form-status" role="status" aria-live="polite">{{ t('advancement.wait') }}</span>
+      </form>
+    </details>
+  {% else %}<p class="muted">{{ t('advancement.empty') }}</p>{% endif %}
+</section>

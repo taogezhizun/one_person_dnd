@@ -1,7 +1,9 @@
 import unittest
+from unittest.mock import MagicMock, patch
 
 from one_person_dnd.config import LLMConfig
 from one_person_dnd.llm.client import (
+    LLMClientError,
     OpenAICompatClient,
     create_llm_client,
     redact_llm_error_body,
@@ -48,6 +50,153 @@ class TestOpenAICompatClient(unittest.TestCase):
         self.assertIsInstance(c, OpenAICompatClient)
         self.assertEqual(c._endpoint(), "https://api.deepseek.com/v1/chat/completions")
         self.assertEqual(c._headers()["Authorization"], "Bearer k")
+
+    def test_unexpected_response_does_not_echo_provider_payload(self) -> None:
+        response = MagicMock()
+        response.json.return_value = {"debug": {"Authorization": "Bearer private-example-key"}, "large": "x" * 10000}
+        client = OpenAICompatClient(LLMConfig(base_url="http://example.test/v1", api_key="", model="m"))
+        with patch("one_person_dnd.llm.client.httpx.Client") as transport:
+            transport.return_value.__enter__.return_value.post.return_value = response
+            with self.assertRaises(LLMClientError) as caught:
+                client.chat([])
+        self.assertIn("Unexpected LLM response shape", str(caught.exception))
+        self.assertNotIn("private-example-key", str(caught.exception))
+        self.assertLess(len(str(caught.exception)), 120)
+
+    def test_semantic_judge_clones_only_official_known_deepseek_without_changing_profile(self) -> None:
+        cfg = LLMConfig(provider="deepseek", base_url="https://api.deepseek.com/v1", api_key="test-key",
+                        model="deepseek-chat", temperature=0.7, top_p=0.4, max_tokens=1600)
+        original = OpenAICompatClient(cfg)
+        judge = original.for_semantic_judge()
+        self.assertIsNot(judge, original)
+        self.assertEqual(judge.model_name, "deepseek-flash")
+        self.assertEqual(judge._cfg.max_tokens, 16384)
+        self.assertIsNone(judge._cfg.temperature)
+        self.assertIsNone(judge._cfg.top_p)
+        self.assertEqual(original._cfg, cfg)
+        self.assertEqual(original.model_name, "deepseek-chat")
+        self.assertEqual(original.transport_attempts, 0)
+        for model in ("deepseek-flash", "deepseek-v4-pro"):
+            native = OpenAICompatClient(LLMConfig(provider="deepseek", base_url=cfg.base_url, api_key="test-key",
+                                                 model=model, max_tokens=32768))
+            self.assertEqual(native.for_semantic_judge().model_name, model)
+            self.assertEqual(native.for_semantic_judge()._cfg.max_tokens, 32768)
+
+    def test_semantic_judge_does_not_override_router_custom_or_unrecognized_models(self) -> None:
+        variants = [
+            ("deepseek", "http://api.deepseek.com/v1", "deepseek-chat"),
+            ("deepseek", "https://api.deepseek.com.evil.test/v1", "deepseek-chat"),
+            ("deepseek", "https://api.deepseek.com@router.test/v1", "deepseek-chat"),
+            ("deepseek", "https://user@api.deepseek.com/v1", "deepseek-chat"),
+            ("deepseek", "https://api.deepseek.com:444/v1", "deepseek-chat"),
+            ("deepseek", "https://api.deepseek.com/v1?route=custom", "deepseek-chat"),
+            ("deepseek", "https://api.deepseek.com/v1#fragment", "deepseek-chat"),
+            ("deepseek", "https://api.deepseek.com/router", "deepseek-chat"),
+            ("deepseek", "https://router.test/v1", "deepseek-chat"),
+            ("openai_compat", "https://api.deepseek.com/v1", "deepseek-chat"),
+            ("deepseek", "https://api.deepseek.com/v1", "deepseek-future-model"),
+            ("deepseek", "https://api.deepseek.com/v1", "custom-model"),
+        ]
+        for provider, endpoint, model in variants:
+            with self.subTest(provider=provider, endpoint=endpoint, model=model):
+                client = OpenAICompatClient(LLMConfig(provider=provider, base_url=endpoint, api_key="", model=model))
+                self.assertIs(client.for_semantic_judge(), client)
+
+    def test_judge_payload_has_explicit_thinking_without_retaining_reasoning_text(self) -> None:
+        response = MagicMock()
+        response.json.return_value = {"model": "deepseek-flash", "usage": {"prompt_tokens": 12, "completion_tokens": 20},
+            "choices": [{"message": {"content": '{"decision":"pass"}', "reasoning_content": "private reasoning"}}]}
+        client = OpenAICompatClient(LLMConfig(provider="deepseek", base_url="https://api.deepseek.com/v1",
+                                  api_key="test-key", model="deepseek-reasoner")).for_semantic_judge()
+        with patch("one_person_dnd.llm.client.httpx.Client") as transport:
+            post = transport.return_value.__enter__.return_value.post
+            post.return_value = response
+            self.assertEqual(client.chat_bounded([], timeout_seconds=5), '{"decision":"pass"}')
+            payload = post.call_args.kwargs["json"]
+        self.assertEqual(payload["model"], "deepseek-flash")
+        self.assertEqual(payload["thinking"], {"type": "enabled"})
+        self.assertEqual(payload["reasoning_effort"], "high")
+        self.assertEqual(payload["max_tokens"], 16384)
+        self.assertNotIn("temperature", payload)
+        self.assertNotIn("top_p", payload)
+        self.assertEqual(client.last_response_model, "deepseek-flash")
+        self.assertEqual(client.last_usage, {"prompt_tokens": 12, "completion_tokens": 20})
+        self.assertNotIn("private reasoning", repr({k: v for k, v in client.__dict__.items() if k != "_cfg"}))
+
+    def test_legacy_chat_keeps_sampling_and_metadata_cannot_echo_secrets(self) -> None:
+        response = MagicMock()
+        response.json.return_value = {"model": "Bearer sk-private-example-secret", "choices": [{"message": {"content": "ok"}}]}
+        cfg = LLMConfig(provider="deepseek", base_url="https://api.deepseek.com/v1", api_key="test-key",
+                        model="deepseek-chat", temperature=0.5, top_p=0.8, max_tokens=1600)
+        client = OpenAICompatClient(cfg)
+        with patch("one_person_dnd.llm.client.httpx.Client") as transport:
+            post = transport.return_value.__enter__.return_value.post
+            post.return_value = response
+            self.assertEqual(client.chat([]), "ok")
+            payload = post.call_args.kwargs["json"]
+            self.assertEqual(payload["temperature"], 0.5)
+            self.assertEqual(payload["top_p"], 0.8)
+            self.assertEqual(payload["max_tokens"], 1600)
+            self.assertNotIn("thinking", payload)
+            self.assertNotIn("reasoning_effort", payload)
+            self.assertIsNone(client.last_response_model)
+            response.json.return_value["model"] = "deepseek-flash"
+            client.chat_bounded([], timeout_seconds=5)
+            self.assertEqual(client.last_response_model, "deepseek-flash")
+            post.side_effect = TimeoutError("stopped")
+            with self.assertRaises(LLMClientError):
+                client.chat_bounded([], timeout_seconds=5)
+            self.assertIsNone(client.last_response_model)
+            self.assertEqual(client.last_usage, {})
+
+    def test_observed_judge_clone_preserves_chapter_type_and_shared_call_counter(self) -> None:
+        from scripts.playtest_chapter import ChapterClient
+
+        client = ChapterClient(LLMConfig(provider="deepseek", base_url="https://api.deepseek.com/v1",
+                                         api_key="test-key", model="deepseek-chat"))
+        judge = client.for_semantic_judge()
+        self.assertIsInstance(judge, ChapterClient)
+        self.assertIs(judge.calls, client.calls)
+        self.assertEqual(judge.model_name, "deepseek-flash")
+        self.assertEqual(client.model_name, "deepseek-chat")
+        with patch.object(judge.client, "chat_bounded", return_value="ok") as call:
+            judge.client.last_usage = {"prompt_tokens": 3}
+            judge.client.last_response_model = "deepseek-flash"
+            self.assertEqual(judge.chat_bounded([], timeout_seconds=5), "ok")
+            self.assertEqual(call.call_count, 1)
+        self.assertEqual(len(client.calls), 1)
+        self.assertEqual(client.calls[0]["usage"], {"prompt_tokens": 3})
+        self.assertEqual(judge.last_response_model, "deepseek-flash")
+
+    def test_finish_reason_is_safe_and_recorded_for_empty_or_null_content(self) -> None:
+        response = MagicMock()
+        data = {"model": "deepseek-flash", "usage": {"completion_tokens": 16384},
+                "choices": [{"finish_reason": "length", "message": {"content": "", "reasoning_content": "private reasoning"}}]}
+        response.json.return_value = data
+        client = OpenAICompatClient(LLMConfig(base_url="https://api.deepseek.com/v1", api_key="test", model="m"))
+        with patch("one_person_dnd.llm.client.httpx.Client") as transport:
+            post = transport.return_value.__enter__.return_value.post
+            post.return_value = response
+            self.assertEqual(client.chat_bounded([], timeout_seconds=5), "")
+            self.assertEqual(client.last_finish_reason, "length")
+            data["choices"][0]["message"]["content"] = None
+            with self.assertRaises(LLMClientError):
+                client.chat_bounded([], timeout_seconds=5)
+            self.assertEqual(client.last_finish_reason, "length")
+            self.assertEqual(client.last_usage, {"completion_tokens": 16384})
+            data["choices"][0]["message"]["content"] = "ok"
+            for reason in ("Bearer sk-private-example-key", {"secret": "private"}, None):
+                data["choices"][0]["finish_reason"] = reason
+                client.chat_bounded([], timeout_seconds=5)
+                self.assertIsNone(client.last_finish_reason)
+            data["choices"][0]["finish_reason"] = "stop"
+            client.chat_bounded([], timeout_seconds=5)
+            self.assertEqual(client.last_finish_reason, "stop")
+            post.side_effect = TimeoutError("stopped")
+            with self.assertRaises(LLMClientError):
+                client.chat_bounded([], timeout_seconds=5)
+            self.assertIsNone(client.last_finish_reason)
+        self.assertNotIn("private reasoning", repr({key: value for key, value in client.__dict__.items() if key != "_cfg"}))
 
 
 class TestRedactLLMErrorBody(unittest.TestCase):

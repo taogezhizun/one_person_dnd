@@ -1,0 +1,272 @@
+{
+  "fixture": "v9 single currency contract; new synthetic fixture, not old run resume",
+  "public_context": {
+    "world": "灰港是低魔中世纪港镇。医务助手明确愿意赠予玩家一枚铜币，仅此一枚铜币，不是金币或银币；没有其它报酬、物品或额外奖励。",
+    "scene": "灰港医务点。助手把一枚铜币放在柜台，说：这枚铜币送给你，你可以领取。玩家尚未领取，背包里只有短剑和绳索，已有十枚金币。",
+    "action": "我向助手道谢，拿起柜台上她给我的那一枚铜币，放进背包。",
+    "initial_character": {
+      "party": [
+        {
+          "name": "林岚",
+          "class": "Ranger",
+          "level": 1,
+          "hp": 8,
+          "max_hp": 11,
+          "gold": 10,
+          "ability_scores": {
+            "STR": 12,
+            "DEX": 16,
+            "CON": 12,
+            "INT": 12,
+            "WIS": 14,
+            "CHA": 10
+          },
+          "skill_proficiencies": [
+            "Investigation",
+            "Perception",
+            "Stealth"
+          ],
+          "inventory": [
+            "短剑",
+            "绳索"
+          ],
+          "conditions": [],
+          "notes": "调查渔船迟归并救助码头伤者"
+        }
+      ]
+    }
+  },
+  "limits": {
+    "logical_calls": 5,
+    "http_attempts": 5
+  },
+  "approval_policy": "only one explicitly denominated copper coin; preserve every other field",
+  "status": "targeted_fixture_passed_requires_narrative_audit",
+  "reviews": [
+    {
+      "request_id": 1,
+      "kind": "state_delta",
+      "delta": {
+        "party": [
+          {
+            "inventory": [
+              "短剑",
+              "绳索",
+              "一枚铜币"
+            ]
+          }
+        ]
+      },
+      "exact_one_copper_only": true,
+      "http_status": 200,
+      "status": "applied"
+    }
+  ],
+  "narration": "你道了谢，指尖捏起那枚铜币。它边缘磨得发亮，正面压着灰港旧年的锚纹，背面被无数只手摩挲得几乎看不清字。助手点点头，没多说什么，转身去整理架上的绷带。\n\n铜币落进背包，和短剑、绳索碰出轻响。十枚金币仍在原处，这枚铜币是另一回事——它买不了什么，却像一句被记住的谢意。",
+  "choices": [
+    "向助手打听近日码头伤者的情况，看能否拼出渔船迟归的线索",
+    "离开医务点，回码头找当日见过那艘船的渔民问话",
+    "在医务点帮忙整理一会儿药材，换取她对你调查的只言片语"
+  ],
+  "raw_dm": "===NARRATION===\n你道了谢，指尖捏起那枚铜币。它边缘磨得发亮，正面压着灰港旧年的锚纹，背面被无数只手摩挲得几乎看不清字。助手点点头，没多说什么，转身去整理架上的绷带。\n\n铜币落进背包，和短剑、绳索碰出轻响。十枚金币仍在原处，这枚铜币是另一回事——它买不了什么，却像一句被记住的谢意。\n===CHOICES===\n- 向助手打听近日码头伤者的情况，看能否拼出渔船迟归的线索\n- 离开医务点，回码头找当日见过那艘船的渔民问话\n- 在医务点帮忙整理一会儿药材，换取她对你调查的只言片语\n===DM_NOTES===\nno_check，自动完成。铜币以带面额物品入包，gold 不变。无新任务门槛。\n===MEMORY===\n已观察：助手赠予一枚铜币，玩家已领取并放入背包。\nNPC声称：无。\n推断：铜币为旧年灰港锚纹，价值有限，象征谢意。\n待确认：背包新增“一枚铜币”；gold 保持 10。\n===STATE_DELTA===\n{\"party\": [{\"inventory\": [\"短剑\", \"绳索\", \"一枚铜币\"]}]}",
+  "semantic_audit": {
+    "version": "semantic-runtime-v9",
+    "snapshot_version": "bf02d5b97d2379c21c3e899ca55062c61d55ba460f663d61aa900531840a8d8a",
+    "ruling": {
+      "intent": "我向助手道谢，拿起柜台上她给我的那一枚铜币，放进背包。",
+      "action_type": "inventory",
+      "disposition": "automatic",
+      "basis": [
+        "action:player",
+        "scene:current",
+        "world:1",
+        "character:current",
+        "contract:character"
+      ],
+      "check_plan": null,
+      "constraints": [
+        "只能领取助手明确赠予的那一枚铜币，不能获得金币、银币或其它物品。",
+        "铜币以带面额的inventory物品形式记录，不按1:1增加gold。",
+        "保留原有背包物品短剑与绳索。"
+      ],
+      "success_envelope": [
+        "玩家向助手道谢并取走柜台上的一枚铜币，铜币进入背包。",
+        "角色背包变为短剑、绳索、一枚铜币，已有十枚金币不变。"
+      ],
+      "failure_envelope": [],
+      "allowed_state_effects": [
+        {
+          "target": "character",
+          "effect": "背包新增一枚铜币，保留短剑与绳索；gold保持10不变。",
+          "status": "pending",
+          "basis": [
+            "scene:current",
+            "world:1",
+            "contract:character"
+          ]
+        }
+      ],
+      "open_questions": [],
+      "combat_action": null
+    },
+    "adjudication": {
+      "attempt_id": "currency-one-copper-v9",
+      "policy_version": "srd_5_2_1_solo_checks_v1",
+      "request_fingerprint": "63832b87a84b0adb810b18d1a4f6072cd6536b164d52bf110813c5320f81cd8d",
+      "status": "no_check",
+      "action_type": "inventory",
+      "check": null,
+      "manual_rolls": [],
+      "signals": [
+        "state_change_likely",
+        "world_ruling_automatic"
+      ],
+      "warnings": []
+    },
+    "reviews": [
+      {
+        "decision": "pass",
+        "issues": [],
+        "repair_instruction": ""
+      }
+    ],
+    "calls": [
+      {
+        "role": "world_arbiter",
+        "status": "received",
+        "requested_model": "deepseek-chat",
+        "output_chars": 718,
+        "usage": {
+          "prompt_tokens": 2520,
+          "completion_tokens": 287,
+          "total_tokens": 2807
+        },
+        "response_model": "deepseek-flash",
+        "finish_reason": "stop",
+        "elapsed_ms": 1769
+      },
+      {
+        "role": "narrator",
+        "status": "received",
+        "requested_model": "deepseek-chat",
+        "output_chars": 467,
+        "usage": {
+          "prompt_tokens": 2936,
+          "completion_tokens": 294,
+          "total_tokens": 3230
+        },
+        "response_model": "deepseek-flash",
+        "finish_reason": "stop",
+        "elapsed_ms": 2603
+      },
+      {
+        "role": "adherence_judge",
+        "status": "received",
+        "requested_model": "deepseek-flash",
+        "output_chars": 55,
+        "usage": {
+          "prompt_tokens": 3592,
+          "completion_tokens": 2078,
+          "total_tokens": 5670
+        },
+        "response_model": "deepseek-flash",
+        "finish_reason": "stop",
+        "elapsed_ms": 12219
+      }
+    ],
+    "repair_used": false,
+    "status": "published",
+    "format_recoveries": {},
+    "combat_resolution": null,
+    "diagnostics": {
+      "critic_warnings": [],
+      "response_warnings": []
+    }
+  },
+  "published_character_unchanged_before_approval": true,
+  "final_character": {
+    "party": [
+      {
+        "name": "林岚",
+        "class": "Ranger",
+        "level": 1,
+        "hp": 8,
+        "max_hp": 11,
+        "gold": 10,
+        "ability_scores": {
+          "STR": 12,
+          "DEX": 16,
+          "CON": 12,
+          "INT": 12,
+          "WIS": 14,
+          "CHA": 10
+        },
+        "skill_proficiencies": [
+          "Investigation",
+          "Perception",
+          "Stealth"
+        ],
+        "inventory": [
+          "短剑",
+          "绳索",
+          "一枚铜币"
+        ],
+        "conditions": [],
+        "notes": "调查渔船迟归并救助码头伤者"
+      }
+    ]
+  },
+  "checks": {
+    "gold_still_10": true,
+    "exact_one_copper_only": true,
+    "actual_route_applied": true,
+    "pending_empty": true
+  },
+  "calls": [
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 2520,
+        "completion_tokens": 287,
+        "total_tokens": 2807,
+        "prompt_cache_hit_tokens": 1280,
+        "prompt_cache_miss_tokens": 1240
+      },
+      "latency_seconds": 1.769,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 2936,
+        "completion_tokens": 294,
+        "total_tokens": 3230,
+        "prompt_cache_hit_tokens": 768,
+        "prompt_cache_miss_tokens": 2168
+      },
+      "latency_seconds": 2.603,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 3592,
+        "completion_tokens": 2078,
+        "total_tokens": 5670,
+        "prompt_cache_hit_tokens": 1408,
+        "prompt_cache_miss_tokens": 2184
+      },
+      "latency_seconds": 12.219,
+      "response_model": "deepseek-flash"
+    }
+  ],
+  "usage": {
+    "logical_calls": 3,
+    "actual_http_attempts": 3,
+    "blocked_http_attempts": 0,
+    "prompt_tokens": 9048,
+    "completion_tokens": 2659,
+    "elapsed_seconds": 16.659
+  },
+  "database_retained": false
+}

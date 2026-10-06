@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import ipaddress
+import os
 import threading
 import time
 import webbrowser
@@ -55,7 +56,12 @@ def main(argv: list[str] | None = None) -> int:
     server_cfg = load_server_config(paths.config_path)
 
     host = (args.host or server_cfg.host).strip()
-    port = int(args.port) if args.port is not None else int(server_cfg.port)
+    try:
+        port = int(args.port) if args.port is not None else int(os.environ.get("PORT", server_cfg.port))
+        if not 1 <= port <= 65535:
+            raise ValueError
+    except (ValueError, TypeError):
+        parser.error("--port / PORT must be an integer between 1 and 65535")
     open_browser = server_cfg.open_browser and (not args.no_browser)
     if not _is_loopback_host(host) and not args.allow_non_loopback:
         parser.error(

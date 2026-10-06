@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import logging
 import math
 import sqlite3
@@ -19,8 +20,13 @@ from one_person_dnd.agents.context_curator import ContextCuratorAgent
 from one_person_dnd.agents.continuity_critic import ContinuityCriticAgent
 from one_person_dnd.agents.dungeon_master import DungeonMasterAgent
 from one_person_dnd.agents.response_evaluator import ResponseEvaluatorAgent
+from one_person_dnd.agents.proposal_guard import (
+    ProposalGuardAgent,
+    load_guard_report,
+    suppress_guarded_proposals,
+)
 from one_person_dnd.agents.state_keeper import StateKeeperAgent
-from one_person_dnd.config import MemoryConfig
+from one_person_dnd.config import HarnessConfig, MemoryConfig
 from one_person_dnd.context.selection import select_recent_turn_messages
 from one_person_dnd.db.repos import adjudication_records, turn_logs
 from one_person_dnd.domain.actions import ActionAssessment, PlayerAction
@@ -84,14 +90,21 @@ class TurnPipeline:
         response_evaluator: ResponseEvaluatorAgent | None = None,
         state_keeper: StateKeeperAgent | None = None,
         adjudicator: ActionAdjudicator | None = None,
+        proposal_guard: ProposalGuardAgent | None = None,
+        harness_config: HarnessConfig | None = None,
+        combat_engine=None,
     ) -> None:
         self.action_judge = action_judge or ActionJudgeAgent()
         self.context_curator = context_curator or ContextCuratorAgent()
         self.dm = DungeonMasterAgent(dm_client)
+        self.dm_client = dm_client
+        self.harness_config = harness_config
+        self.combat_engine = combat_engine
         self.critic = critic or ContinuityCriticAgent()
         self.response_evaluator = response_evaluator or ResponseEvaluatorAgent()
         self.state_keeper = state_keeper or StateKeeperAgent()
         self.adjudicator = adjudicator
+        self.proposal_guard = proposal_guard or ProposalGuardAgent()
         self._generation_claim_lease_seconds = _generation_claim_lease_seconds(dm_client)
         self._active_claims: dict[tuple[int, str], str] = {}
 
@@ -291,6 +304,14 @@ class TurnPipeline:
         state_block: str = "",
         cheat_prompt: str = "",
     ) -> TurnResult:
+        if self.harness_config is not None and self.harness_config.enabled:
+            for event, payload in self.run_reviewed_events(
+                conn, action=action, memory_cfg=memory_cfg,
+                state_block=state_block, cheat_prompt=cheat_prompt,
+            ):
+                if event == "final":
+                    return payload
+            raise RuntimeError("reviewed turn ended without a result")
         prepared = self.prepare_turn(
             conn,
             action=action,
@@ -305,10 +326,16 @@ class TurnPipeline:
             dm_raw, _repaired = self.dm.run_non_streaming(prepared.messages, repair=True)
             critic_result = self.critic.run(dm_raw, prepared.action_assessment)
             response_result = self.response_evaluator.run(parse_dm_text(dm_raw))
-            if self.critic.should_repair(critic_result.warnings) or self.response_evaluator.should_repair(
-                response_result.warnings
+            guard_report = self._review_proposals(conn, session_id=action.session_id, dm_raw=dm_raw)
+            if (
+                self.critic.should_repair(critic_result.warnings)
+                or self.response_evaluator.should_repair(response_result.warnings)
+                or self.proposal_guard.should_repair(guard_report["warnings"])
             ):
-                repair_warnings = list(critic_result.warnings) + list(response_result.warnings)
+                repair_warnings = (
+                    list(critic_result.warnings) + list(response_result.warnings)
+                    + guard_report["warnings"]
+                )
                 logger.info(
                     "playability_repair_attempt session=%s warnings=%s",
                     action.session_id,
@@ -316,15 +343,15 @@ class TurnPipeline:
                 )
                 if not self.renew_generation_claim(conn, prepared=prepared):
                     raise AdjudicationStoreCorrupt("生成租约已失效，拒绝发起修复请求")
-                dm_raw = self.dm.repair_non_streaming(
-                    prepared.messages,
-                    self._build_playability_repair_prompt(
-                        dm_raw,
-                        critic_warnings=critic_result.warnings,
-                        response_warnings=response_result.warnings,
-                        action_assessment=prepared.action_assessment,
-                    ),
+                repair_prompt = self._build_playability_repair_prompt(
+                    dm_raw,
+                    critic_warnings=critic_result.warnings,
+                    response_warnings=response_result.warnings,
+                    action_assessment=prepared.action_assessment,
                 )
+                if guard_report["warnings"]:
+                    repair_prompt += self.proposal_guard.build_repair_instruction(guard_report["warnings"])
+                dm_raw = self.dm.repair_non_streaming(prepared.messages, repair_prompt)
             return self.persist_dm_output(
                 conn,
                 action=prepared.action,
@@ -344,6 +371,11 @@ class TurnPipeline:
                     prepared.adjudication.attempt_id,
                 )
             raise
+
+    def run_reviewed_events(self, conn: sqlite3.Connection, **kwargs):
+        from one_person_dnd.agents.reviewed_turn import ReviewedTurnRunner
+
+        yield from ReviewedTurnRunner(self).run(conn, **kwargs)
 
     def persist_dm_output(
         self,
@@ -385,6 +417,7 @@ class TurnPipeline:
                 attempt_id=claim_key[1],
                 claim_token=claim_token,
             )
+        guard_report = self._review_proposals(conn, session_id=action.session_id, dm_raw=dm_raw)
         try:
             turn_index, safe_dice_events = self.state_keeper.persist_raw(
                 conn,
@@ -394,6 +427,7 @@ class TurnPipeline:
                 dice_events=dice_events,
                 attempt_id=adjudication.attempt_id if adjudication else None,
                 adjudication_json=adjudication.to_json() if adjudication else None,
+                review_guard_json=json.dumps(guard_report, ensure_ascii=False),
             )
         except Exception as exc:
             if claim_key and claim_token:
@@ -411,7 +445,7 @@ class TurnPipeline:
 
         try:
             critic_result = self.critic.run(dm_raw, action_assessment)
-            dm_struct = parse_dm_text(dm_raw)
+            dm_struct = suppress_guarded_proposals(parse_dm_text(dm_raw), guard_report)
             if "malformed_state_delta" in critic_result.warnings:
                 logger.debug(
                     "critic_suppressed_state_delta session=%s warnings=%s",
@@ -434,7 +468,7 @@ class TurnPipeline:
                 dm_struct=dm_struct,
             )
             conn.commit()
-            critic_warnings = list(critic_result.warnings)
+            critic_warnings = list(dict.fromkeys(list(critic_result.warnings) + guard_report["warnings"]))
             response_warnings = list(response_result.warnings)
         except Exception:
             conn.rollback()
@@ -444,10 +478,10 @@ class TurnPipeline:
                 turn_index,
             )
             try:
-                dm_struct = parse_dm_text(dm_raw)
+                dm_struct = suppress_guarded_proposals(parse_dm_text(dm_raw), guard_report)
             except Exception:
                 dm_struct = DMStructuredResponse(narration=dm_raw, choices=[], dm_notes="", memory_suggestions="")
-            critic_warnings = []
+            critic_warnings = list(guard_report["warnings"])
             response_warnings = []
 
         return TurnResult(
@@ -461,6 +495,19 @@ class TurnPipeline:
             critic_warnings=critic_warnings,
             response_warnings=response_warnings,
         )
+
+    def _review_proposals(self, conn: sqlite3.Connection, *, session_id: int, dm_raw: str) -> dict:
+        try:
+            return dict(self.proposal_guard.run(
+                conn, session_id=session_id, dm=parse_dm_text(dm_raw),
+            ).output)
+        except Exception:
+            logger.exception("proposal_guard_failed session=%s; structured proposals suppressed", session_id)
+            return {
+                "warnings": ["proposal_guard_unavailable"],
+                "state_delta_blocked": True,
+                "thread_updates_blocked": True,
+            }
 
     def _claim_generation_or_wait(
         self,
@@ -560,8 +607,9 @@ class TurnPipeline:
 
     def _completed_result(self, row: dict, assessment: ActionAssessment) -> TurnResult:
         dm_raw = str(row.get("dm_text") or "")
+        guard_report = load_guard_report(row.get("review_guard_json"))
         try:
-            dm_struct = parse_dm_text(dm_raw)
+            dm_struct = suppress_guarded_proposals(parse_dm_text(dm_raw), guard_report)
         except Exception:
             dm_struct = DMStructuredResponse(
                 narration=dm_raw,
@@ -569,19 +617,26 @@ class TurnPipeline:
                 dm_notes="",
                 memory_suggestions="",
             )
-        critic_result = self.critic.run(dm_raw, assessment)
-        response_result = self.response_evaluator.run(dm_struct)
+        semantic_audit = json.loads(row.get("semantic_audit_json") or "{}")
+        if semantic_audit:
+            diagnostics = semantic_audit.get("diagnostics", {})
+            critic_warnings = diagnostics.get("critic_warnings", list(self.critic.run(dm_raw).warnings) + guard_report["warnings"])
+            response_warnings = diagnostics.get("response_warnings", [])
+        else:
+            critic_warnings = list(self.critic.run(dm_raw, assessment).warnings) + guard_report["warnings"]
+            response_warnings = list(self.response_evaluator.run(dm_struct).warnings)
         return TurnResult(
             turn_index=int(row["turn_index"]),
             dm_raw_text=dm_raw,
             dm=dm_struct,
             recalled_world=[],
-            dice_events=list(assessment.dice_events),
+            dice_events=json.loads(row.get("dice_events") or "[]") if semantic_audit.get("combat_resolution") else list(assessment.dice_events),
             recalled_context=[],
             action_assessment=assessment,
-            critic_warnings=list(critic_result.warnings),
-            response_warnings=list(response_result.warnings),
+            critic_warnings=list(dict.fromkeys(critic_warnings)),
+            response_warnings=list(response_warnings),
             replayed=True,
+            semantic_audit=semantic_audit,
         )
 
     def _build_playability_repair_prompt(

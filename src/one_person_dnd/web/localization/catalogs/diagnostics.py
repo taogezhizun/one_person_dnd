@@ -6,6 +6,10 @@ renderers cannot drift.
 """
 
 MESSAGES: dict[str, tuple[str, str]] = {
+    "action.signal.world_ruling_automatic": ("世界裁判：无需检定", "World ruling: no check required"),
+    "action.signal.world_ruling_impossible": ("世界条件不允许", "Not possible under world conditions"),
+    "action.signal.world_ruling_needs_clarification": ("裁定需要补充信息", "The ruling needs more information"),
+    "action.signal.world_ruling_unsupported": ("所需规则暂未支持", "Required rules are not yet supported"),
     "action.type.exploration": ("探索", "Exploration"),
     "action.type.social": ("社交", "Social"),
     "action.type.combat": ("战斗", "Combat"),
@@ -58,6 +62,10 @@ MESSAGES: dict[str, tuple[str, str]] = {
     "critic.malformed_thread_updates": ("剧情线更新建议格式有误", "The proposed plot-thread update is malformed"),
     "critic.adjudication_outcome_conflict": ("DM 叙事与系统检定结果冲突", "The narration conflicts with the resolved check"),
     "critic.unresolved_check_declared": ("角色数据不足时 DM 提前宣布了检定结果", "The DM declared a result before missing character data was supplied"),
+    "critic.unsupported_state_field": ("越界角色变更已拦截，未进入待审队列", "An out-of-scope character change was blocked before review"),
+    "critic.invalid_character_state": ("无效角色数值或物品格式已拦截，未进入待审队列", "Invalid character values or item formats were blocked before review"),
+    "critic.unknown_thread_reference": ("更新引用了当前章节不存在的剧情线，已拦截", "An update referenced a plot thread outside this chapter and was blocked"),
+    "critic.proposal_guard_unavailable": ("提案校验暂不可用，本回合变更建议已拦截", "Proposal validation was unavailable; this turn's changes were blocked"),
     "response.duplicate_choices": ("行动建议重复", "Action suggestions are duplicated"),
     "response.non_actionable_choice": ("行动建议过于笼统", "An action suggestion is too vague"),
     "response.choice_declares_outcome": ("行动建议替玩家宣布结果", "An action suggestion declares the player's outcome"),

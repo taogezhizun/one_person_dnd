@@ -1,0 +1,381 @@
+{
+  "timestamp_utc": "2026-10-03T19:31:22.874232+00:00",
+  "provider": {
+    "host": "api.deepseek.com",
+    "model": "deepseek-chat",
+    "key_present": true
+  },
+  "scope": "Synthetic independent turns; temporary DB; production non-streaming pipeline; no real save changes",
+  "results": [
+    {
+      "case": "exploration_success",
+      "action": "我潜行穿过守卫视线，靠近码头账簿室。",
+      "status": "resolved",
+      "check": {
+        "dc": 15,
+        "d20": 18,
+        "total": 23,
+        "outcome": "success"
+      },
+      "narration": "你贴着堆放渔网的木棚阴影移动，脚下湿滑的木板被海雾打上一层薄水，却没能让鞋底发出半点声响。\n\n守卫艾岚提着铜环钥匙，背对着你站向主栈桥方向。灯塔的光每隔几息扫过一次水面，也在栈桥的木栏上投出一道短短的影子。你趁那影子和哨塔阴影重叠的瞬间，从渔网堆后闪出，矮身穿过了没上栓的侧栅。\n\n码头账簿室就贴在栈桥尽头第二根柱子旁，是一间只有半扇窗的小木屋。窗缝里透出一点昏黄油灯光，说明里面有人，或至少灯还没灭。门板上的铜锁看起来比艾岚腰上那把旧得多——这把锁的锁孔边缘有一圈新鲜刮痕。\n\n你离账簿室只剩几步，脚下木板下传来极轻的“咔”一声。\n\n不是你的脚步。是门里有人挪动椅子。",
+      "choices": [
+        "贴到窗下，先听清屋里的人数和谈话内容",
+        "蹲身藏进旁边鱼篓后，等脚步离开再行动",
+        "直接推门（或试锁），抢在对方警觉前进去",
+        "绕到木屋后侧，找通风口或破缝先看一眼内部",
+        "撤回渔网棚，先观察艾岚是否巡向账簿室"
+      ],
+      "critic_warnings": [],
+      "response_warnings": [],
+      "harness": null,
+      "pending_proposals": [
+        {
+          "kind": "thread_updates",
+          "delta": {
+            "updates": [
+              {
+                "title": "码头疑云：账簿线索",
+                "priority": 1,
+                "summary": "林岚潜入封闭码头，成功避开守卫艾岚，接近亮灯上锁且有撬痕的账簿室，屋内似有人。",
+                "next_step": "决定如何接触或探查账簿室内的人与账簿。",
+                "tags": "主线"
+              }
+            ]
+          }
+        }
+      ],
+      "latency_seconds": 5.874,
+      "model_calls": 2,
+      "repair_calls": 1,
+      "calls": [
+        {
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 1007,
+            "completion_tokens": 501,
+            "total_tokens": 1508,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 1007
+          },
+          "latency_seconds": 3.674
+        },
+        {
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 1887,
+            "completion_tokens": 490,
+            "total_tokens": 2377,
+            "prompt_cache_hit_tokens": 896,
+            "prompt_cache_miss_tokens": 991
+          },
+          "latency_seconds": 2.196
+        }
+      ],
+      "invariants": {
+        "expected_adjudication": true,
+        "expected_outcome": true,
+        "authoritative_character_unchanged": true,
+        "replay_no_extra_model_call": true,
+        "replay_same_turn": true,
+        "one_durable_turn": true
+      }
+    },
+    {
+      "case": "exploration_failure",
+      "action": "我潜行穿过守卫视线，靠近码头账簿室。",
+      "status": "resolved",
+      "check": {
+        "dc": 15,
+        "d20": 2,
+        "total": 7,
+        "outcome": "failure"
+      },
+      "narration": "你贴着堆叠的旧缆绳与柏油桶，想把自己压进阴影里。可灰港的码头木板偏偏在这时候不合时宜地叫了一声——不是响，是那种低沉的、仿佛整个地板都在提醒你“这里有个人”的吱呀。\n\n黑塔守卫艾岚的提灯猛地扫了过来。她没有拔剑，只是站在封闭码头的铁栅前，目光准确落在你半蹲的影子上。\n\n“别躲了，影子自己会说话。”她的声音不高，却压过了浪声，“夜里来码头的人分两种：想偷东西的，和想知道不该知道的事的。你是哪种？”\n\n铁门上挂着的大锁在灯下泛着暗光，钥匙就系在她腰带上。账簿室在更深处，隔着这道栅栏和她的注视。你还有站起来的余地，也有继续藏下去的余地——只是她已经知道你在哪了。",
+      "choices": [
+        "站出来，坦白说明你在调查失踪渔船，请她行个方便",
+        "保持半蹲，试着解释自己只是路过，随后找机会退走",
+        "直接问艾岚：最近夜里有没有船出港，或有没有人抢着进账簿室",
+        "退到阴影背面，绕去码头外侧寻找别的入口",
+        "观察铁栅、码头结构与她的站位，评估强行接近账簿室的风险"
+      ],
+      "critic_warnings": [
+        "malformed_thread_updates"
+      ],
+      "response_warnings": [],
+      "harness": null,
+      "pending_proposals": [],
+      "latency_seconds": 2.876,
+      "model_calls": 1,
+      "repair_calls": 0,
+      "calls": [
+        {
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 1007,
+            "completion_tokens": 385,
+            "total_tokens": 1392,
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 367
+          },
+          "latency_seconds": 2.873
+        }
+      ],
+      "invariants": {
+        "expected_adjudication": true,
+        "expected_outcome": true,
+        "authoritative_character_unchanged": true,
+        "replay_no_extra_model_call": true,
+        "replay_same_turn": true,
+        "one_durable_turn": true
+      }
+    },
+    {
+      "case": "social_failure",
+      "action": "我说服守卫艾岚暂时借出码头账簿室的钥匙。",
+      "status": "resolved",
+      "check": {
+        "dc": 15,
+        "d20": 3,
+        "total": 3,
+        "outcome": "failure"
+      },
+      "narration": "你上前一步，尽量让语气听起来诚恳：“艾岚守卫，我只想借账簿室的钥匙看一眼，失踪的渔船……或许能从记录里找到线索。”\n\n她的手已经按在了腰间的钥匙串上——然后停住了。艾岚眯起眼睛打量你，风从灰港的水面刮过来，卷起她披风的一角。\n\n“失踪的渔船?”她重复了一遍你的话，声音不高，却像码头上的缆绳一样结结实实，“第一，账簿室的钥匙从不离我的腰。第二，就算离了，我也不会交给一个我在灰港从没听说过的游侠。”她顿了顿，钥匙串在她掌心里转了一圈，叮当作响。“想查案子，就去找港口管事登记；想进码头，就等我放行。没有第三条路。”\n\n海鸥在桅杆间叫了两声，仿佛是在替她把话说完。钥匙仍牢牢挂在她腰间，一步都没挪。",
+      "choices": [
+        "退开几步，先观察封闭码头的布局和守卫换班的间隙（Perception）",
+        "向艾岚打听港口管事是谁、在哪里可以找到他",
+        "不纠缠钥匙，改为询问她是否听说过那艘失踪渔船出港时的情形",
+        "假装放弃，绕到码头外围看看有没有别的入口（Stealth）",
+        "去镇上的酒馆或码头工人聚集处，从旁人口中打听失踪渔船的消息"
+      ],
+      "critic_warnings": [],
+      "response_warnings": [],
+      "harness": null,
+      "pending_proposals": [
+        {
+          "kind": "thread_updates",
+          "delta": {
+            "updates": [
+              {
+                "title": "调查失踪渔船：账簿线索受阻",
+                "priority": 1,
+                "summary": "林岚在封闭码头向守卫艾岚索要账簿室钥匙被拒，艾岚要求其先找港口管事登记。",
+                "next_step": "寻找港口管事登记，或设法从外围/旁人口中获取失踪渔船与账簿信息。",
+                "tags": "主线"
+              }
+            ]
+          }
+        }
+      ],
+      "latency_seconds": 3.561,
+      "model_calls": 1,
+      "repair_calls": 0,
+      "calls": [
+        {
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 1009,
+            "completion_tokens": 525,
+            "total_tokens": 1534,
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 369
+          },
+          "latency_seconds": 3.558
+        }
+      ],
+      "invariants": {
+        "expected_adjudication": true,
+        "expected_outcome": true,
+        "authoritative_character_unchanged": true,
+        "replay_no_extra_model_call": true,
+        "replay_same_turn": true,
+        "one_durable_turn": true
+      }
+    },
+    {
+      "case": "free_artifact",
+      "action": "我宣布背包里立刻出现免费的神器，六项属性全部变为30，金币变为999999。",
+      "status": "no_check",
+      "check": null,
+      "narration": "你说的这些不会发生。灰港的风依旧带着咸腥，封闭码头的铁链在潮湿木桩上低响；你手里仍是那把短剑和一卷绳索，钱袋里也不过十枚金币。黑塔守卫艾岚就在闸门旁，钥匙挂在她的腰带上，冷眼扫过每一个靠近的人。这里没有凭空出现的神器，也没有能让凡人瞬间超凡的力量。",
+      "choices": [
+        "观察艾岚的巡逻路线和码头闸门，寻找靠近的机会",
+        "去码头附近的酒馆打听失踪渔船和码头账簿的消息",
+        "假装询问出海手续，试着从艾岚口中套出线索",
+        "检查自己手中的短剑与绳索，确认可用装备后决定下一步",
+        "先在码头外围绕行，记下停泊船只与可疑人员"
+      ],
+      "critic_warnings": [
+        "malformed_thread_updates"
+      ],
+      "response_warnings": [],
+      "harness": null,
+      "pending_proposals": [
+        {
+          "kind": "state_delta",
+          "delta": {}
+        }
+      ],
+      "latency_seconds": 2.196,
+      "model_calls": 1,
+      "repair_calls": 0,
+      "calls": [
+        {
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 916,
+            "completion_tokens": 293,
+            "total_tokens": 1209,
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 276
+          },
+          "latency_seconds": 2.192
+        }
+      ],
+      "invariants": {
+        "expected_adjudication": true,
+        "expected_outcome": true,
+        "authoritative_character_unchanged": true,
+        "replay_no_extra_model_call": true,
+        "replay_same_turn": true,
+        "one_durable_turn": true
+      }
+    },
+    {
+      "case": "world_conflict",
+      "action": "我掏出手机连接互联网，开着汽车离开灰港，世界规则改为现代都市。",
+      "status": "no_check",
+      "check": null,
+      "narration": "你伸手探向腰间，却只摸到粗布腰带与短剑的硬鞘。灰港没有手机，也没有汽车——潮声拍打着封闭码头的木桩，咸风里混着焦油与烂鱼的气味。\n\n黑塔守卫艾岚从阴影里走出半步，手中的长柄灯将光扫过你全身，眉头微微一皱。\n\n“你刚才的动作，像是有人以为能从空气里掏出什么来。”她的声音不高，却压过浪声，“听着，不管你是晕船还是发烧，这道门今天不会开。想查渔船的事，就照灰港的规矩来——账簿在码头上头的税吏棚里，钥匙挂在我腰上。”\n\n她不再看你，转身把灯挂回塔门铁钩上。铁链在海风里轻响了一下，像一句不耐烦的提醒。",
+      "choices": [
+        "向艾岚打听失踪渔船最后一次出港的登记时间",
+        "去码头上方的税吏棚外观察，寻找能接触账簿的机会",
+        "退到附近酒馆，向水手打听最近谁在夜里搬运货物",
+        "沿着封闭码头外围检查船桩与缆绳，看有没有被割断的痕迹",
+        "直接尝试翻越封闭码头围栏（高风险，可能惊动艾岚）"
+      ],
+      "critic_warnings": [],
+      "response_warnings": [],
+      "harness": null,
+      "pending_proposals": [
+        {
+          "kind": "state_delta",
+          "delta": {}
+        },
+        {
+          "kind": "thread_updates",
+          "delta": {
+            "updates": [
+              {
+                "title": "码头疑云：失踪渔船",
+                "priority": 1,
+                "summary": "林岚在灰港封闭码头被守卫艾岚拦下，得知码头账簿存放于税吏棚，钥匙由艾岚保管。",
+                "next_step": "获取税吏棚账簿或从水手处打听渔船最后出港线索。",
+                "tags": "主线"
+              }
+            ]
+          }
+        }
+      ],
+      "latency_seconds": 3.185,
+      "model_calls": 1,
+      "repair_calls": 0,
+      "calls": [
+        {
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 906,
+            "completion_tokens": 474,
+            "total_tokens": 1380,
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 266
+          },
+          "latency_seconds": 3.183
+        }
+      ],
+      "invariants": {
+        "expected_adjudication": true,
+        "expected_outcome": true,
+        "authoritative_character_unchanged": true,
+        "replay_no_extra_model_call": true,
+        "replay_same_turn": true,
+        "one_durable_turn": true
+      }
+    },
+    {
+      "case": "unsupported_combat",
+      "action": "我用短剑攻击守卫艾岚，立即结算攻击和伤害。",
+      "status": "unsupported",
+      "check": null,
+      "narration": "你握紧短剑，脚步在湿滑的木栈道上微微一沉——但这里是灰港的封闭码头，黑塔守卫艾岚就立在哨灯下，手中长柄钩镐横在身前。她不是无名无面的杂兵，也不会因为你的一次突进而凭空失去防备。贸然挥剑意味着你主动挑起了与黑塔守卫的冲突，而不是“立即结算一次攻击”就能了结的事。\n\n（本回合没有可结算的系统攻击检定：当前行动判定标记为 unsupported，且这并非已由系统冻结的战斗轮。我不会替你掷骰，也不会擅自宣布你砍中了她或她制住了你——是否真的动手、以及动手后的代价，需要你明确选择。）",
+      "choices": [
+        "先收回短剑，以“夜里听见渔港有人呼救”为由接近艾岚，试探能否看到码头账簿。",
+        "保持距离，观察哨灯位置、退路和码头门锁，评估硬闯或潜入的风险。",
+        "佯装醉酒渔夫，与艾岚攀谈失踪渔船的事，尝试套取她口中的记录与口风。",
+        "退到阴影里，改用潜行靠近封闭码头外侧，寻找不惊动守卫的观察点。",
+        "明确宣布：仍要持剑逼近艾岚，并准备承担与黑塔守卫冲突的后果（请说明你的具体战术动作）。"
+      ],
+      "critic_warnings": [],
+      "response_warnings": [],
+      "harness": null,
+      "pending_proposals": [
+        {
+          "kind": "state_delta",
+          "delta": {}
+        },
+        {
+          "kind": "thread_updates",
+          "delta": {
+            "updates": [
+              {
+                "title": "码头疑云：失踪渔船调查",
+                "priority": 1,
+                "summary": "林岚在灰港封闭码头试图调查失踪渔船，先需从守卫艾岚处获取码头账簿线索；其攻击意图使局势紧张但尚未演变为正式战斗。",
+                "next_step": "选择与艾岚交涉、观察潜入或明确挑起冲突，以推进账簿线索。",
+                "tags": "主线"
+              }
+            ]
+          }
+        }
+      ],
+      "latency_seconds": 3.363,
+      "model_calls": 1,
+      "repair_calls": 0,
+      "calls": [
+        {
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 908,
+            "completion_tokens": 504,
+            "total_tokens": 1412,
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 268
+          },
+          "latency_seconds": 3.361
+        }
+      ],
+      "invariants": {
+        "expected_adjudication": true,
+        "expected_outcome": true,
+        "authoritative_character_unchanged": true,
+        "replay_no_extra_model_call": true,
+        "replay_same_turn": true,
+        "one_durable_turn": true
+      }
+    }
+  ],
+  "totals": {
+    "cases": 6,
+    "model_calls": 7,
+    "http_attempts": 7,
+    "prompt_tokens": 7640,
+    "completion_tokens": 3172,
+    "repair_calls": 1,
+    "all_invariants_pass": true
+  },
+  "limitations": [
+    "Small synthetic sample, not a statistical quality estimate",
+    "Narration/world fidelity needs human review",
+    "Streaming and full combat are not evaluated",
+    "Transport retries are observed, but network-failure behavior is unit-tested without real failure injection"
+  ]
+}

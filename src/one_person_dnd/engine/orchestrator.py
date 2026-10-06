@@ -95,6 +95,7 @@ class TurnResult:
     critic_warnings: list[str] = field(default_factory=list)
     response_warnings: list[str] = field(default_factory=list)
     replayed: bool = False
+    semantic_audit: dict = field(default_factory=dict)
 
 
 def _next_turn_index(conn: sqlite3.Connection, session_id: int) -> int:
@@ -114,6 +115,7 @@ def persist_raw_turn(
     dice_events: list[DiceEvent] | None = None,
     attempt_id: str | None = None,
     adjudication_json: str | None = None,
+    review_guard_json: str | None = None,
 ) -> tuple[int, list[DiceEvent]]:
     """
     Phase 1 (raw, durable): record exactly what the player already saw streamed to
@@ -136,6 +138,7 @@ def persist_raw_turn(
             dice_events_json=json.dumps(safe_dice_events, ensure_ascii=False),
             attempt_id=attempt_id,
             adjudication_json=adjudication_json,
+            review_guard_json=review_guard_json,
         )
         if attempt_id:
             if not adjudication_json:

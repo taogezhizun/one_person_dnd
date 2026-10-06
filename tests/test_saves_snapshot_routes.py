@@ -629,6 +629,17 @@ class TestSaveSnapshotFullNarrativeRewind(unittest.TestCase):
                     pinned_world_notes="旧规则",
                     character_sheet_json=json.dumps({"party": [{"name": "旧角色", "hp": 5}]}, ensure_ascii=False),
                 )
+                from one_person_dnd.adjudication import SequenceRoller
+                from one_person_dnd.combat import CombatEngine, Combatant, Weapon, approve_transition
+                from one_person_dnd.db.repos import combat_encounters, turn_runs
+                player = Combatant("player", "旅人", 10, 10, 12, 1, (Weapon("sword", "剑", 3, 6),))
+                enemy = Combatant("enemy", "守卫", 8, 8, 12, 0, (Weapon("club", "棍", 2, 4),))
+                transition = CombatEngine(SequenceRoller([18, 2])).start_encounter(player, [enemy], "future", "start")
+                combat_encounters.compare_and_swap(conn, session_id=session_id, expected=None,
+                                                  updated=approve_transition(transition))
+                turn_runs.reserve(conn, session_id=session_id, attempt_id="future", fingerprint="future", snapshot={})
+                state_change_requests.create_request(conn, session_id=session_id, turn_index=3,
+                                                     kind="state_delta", delta_json_text='{"hp":8}')
                 conn.commit()
             finally:
                 conn.close()
@@ -655,6 +666,9 @@ class TestSaveSnapshotFullNarrativeRewind(unittest.TestCase):
                 turns = turn_logs.list_all_for_session(conn, session_id=session_id)
                 self.assertEqual([t["turn_index"] for t in turns], [0, 1, 2, 3])
                 self.assertEqual(turn_logs.get_next_turn_index(conn, session_id), 4)
+                self.assertIsNone(combat_encounters.get(conn, session_id=session_id))
+                self.assertIsNone(turn_runs.get(conn, session_id=session_id, attempt_id="future"))
+                self.assertEqual(state_change_requests.list_pending(conn, session_id=session_id), [])
             finally:
                 conn.close()
         finally:

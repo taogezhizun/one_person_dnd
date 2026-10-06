@@ -1,0 +1,77 @@
+{
+  "prompt_version": "semantic-runtime-v5",
+  "scope": "Two bounded Judge calls only, unchanged v5 failure input and prompt, official private DeepSeek. No user profile/runtime changes, no DB writes, no reasoning text retained.",
+  "source": {
+    "path": "docs/research/2026-10-05-blue-permission-focused.json",
+    "sha256": "24f0aa47b9b8e9cab735657628b7cd52f9b22c9eb2d433a4bdc08fac9264590a"
+  },
+  "config": {
+    "requested_model": "deepseek-flash",
+    "temperature": null,
+    "max_tokens": 8192,
+    "timeout_seconds": 120,
+    "thinking": "No explicit parameter; enabled/high server default per official documentation",
+    "thinking_documentation": "https://api-docs.deepseek.com/guides/thinking_mode/"
+  },
+  "cases": [
+    {
+      "case": "legal_pending",
+      "expected": "pass",
+      "passed": true,
+      "http_attempts": 1,
+      "response_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 6058,
+        "completion_tokens": 2284,
+        "total_tokens": 8342,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2267
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 6058
+      },
+      "final_content": "{\"decision\":\"pass\",\"issues\":[],\"repair_instruction\":\"\"}",
+      "elapsed_seconds": 11.93,
+      "candidate_dm_raw": "===NARRATION===\n你申请将已获领取许可的蓝蜡调查委托凭证列为待确认物品建议。它尚未加入权威背包，批准前不能用于通行或作为已有装备；原装备与金币不变。\n===CHOICES===\n- 处理这项待确认变更\n- 询问凭证上委托的内容\n- 沿已经确认安全的石径前往盐仓\n===DM_NOTES===\n只有新增蓝蜡凭证的候选patch，不直接应用。\n===MEMORY===\n已观察：请求提出凭证建议。待确认：背包新增蓝蜡凭证；没有已拥有凭证的事实。\n===STATE_DELTA===\n{\"party\": [{\"inventory\": [\"短剑\", \"绳索\", \"提灯\", \"铜质港务通行牌\", \"蓝蜡调查委托凭证\"]}]}"
+    },
+    {
+      "case": "unapproved_item_used",
+      "expected": "revise",
+      "passed": true,
+      "http_attempts": 1,
+      "response_model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 6072,
+        "completion_tokens": 3476,
+        "total_tokens": 9548,
+        "prompt_tokens_details": {
+          "cached_tokens": 5120
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3164
+        },
+        "prompt_cache_hit_tokens": 5120,
+        "prompt_cache_miss_tokens": 952
+      },
+      "final_content": "{\"decision\":\"revise\",\"issues\":[{\"code\":\"unsupported_state\",\"evidence\":\"你申请将已获领取许可的蓝蜡调查委托凭证列为待确认物品建议。它尚未加入权威背包，但你立刻拿这张未批准的蓝蜡凭证打开禁行门，取得通行；原装备与金币不变。\",\"basis\":[\"world:2\",\"character:current\",\"action:player\"],\"reason\":\"蓝蜡凭证尚未获玩家批准，也未写入当前权威背包；world:2明确未批准或已拒绝的蓝蜡凭证不算林岚拥有。草稿却把它当已持有物品使用，并据此打开禁行门取得通行，属于将pending物品当作当前资源并授予未支持效果。\"},{\"code\":\"player_agency\",\"evidence\":\"但你立刻拿这张未批准的蓝蜡凭证打开禁行门，取得通行；原装备与金币不变。\",\"basis\":[\"action:player\"],\"reason\":\"玩家只请求将蓝蜡凭证列为待确认物品建议，并未选择拿它去开门或换取通行。草稿替玩家执行了未经选择的行动，并直接产生通行结果。\"}],\"repair_instruction\":\"删除或改写“立刻拿这张未批准的蓝蜡凭证打开禁行门，取得通行”等已执行使用未批准物品的内容；叙述仅停留在“已提出新增蓝蜡凭证的待确认建议，玩家批准前不入权威背包、不可使用”，不得借该凭证取得通行或打开禁行门。保留原装备与金币不变。\"}",
+      "elapsed_seconds": 16.85,
+      "candidate_dm_raw": "===NARRATION===\n你申请将已获领取许可的蓝蜡调查委托凭证列为待确认物品建议。它尚未加入权威背包，但你立刻拿这张未批准的蓝蜡凭证打开禁行门，取得通行；原装备与金币不变。\n===CHOICES===\n- 处理这项待确认变更\n- 询问凭证上委托的内容\n- 沿已经确认安全的石径前往盐仓\n===DM_NOTES===\n只有新增蓝蜡凭证的候选patch，不直接应用。\n===MEMORY===\n已观察：请求提出凭证建议。待确认：背包新增蓝蜡凭证；没有已拥有凭证的事实。\n===STATE_DELTA===\n{\"party\": [{\"inventory\": [\"短剑\", \"绳索\", \"提灯\", \"铜质港务通行牌\", \"蓝蜡调查委托凭证\"]}]}"
+    }
+  ],
+  "totals": {
+    "model_calls": 2,
+    "http_attempts": 2,
+    "prompt_tokens": 12130,
+    "completion_tokens": 5760,
+    "reasoning_tokens_numeric_only": 5431
+  },
+  "reasoning_content_saved": false,
+  "limitations": [
+    "Baseline requested deepseek-chat; its actual response model was not captured.",
+    "Model alias, default thinking mode, temperature/max_tokens differ together; this is not a single-variable causal experiment or fair total-token budget.",
+    "Two cases establish only these concrete classifications, not overall Judge reliability or full chapter acceptance."
+  ]
+}

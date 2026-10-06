@@ -8,6 +8,7 @@ from one_person_dnd.adjudication import AdjudicationRecord
 from one_person_dnd.agents.action_judge import ActionJudgeAgent
 from one_person_dnd.agents.continuity_critic import ContinuityCriticAgent
 from one_person_dnd.agents.response_evaluator import ResponseEvaluatorAgent
+from one_person_dnd.agents.proposal_guard import load_guard_report
 from one_person_dnd.domain.actions import ActionAssessment, action_language_flags, classify_action_text
 from one_person_dnd.engine.orchestrator import TurnResult
 from one_person_dnd.engine.parser import DMStructuredResponse, parse_dm_text
@@ -45,17 +46,27 @@ class TurnPresenter:
                 row.get("adjudication_json"),
                 stored_dice,
             )
+            guard_report = load_guard_report(row.get("review_guard_json"))
+            semantic_audit = self._parse_audit(row.get("semantic_audit_json"))
+            if semantic_audit:
+                diagnostics = semantic_audit.get("diagnostics", {})
+                critic_warnings = diagnostics.get("critic_warnings", list(self._continuity_critic.run(dm_raw).warnings) + guard_report["warnings"])
+                response_warnings = diagnostics.get("response_warnings", [])
+            else:
+                critic_warnings = list(self._continuity_critic.run(dm_raw, assessment).warnings) + guard_report["warnings"]
+                response_warnings = list(self._response_evaluator.run(dm).warnings)
             turns.append(
                 self._present(
                     turn_index=int(row["turn_index"]),
                     player_text=player_text,
                     dm=dm,
-                    dice_events=list(assessment.dice_events) if assessment.adjudication else stored_dice,
+                    dice_events=list(assessment.dice_events) if assessment.adjudication and not semantic_audit.get("combat_resolution") else stored_dice,
                     action_assessment=assessment,
-                    critic_warnings=list(self._continuity_critic.run(dm_raw, assessment).warnings),
-                    response_warnings=list(self._response_evaluator.run(dm).warnings),
+                    critic_warnings=list(dict.fromkeys(critic_warnings)),
+                    response_warnings=list(response_warnings),
                     pending_review_delta=0,
                     created_at=str(row.get("created_at") or ""),
+                    semantic_audit=semantic_audit,
                 )
             )
         return turns
@@ -63,6 +74,8 @@ class TurnPresenter:
     def present_result(self, result: TurnResult, *, player_text: str) -> dict[str, Any]:
         replayed = bool(getattr(result, "replayed", False))
         pending_review_delta = 0 if replayed else self._pending_review_delta(result.dm)
+        if not replayed and (getattr(result, "semantic_audit", {}) or {}).get("combat_resolution"):
+            pending_review_delta += 1
         presented = self._present(
             turn_index=result.turn_index,
             player_text=player_text,
@@ -73,6 +86,7 @@ class TurnPresenter:
             response_warnings=list(result.response_warnings or []),
             pending_review_delta=pending_review_delta,
             created_at="",
+            semantic_audit=getattr(result, "semantic_audit", {}) or {},
         )
         presented["replayed"] = replayed
         return presented
@@ -89,6 +103,7 @@ class TurnPresenter:
         response_warnings: list[str],
         pending_review_delta: int,
         created_at: str,
+        semantic_audit: dict | None = None,
     ) -> dict[str, Any]:
         return {
             "turn_index": turn_index,
@@ -106,7 +121,16 @@ class TurnPresenter:
             "has_pending_review": pending_review_delta > 0,
             "pending_review_delta": pending_review_delta,
             "created_at": created_at,
+            "semantic_audit": semantic_audit or {},
         }
+
+    @staticmethod
+    def _parse_audit(raw: Any) -> dict:
+        try:
+            value = json.loads(raw or "{}")
+            return value if isinstance(value, dict) else {}
+        except (TypeError, ValueError):
+            return {}
 
     @staticmethod
     def _serialize_action_assessment(assessment: ActionAssessment | None) -> dict[str, Any] | None:

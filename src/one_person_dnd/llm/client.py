@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Iterable
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -18,6 +19,18 @@ _ERROR_BODY_MAX_CHARS = 500
 _ERROR_BODY_TRUNCATED_SUFFIX = "…(truncated)"
 _BEARER_TOKEN_RE = re.compile(r"(?i)\bBearer\s+\S+")
 _API_KEY_TOKEN_RE = re.compile(r"\bsk-[A-Za-z0-9_\-]{10,}\b")
+_MODEL_NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}\Z")
+_FINISH_REASONS = {"stop", "length", "content_filter", "tool_calls", "insufficient_system_resource", "aborted"}
+
+
+def _model_metadata(value: object) -> str | None:
+    if not isinstance(value, str) or not _MODEL_NAME_RE.fullmatch(value) or _API_KEY_TOKEN_RE.search(value):
+        return None
+    return value
+
+
+def _finish_metadata(value: object) -> str | None:
+    return value if isinstance(value, str) and value in _FINISH_REASONS else None
 
 
 def redact_llm_error_body(body: str, *, max_chars: int = _ERROR_BODY_MAX_CHARS) -> str:
@@ -45,8 +58,35 @@ class LLMClientError(RuntimeError):
 
 
 class OpenAICompatClient:
-    def __init__(self, cfg: LLMConfig) -> None:
+    def __init__(self, cfg: LLMConfig, *, _thinking: bool = False) -> None:
         self._cfg = apply_provider_defaults(cfg)
+        self._thinking = _thinking
+        self.last_usage: dict[str, int] = {}
+        self.last_response_model: str | None = None
+        self.last_finish_reason: str | None = None
+        self.transport_attempts = 0
+
+    @property
+    def model_name(self) -> str | None:
+        return _model_metadata(self._cfg.model)
+
+    def for_semantic_judge(self) -> OpenAICompatClient:
+        """Opt in only the official DeepSeek preset; never reroute custom profiles."""
+        try:
+            endpoint = urlsplit(self._cfg.base_url)
+            official = (endpoint.scheme == "https" and endpoint.hostname == "api.deepseek.com"
+                        and endpoint.port in (None, 443) and not endpoint.username and not endpoint.password
+                        and not endpoint.query and not endpoint.fragment
+                        and endpoint.path.rstrip("/") in ("", "/v1", "/chat/completions", "/v1/chat/completions"))
+        except ValueError:
+            official = False
+        supported = {"deepseek-chat", "deepseek-reasoner", "deepseek-flash", "deepseek-v4-pro"}
+        if self._cfg.provider != "deepseek" or not official or self._cfg.model not in supported:
+            return self
+        model = "deepseek-flash" if self._cfg.model in {"deepseek-chat", "deepseek-reasoner"} else self._cfg.model
+        cfg = replace(self._cfg, model=model, max_tokens=max(16384, self._cfg.max_tokens or 0),
+                      temperature=None, top_p=None)
+        return OpenAICompatClient(cfg, _thinking=True)
 
     @property
     def request_timeout_seconds(self) -> float:
@@ -74,13 +114,17 @@ class OpenAICompatClient:
         return headers
 
     def chat(self, messages: list[ChatMessage]) -> str:
-        """
-        Non-streaming call to OpenAI-compatible /chat/completions.
-        """
+        return self._chat(messages, timeout_seconds=self._cfg.timeout_seconds, retries=1)
+
+    def chat_bounded(self, messages: list[ChatMessage], *, timeout_seconds: float) -> str:
+        """One transport attempt; the reviewed-turn scheduler owns retry budgets."""
+        return self._chat(messages, timeout_seconds=min(timeout_seconds, self.request_timeout_seconds), retries=0)
+
+    def _payload(self, messages: list[ChatMessage], *, stream: bool) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "model": self._cfg.model,
             "messages": [{"role": m.role, "content": m.content} for m in messages],
-            "stream": False,
+            "stream": stream,
         }
         if self._cfg.temperature is not None:
             payload["temperature"] = self._cfg.temperature
@@ -88,14 +132,27 @@ class OpenAICompatClient:
             payload["top_p"] = self._cfg.top_p
         if self._cfg.max_tokens is not None:
             payload["max_tokens"] = self._cfg.max_tokens
+        if self._thinking:
+            payload["thinking"] = {"type": "enabled"}
+            payload["reasoning_effort"] = "high"
+        return payload
+
+    def _chat(self, messages: list[ChatMessage], *, timeout_seconds: float, retries: int) -> str:
+        """Non-streaming call to OpenAI-compatible /chat/completions."""
+        payload = self._payload(messages, stream=False)
 
         # Make read timeout configurable (models may take >60s).
         # Use small connect/write timeouts to fail fast on networking issues.
-        timeout = httpx.Timeout(connect=10.0, read=self._cfg.timeout_seconds, write=10.0, pool=10.0)
+        self.last_usage = {}
+        self.last_response_model = None
+        self.last_finish_reason = None
+        timeout = httpx.Timeout(connect=min(10.0, timeout_seconds), read=timeout_seconds,
+                                write=min(10.0, timeout_seconds), pool=min(10.0, timeout_seconds))
 
         last_exc: Exception | None = None
-        for attempt in range(2):  # 1 retry for transient network/read-timeout
+        for attempt in range(retries + 1):
             try:
+                self.transport_attempts += 1
                 with httpx.Client(timeout=timeout) as client:
                     resp = client.post(self._endpoint(), headers=self._headers(), json=payload)
                     resp.raise_for_status()
@@ -111,7 +168,7 @@ class OpenAICompatClient:
                 raise LLMClientError(f"LLM HTTP error: {e} body={redact_llm_error_body(body)}") from e
             except (httpx.ReadTimeout, httpx.ConnectError) as e:
                 last_exc = e
-                if attempt == 0:
+                if attempt < retries:
                     continue
                 raise LLMClientError(f"LLM request failed: {e}") from e
             except Exception as e:
@@ -121,9 +178,19 @@ class OpenAICompatClient:
             raise LLMClientError(f"LLM request failed: {last_exc}") from last_exc
 
         try:
-            return data["choices"][0]["message"]["content"]
+            choice = data["choices"][0]
+            self.last_finish_reason = _finish_metadata(choice.get("finish_reason"))
+            self.last_response_model = _model_metadata(data.get("model"))
+            usage = data.get("usage") or {}
+            if isinstance(usage, dict):
+                self.last_usage = {key: value for key, value in usage.items()
+                                   if key in {"prompt_tokens", "completion_tokens", "total_tokens"} and type(value) is int}
+            content = choice["message"]["content"]
+            if not isinstance(content, str):
+                raise ValueError("response content is not text")
+            return content
         except Exception as e:
-            raise LLMClientError(f"Unexpected LLM response shape: {data}") from e
+            raise LLMClientError("Unexpected LLM response shape: expected choices[0].message.content text") from e
 
     def chat_stream_sse(self, messages: list[ChatMessage]) -> Iterable[str]:
         """
@@ -132,17 +199,10 @@ class OpenAICompatClient:
         Note: OpenAI-compatible providers differ slightly; we parse the common shape:
         - data: {"choices":[{"delta":{"content":"..."}}]}
         """
-        payload: dict[str, Any] = {
-            "model": self._cfg.model,
-            "messages": [{"role": m.role, "content": m.content} for m in messages],
-            "stream": True,
-        }
-        if self._cfg.temperature is not None:
-            payload["temperature"] = self._cfg.temperature
-        if self._cfg.top_p is not None:
-            payload["top_p"] = self._cfg.top_p
-        if self._cfg.max_tokens is not None:
-            payload["max_tokens"] = self._cfg.max_tokens
+        payload = self._payload(messages, stream=True)
+        self.last_usage = {}
+        self.last_response_model = None
+        self.last_finish_reason = None
 
         # Many OpenAI-compatible servers don't reliably send "data: [DONE]" or close the connection.
         # We therefore treat "no bytes for N seconds" as end-of-stream *if we've already received tokens*.
@@ -171,6 +231,12 @@ class OpenAICompatClient:
                             continue
                         try:
                             delta = data["choices"][0].get("delta") or {}
+                            finish = _finish_metadata(data["choices"][0].get("finish_reason"))
+                            if finish:
+                                self.last_finish_reason = finish
+                            model = _model_metadata(data.get("model"))
+                            if model:
+                                self.last_response_model = model
                             content = delta.get("content")
                             if content:
                                 got_any = True

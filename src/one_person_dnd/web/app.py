@@ -9,14 +9,37 @@ from fastapi.staticfiles import StaticFiles
 
 from one_person_dnd.db import init_db
 from one_person_dnd.paths import ensure_app_dirs
+from one_person_dnd.web.auth import AuthRuntime, AuthSettings, OwnerAccessMiddleware, SESSION_COOKIE, SESSION_SECONDS
 from one_person_dnd.web.localization import LocaleMiddleware, locale_for
 from one_person_dnd.web.security import UnsafeWriteProtectionMiddleware
 
 
 def create_app() -> FastAPI:
     app = FastAPI(title="one_person_dnd")
-    app.add_middleware(UnsafeWriteProtectionMiddleware)
+    auth_settings = AuthSettings.from_env()
+    auth_runtime = AuthRuntime(auth_settings)
+    app.state.owner_auth = auth_runtime
+    app.add_middleware(OwnerAccessMiddleware, runtime=auth_runtime)
+    app.add_middleware(
+        UnsafeWriteProtectionMiddleware,
+        require_origin=auth_settings is not None,
+        public_origin=auth_settings.public_origin if auth_settings else None,
+    )
+    if auth_settings:
+        from starlette.middleware.sessions import SessionMiddleware
+
+        app.add_middleware(
+            SessionMiddleware,
+            secret_key=auth_settings.session_secret,
+            session_cookie=SESSION_COOKIE,
+            max_age=SESSION_SECONDS,
+            same_site="strict",
+            https_only=auth_settings.cookie_secure,
+        )
     app.add_middleware(LocaleMiddleware)
+    from one_person_dnd.web.auth_routes import router as auth_router
+
+    app.include_router(auth_router)
     # FastAPI Form(...) depends on python-multipart (import name: multipart).
     # If missing, routes registration will crash at import time; so we fail gracefully.
     if importlib.util.find_spec("multipart") is None:

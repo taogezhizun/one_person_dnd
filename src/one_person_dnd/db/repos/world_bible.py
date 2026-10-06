@@ -3,6 +3,14 @@ from __future__ import annotations
 import sqlite3
 
 
+def list_full_entries(conn: sqlite3.Connection, *, campaign_id: int) -> list[dict]:
+    rows = conn.execute(
+        "SELECT id, type, title, content, tags FROM world_bible_entries WHERE campaign_id = ? ORDER BY id",
+        (campaign_id,),
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
 def list_world_bible_entries(conn: sqlite3.Connection, *, campaign_id: int, limit: int = 200) -> list[dict]:
     rows = conn.execute(
         """

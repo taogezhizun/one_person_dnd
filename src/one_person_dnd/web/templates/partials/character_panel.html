@@ -30,9 +30,9 @@
         <div class="muted muted--spaced">{{ t('character.summary.conditions', value=character_summary.conditions | join(t('character.list_separator'))) }}</div>
       {% endif %}
       {% if character_summary.abilities %}
-        <div class="muted muted--spaced">
-          {{ t('character.summary.abilities', value='') }}{% for key, value in character_summary.abilities.items() %}{{ key }} {{ value }}{% if not loop.last %}{{ t('character.ability_separator') }}{% endif %}{% endfor %}
-        </div>
+        <dl class="ability-grid" aria-label="{{ t('character.summary.abilities', value='') }}">
+          {% for key, value in character_summary.abilities.items() %}<div><dt>{{ key }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+        </dl>
       {% endif %}
       {% if character_summary.notes %}
         <div class="muted muted--spaced">{{ t('character.summary.notes', value=character_summary.notes) }}</div>
@@ -42,8 +42,8 @@
     <div class="muted">{{ t('character.no_sheet') }}</div>
   {% endif %}
 
-  <div class="panel-card">
-    <div class="panel-section__title">{{ t('character.quick_adjust') }}</div>
+  <details class="panel-card sheet-edit">
+    <summary>{{ t('character.quick_adjust') }}</summary>
     <div class="muted">
       {{ t('character.quick_values', hp=quick_stats.hp if quick_stats.hp is not none else t('character.unknown'), gold=quick_stats.gold if quick_stats.gold is not none else t('character.unknown')) }}
     </div>
@@ -74,10 +74,10 @@
         <span id="quick-adjust-saving" class="htmx-indicator spinner form-status" role="status" aria-live="polite">{{ t('character.applying') }}</span>
       </div>
     </form>
-  </div>
+  </details>
 
-  <div class="panel-card">
-    <div class="panel-section__title">{{ t('character.state_inventory_notes') }}</div>
+  <details class="panel-card sheet-edit">
+    <summary>{{ t('character.state_inventory_notes') }}</summary>
     <form
       class="form"
       hx-post="/character/quick_state"
@@ -103,8 +103,11 @@
         <span id="quick-state-saving" class="htmx-indicator spinner form-status" role="status" aria-live="polite">{{ t('character.saving') }}</span>
       </div>
     </form>
-  </div>
+  </details>
 </section>
+
+{% if combat_view is defined %}{% include 'partials/combat_panel.html' %}{% else %}<div id="combat-panel" hx-get="/combat/panel" hx-trigger="load" hx-swap="outerHTML"></div>{% endif %}
+{% if advancement_view is defined %}{% include 'partials/advancement_panel.html' %}{% else %}<div id="advancement-panel" hx-get="/character/advancement/panel" hx-trigger="load" hx-swap="outerHTML"></div>{% endif %}
 
 <details class="advanced advanced--spaced">
   <summary>{{ t('character.json_summary') }}</summary>
@@ -134,7 +137,7 @@
       <div class="change-request">
         <div class="kv">
           <div class="kv__k">{{ t('character.change.id') }}</div><div class="kv__v">{{ c.id }}</div>
-          <div class="kv__k">{{ t('character.change.type') }}</div><div class="kv__v">{% if c.kind == 'state_delta' %}{{ t('character.change.kind.state_delta') }}{% elif c.kind == 'thread_updates' %}{{ t('character.change.kind.thread_updates') }}{% else %}{{ c.kind }}{% endif %}</div>
+          <div class="kv__k">{{ t('character.change.type') }}</div><div class="kv__v">{% if c.kind == 'state_delta' %}{{ t('character.change.kind.state_delta') }}{% elif c.kind == 'thread_updates' %}{{ t('character.change.kind.thread_updates') }}{% elif c.kind == 'advancement' %}{{ t('advancement.title') }}{% elif c.kind == 'combat' %}{{ t('combat.title') }}{% elif c.kind == 'rest' %}{{ t('combat.rest') }}{% else %}{{ c.kind }}{% endif %}</div>
           <div class="kv__k">{{ t('character.change.turn') }}</div><div class="kv__v">{{ c.turn_index }}</div>
         </div>
         <div class="change-preview {% if c.preview and not c.preview.ok %}change-preview--error{% endif %}">

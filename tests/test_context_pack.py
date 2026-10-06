@@ -294,7 +294,9 @@ class TestContextPack(unittest.TestCase):
             self.assertIn("character_state", kinds)
             self.assertIn("action_assessment", kinds)
             self.assertNotIn("story_memory", kinds)
-            self.assertLessEqual(sum(len(b.content) for b in pack.blocks), 260)
+            # Mandatory state and its JSON-path contract may exceed a soft
+            # budget; that must trim story memory rather than canonical facts.
+            self.assertGreater(sum(len(b.content) for b in pack.blocks), 260)
 
             skipped = [item for item in pack.recalled_context if item.get("status") == "skipped"]
             self.assertTrue(skipped)
@@ -322,6 +324,11 @@ class TestContextPack(unittest.TestCase):
                 conn,
                 session_id=session_id,
                 json_text='{"party":[{"name":"艾拉","level":1,"abilities":{"DEX":14}}]}',
+            )
+            sessions.update_session_sidebar(
+                conn, session_id=session_id, campaign_id=campaign_id,
+                current_scene="机关门前", session_state="",
+                pinned_world_notes="世界不存在时间旅行。",
             )
             conn.commit()
             action = PlayerAction(
@@ -351,6 +358,10 @@ class TestContextPack(unittest.TestCase):
 
             messages = build_dm_messages_from_context_pack(pack)
             self.assertIn("authoritative_total: 15; outcome: success", messages[1].content)
+            self.assertIn("艾拉", messages[1].content)
+            self.assertIn("世界不存在时间旅行。", messages[1].content)
+            for source in ("character_sheets", "sessions.pinned_world_notes"):
+                self.assertTrue(any(item["source"] == source and item["status"] == "included" for item in pack.recalled_context))
         finally:
             conn.close()
             tmp.cleanup()

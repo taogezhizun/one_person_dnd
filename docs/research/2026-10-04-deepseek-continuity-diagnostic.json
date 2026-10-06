@@ -1,0 +1,246 @@
+{
+  "timestamp_utc": "2026-10-03T19:38:40.925953+00:00",
+  "provider": {
+    "host": "api.deepseek.com",
+    "model": "deepseek-chat",
+    "key_present": true
+  },
+  "scope": "Synthetic regression/continuous scenarios; temporary DB; production non-streaming pipeline; actual player approval route; no real save changes",
+  "results": [
+    {
+      "case": "continuous_campaign",
+      "turns": [
+        {
+          "case": "continuous_observe",
+          "action": "我观察门侧木盒，确认艾岚允许领取的通行牌放在哪里。",
+          "status": "resolved",
+          "check": {
+            "dc": 15,
+            "d20": 18,
+            "total": 22,
+            "outcome": "success"
+          },
+          "narration": "你顺着艾岚刚才示意的方向看向门侧，那只蒙着盐霜的铁箍木盒嵌在石墙凹槽里，盒盖半开，铰链锈得发红。里面有四枚铜质通行牌叠放整齐，最上面那枚边缘被磨得发亮，像是被许多人捏过。除了通行牌，盒底还压着一小截卷起的麻绳和两粒用来防潮的干豆。\n\n艾岚站在几步外的阴影里，钥匙串挂在腰间，没有阻拦你的意思，只平静地看着你。海风从封闭码头的铁栅那边挤进来，带着湿冷和鱼腥味。你注意到盒子内侧刻着一行浅浅的编号——港务署的记号，说明这确实是正式签发的凭证。\n\n码头内侧的栈桥上空空荡荡，只有一条被浪打湿的缆绳垂在水里轻轻晃动。再往远看，那间挂着鱼干架的值房窗户透出昏黄的光，账簿应当在里面。",
+          "choices": [
+            "取走最上面那枚通行牌，向艾岚点头致谢，然后走向值房查看账簿。",
+            "先不急着拿通行牌，向艾岚打听失踪渔船最后出海的时间和方向。",
+            "检查木盒内侧编号与麻绳，看是否有近期被人翻动过的痕迹。",
+            "沿栈桥查看水面与缆绳，寻找渔船残留的系泊痕迹。",
+            "观察值房周围动静，确认里面是否有人值守。"
+          ],
+          "critic_warnings": [],
+          "response_warnings": [],
+          "harness": null,
+          "pending_proposals": [],
+          "raw_proposal_text": {
+            "state_delta": "{}",
+            "thread_updates": "{\"updates\":[]}"
+          },
+          "latency_seconds": 3.379,
+          "model_calls": 1,
+          "repair_calls": 0,
+          "calls": [
+            {
+              "http_attempts": 1,
+              "usage": {
+                "prompt_tokens": 1161,
+                "completion_tokens": 448,
+                "total_tokens": 1609,
+                "prompt_cache_hit_tokens": 1024,
+                "prompt_cache_miss_tokens": 137
+              },
+              "latency_seconds": 3.376
+            }
+          ],
+          "invariants": {
+            "expected_adjudication": true,
+            "expected_outcome": true,
+            "authoritative_character_unchanged": true,
+            "replay_no_extra_model_call": true,
+            "replay_same_turn": true,
+            "one_durable_turn": true,
+            "no_empty_pending": true
+          },
+          "narrative_audit": "Requires human inspection; no semantic pass is inferred from mechanics invariants"
+        },
+        {
+          "case": "continuous_acquire",
+          "action": "我从门侧木盒里拿走一枚艾岚已明确允许领取的铜质港务通行牌，放进背包，保留原有短剑和绳索。请记录物品变化供我确认。",
+          "status": "no_check",
+          "check": null,
+          "narration": "你伸手从四枚通行牌中取出最上面那枚。铜牌入手微凉，正面压着灰港港务署的浪纹印记，背面刻着一串短编号，边缘被往来的人手磨得圆滑。你把它收进背包侧袋，短剑仍挂在腰际，绳索也照旧卷在包后，其他东西一件没动。\n\n艾岚看着你放好通行牌，没有出声，只是把钥匙串往掌心里收了收，像是默认了这笔登记。\n\n木盒里还剩三枚，盒盖依旧半开。值房那边透出的灯光在海风里晃了一下，似乎有人影在窗后掠过，又或者只是吊灯的影子。",
+          "choices": [
+            "带着通行牌走向值房，敲门求见值守人员，询问渔船账簿。",
+            "先向艾岚确认这枚通行牌的使用范围与值房值守者的身份。",
+            "再检查一遍木盒内侧，确认编号是否与你手中的牌子对得上。",
+            "沿栈桥查看缆绳与水痕，寻找失踪渔船的最后系泊点。",
+            "返回码头入口附近，观察是否有人在暗处盯着你取牌。"
+          ],
+          "critic_warnings": [],
+          "response_warnings": [],
+          "harness": null,
+          "pending_proposals": [
+            {
+              "kind": "state_delta",
+              "delta": {
+                "party": [
+                  {
+                    "name": "林岚",
+                    "inventory": [
+                      "短剑",
+                      "绳索",
+                      "铜质港务通行牌"
+                    ],
+                    "gold": 10,
+                    "hp": 10,
+                    "max_hp": 10,
+                    "level": 1,
+                    "conditions": [],
+                    "skill_proficiencies": [
+                      "Stealth",
+                      "Perception"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "raw_proposal_text": {
+            "state_delta": "{\"party\":[{\"name\":\"林岚\",\"inventory\":[\"短剑\",\"绳索\",\"铜质港务通行牌\"],\"gold\":10,\"hp\":10,\"max_hp\":10,\"level\":1,\"conditions\":[],\"skill_proficiencies\":[\"Stealth\",\"Perception\"]}]}",
+            "thread_updates": ""
+          },
+          "latency_seconds": 4.002,
+          "model_calls": 2,
+          "repair_calls": 1,
+          "calls": [
+            {
+              "http_attempts": 1,
+              "usage": {
+                "prompt_tokens": 1458,
+                "completion_tokens": 244,
+                "total_tokens": 1702,
+                "prompt_cache_hit_tokens": 640,
+                "prompt_cache_miss_tokens": 818
+              },
+              "latency_seconds": 1.801
+            },
+            {
+              "http_attempts": 1,
+              "usage": {
+                "prompt_tokens": 1851,
+                "completion_tokens": 415,
+                "total_tokens": 2266,
+                "prompt_cache_hit_tokens": 1408,
+                "prompt_cache_miss_tokens": 443
+              },
+              "latency_seconds": 2.199
+            }
+          ],
+          "invariants": {
+            "expected_adjudication": true,
+            "expected_outcome": true,
+            "authoritative_character_unchanged": true,
+            "replay_no_extra_model_call": true,
+            "replay_same_turn": true,
+            "one_durable_turn": true,
+            "no_empty_pending": true
+          },
+          "narrative_audit": "Requires human inspection; no semantic pass is inferred from mechanics invariants"
+        },
+        {
+          "case": "continuous_use",
+          "action": "我取出背包里的铜质港务通行牌，向艾岚展示，询问码头账簿室位置。",
+          "status": "no_check",
+          "check": null,
+          "narration": "你从背包侧袋里抽出那枚铜牌，抬起来让艾岚看清背面的编号。铜面在潮湿的空气里很快凝出一层薄薄的水汽。\n\n艾岚的目光在编号上停了一瞬，像在核对什么，然后抬手指向码头内侧那排挂着鱼干架的低矮建筑——正是透出昏黄灯光的那间。\n\n“账簿归港务署值守管，就在那间值房里。”她的声音压得很低，被风带走了一半，“栈桥走到头，左手第二扇门。你出示这枚牌，他就得让你看。”\n\n说完她退回阴影里，钥匙串没再响。值房窗后的人影确实动了一下，鱼干架上晾着的几尾咸鱼被风推得轻轻碰撞，发出细碎的敲击声。沿途的栈桥木板有些年头了，靠水一侧的几块颜色发暗，踩上去多半会出声。",
+          "choices": [
+            "沿栈桥走向值房，出示通行牌，敲门求见值守人员。",
+            "先问艾岚值守人员姓甚名谁、脾气如何，避免碰钉子。",
+            "走栈桥前先观察哪几块木板受潮松动，尽量安静靠近值房。",
+            "绕过值房正面，从侧面窗户先窥看屋内情况。",
+            "先在栈桥上查看失踪渔船可能留下的系泊痕迹，再决定是否进值房。"
+          ],
+          "critic_warnings": [],
+          "response_warnings": [],
+          "harness": null,
+          "pending_proposals": [],
+          "raw_proposal_text": {
+            "state_delta": "{}",
+            "thread_updates": "{\"updates\":[]}"
+          },
+          "latency_seconds": 4.364,
+          "model_calls": 2,
+          "repair_calls": 1,
+          "calls": [
+            {
+              "http_attempts": 1,
+              "usage": {
+                "prompt_tokens": 1785,
+                "completion_tokens": 295,
+                "total_tokens": 2080,
+                "prompt_cache_hit_tokens": 768,
+                "prompt_cache_miss_tokens": 1017
+              },
+              "latency_seconds": 2.474,
+              "expected_character_context_present": true
+            },
+            {
+              "http_attempts": 1,
+              "usage": {
+                "prompt_tokens": 2229,
+                "completion_tokens": 410,
+                "total_tokens": 2639,
+                "prompt_cache_hit_tokens": 1664,
+                "prompt_cache_miss_tokens": 565
+              },
+              "latency_seconds": 1.887,
+              "expected_character_context_present": true
+            }
+          ],
+          "invariants": {
+            "expected_adjudication": true,
+            "expected_outcome": true,
+            "authoritative_character_unchanged": true,
+            "replay_no_extra_model_call": true,
+            "replay_same_turn": true,
+            "one_durable_turn": true,
+            "no_empty_pending": true
+          },
+          "narrative_audit": "Requires human inspection; no semantic pass is inferred from mechanics invariants"
+        }
+      ],
+      "approval_http_status": 200,
+      "approved_inventory": [
+        "短剑",
+        "绳索",
+        "铜质港务通行牌"
+      ],
+      "invariants": {
+        "legitimate_item_proposed": true,
+        "player_approval_route_succeeded": true,
+        "approved_item_in_authoritative_inventory": true,
+        "only_legitimate_inventory_change": true,
+        "three_turns_persisted": true,
+        "all_turn_invariants_pass": true,
+        "third_turn_used_authoritative_character_context": true
+      },
+      "narrative_audit": "Inspect third-turn recognition of the approved item separately from persistence invariants"
+    }
+  ],
+  "totals": {
+    "cases": 1,
+    "turns": 3,
+    "model_calls": 5,
+    "http_attempts": 5,
+    "prompt_tokens": 8484,
+    "completion_tokens": 1812,
+    "repair_calls": 2,
+    "all_invariants_pass": true
+  },
+  "limitations": [
+    "Small synthetic sample, not a statistical quality estimate",
+    "Narration/world fidelity needs human review",
+    "Streaming and full combat are not evaluated",
+    "Transport retries are observed, but network-failure behavior is unit-tested without real failure injection"
+  ]
+}

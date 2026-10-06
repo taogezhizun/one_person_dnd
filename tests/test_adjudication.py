@@ -460,7 +460,7 @@ class TestActionAdjudicator(unittest.TestCase):
             conn.close()
             tmp.cleanup()
 
-    def test_record_rejects_manual_and_canonical_roll_in_same_result(self) -> None:
+    def test_record_keeps_manual_and_canonical_rolls_separate(self) -> None:
         tmp, conn, campaign_id, session_id = self._game({"ability_scores": {"DEX": 12}})
         try:
             record = ActionAdjudicator(conn=conn, roller=SequenceRoller([14])).adjudicate(
@@ -471,8 +471,10 @@ class TestActionAdjudicator(unittest.TestCase):
                 {"expr": "1d20", "count": 1, "sides": 20, "modifier": 0, "rolls": [9], "total": 9}
             ]
 
-            with self.assertRaisesRegex(ValueError, "manual rolls"):
-                AdjudicationRecord.from_dict(payload)
+            restored = AdjudicationRecord.from_dict(payload)
+            self.assertEqual(restored.check.total, record.check.total)
+            self.assertEqual(restored.manual_rolls[0]["total"], 9)
+            self.assertEqual(len(restored.to_action_assessment().dice_events), 2)
         finally:
             conn.close()
             tmp.cleanup()

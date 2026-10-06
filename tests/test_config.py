@@ -2,11 +2,18 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from one_person_dnd.config import AppState, LLMConfig, load_app_state, load_llm_config, load_memory_config, save_app_state, save_llm_config
+from one_person_dnd.config import AppState, LLMConfig, load_app_state, load_harness_config, load_llm_config, load_memory_config, save_app_state, save_llm_config
 from one_person_dnd.engine.constants import HISTORY_TURNS_FOR_PROMPT, STORY_JOURNAL_FOR_PROMPT
 
 
 class TestConfig(unittest.TestCase):
+    def test_harness_thinking_review_defaults_on_and_can_be_disabled(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "api_config.ini"
+            self.assertTrue(load_harness_config(path).deepseek_judge_thinking)
+            path.write_text("[harness]\ndeepseek_judge_thinking = false\n", encoding="utf-8")
+            self.assertFalse(load_harness_config(path).deepseek_judge_thinking)
+
     def test_llm_roundtrip_allows_empty_api_key(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "api_config.ini"

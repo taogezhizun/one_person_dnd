@@ -8,6 +8,10 @@ __pycache__/
 
 # local secrets
 api_config.ini
+api_config.ini.*
+.env
+.env.*
+!.env.example
 
 # local coding assistant and IDE files
 .cursor*

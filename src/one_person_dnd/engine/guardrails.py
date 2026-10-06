@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 from typing import Any
 
 
@@ -32,6 +33,8 @@ def validate_state_delta_json(delta_json_text: str, *, max_chars: int = 8000, ma
     def _check(v: Any, depth: int) -> None:
         if depth > max_depth:
             raise GuardrailError(f"STATE_DELTA 嵌套过深（>{max_depth}）")
+        if isinstance(v, float) and not math.isfinite(v):
+            raise GuardrailError("STATE_DELTA 含非有限数值")
         if v is None or isinstance(v, (str, int, float, bool)):
             return
         if isinstance(v, list):

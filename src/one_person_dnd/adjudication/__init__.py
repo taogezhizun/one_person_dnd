@@ -8,6 +8,7 @@ a die result before choosing the ability, DC, or roll mode.
 from one_person_dnd.adjudication.core import (
     POLICY_VERSION,
     ActionAdjudicator,
+    AdjudicationPlan,
     AdjudicationRecord,
     AdjudicationRequest,
     AdjudicationStoreBusy,
@@ -22,6 +23,7 @@ from one_person_dnd.adjudication.core import (
 __all__ = [
     "POLICY_VERSION",
     "ActionAdjudicator",
+    "AdjudicationPlan",
     "AdjudicationRecord",
     "AdjudicationRequest",
     "AdjudicationStoreBusy",

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from one_person_dnd.combat import service as combat_service
+
 import json
 
 from fastapi import APIRouter, Form, Request
@@ -9,6 +11,7 @@ from one_person_dnd.config import AppState, save_app_state
 from one_person_dnd.db import get_connection
 from one_person_dnd.db.repos import (
     adjudication_records,
+    turn_runs,
     campaigns,
     character_sheets,
     manual_change_logs,
@@ -48,6 +51,8 @@ def _capture_narrative_json(conn, *, session_id: int) -> str:
             "story_journal_entries": story_journal.list_all_for_session(conn, session_id=session_id),
             "plot_threads": plot_threads.list_all_for_session(conn, session_id=session_id),
             "session_summaries": summaries.list_all_for_session(conn, session_id=session_id),
+            "combat_encounter": combat_service.snapshot(conn, session_id),
+            "proposal_context_ids": state_change_requests.active_context_ids(conn, session_id=session_id),
         },
         ensure_ascii=False,
     )
@@ -94,6 +99,7 @@ def _restore_narrative(conn, *, session_id: int, narrative_json: str) -> None:
     """
     data = json.loads(narrative_json)
     adjudication_records.delete_all_for_session(conn, session_id=session_id)
+    turn_runs.delete_all_for_session(conn, session_id=session_id)
     turn_logs.delete_all_for_session(conn, session_id=session_id)
     restored_turn_rows: list[dict] = []
     for original_turn in data.get("turn_logs", []):
@@ -131,6 +137,8 @@ def _restore_narrative(conn, *, session_id: int, narrative_json: str) -> None:
     summaries.delete_all_for_session(conn, session_id=session_id)
     summaries.bulk_insert(conn, session_id=session_id, rows=data.get("session_summaries", []))
     state_change_requests.delete_all_pending_for_session(conn, session_id=session_id)
+    state_change_requests.restore_context_ids(conn, session_id=session_id, request_ids=data.get("proposal_context_ids", []))
+    combat_service.restore(conn, session_id, data.get("combat_encounter"))
 
 
 def _create_session_snapshot(
@@ -406,6 +414,12 @@ def saves_session_restore(
         narrative_restored = bool(narrative_json)
         if narrative_restored:
             _restore_narrative(conn, session_id=session_id, narrative_json=narrative_json)
+        else:
+            # Legacy snapshots have no encounter/review state to restore. Keep
+            # their narrative, but discard work tied to the replaced character.
+            turn_runs.delete_all_for_session(conn, session_id=session_id)
+            state_change_requests.delete_all_pending_for_session(conn, session_id=session_id)
+            combat_service.restore(conn, session_id, None)
 
         manual_change_logs.insert_log(
             conn,

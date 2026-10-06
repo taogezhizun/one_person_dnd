@@ -45,6 +45,29 @@ class ServerConfig:
     open_browser: bool = True
 
 
+@dataclass(frozen=True)
+class HarnessConfig:
+    enabled: bool = True
+    turn_timeout_seconds: float = 180.0
+    deepseek_judge_thinking: bool = True
+
+
+def load_harness_config(config_path: Path) -> HarnessConfig:
+    cp = _read_config(config_path)
+    if "harness" not in cp:
+        return HarnessConfig()
+    sec = cp["harness"]
+    try:
+        timeout = float(sec.get("turn_timeout_seconds", "180"))
+    except ValueError:
+        timeout = 180.0
+    return HarnessConfig(
+        enabled=sec.get("enabled", "true").strip().lower() not in {"false", "0", "no", "off"},
+        turn_timeout_seconds=min(600.0, max(30.0, timeout)),
+        deepseek_judge_thinking=sec.get("deepseek_judge_thinking", "true").strip().lower() not in {"false", "0", "no", "off"},
+    )
+
+
 def _read_config(config_path: Path) -> configparser.ConfigParser:
     cp = configparser.ConfigParser()
     if config_path.exists():

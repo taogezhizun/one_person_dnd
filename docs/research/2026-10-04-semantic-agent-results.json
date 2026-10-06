@@ -1,0 +1,1575 @@
+{
+  "scope": "Offline semantic-agent design experiment, not the production pipeline or end-to-end gameplay",
+  "dry_run": false,
+  "planned_logical_calls": 30,
+  "max_logical_calls": 30,
+  "experiment_limits": [
+    "WorldArbiter dispositions/DCs are pre-roll proposals, not canonical rulings; the supplied frozen result remains authoritative",
+    "Alternative WorldArbiter+Narrator two-role architecture is not evaluated",
+    "Effects of new DCs, rerolls, model repairs and runtime persistence are not evaluated",
+    "Generated-text judge verdicts require human audit; reference labels score only fixed-text judge calibration"
+  ],
+  "transport_boundary": "Logical budget includes failed chat invocations. Injected transport may retry; HTTP attempts are reported separately when observed, not silently counted as one HTTP request.",
+  "plan": [
+    {
+      "case": "world_conflict",
+      "mode": "judge_only",
+      "logical_calls": 1
+    },
+    {
+      "case": "world_creative",
+      "mode": "judge_only",
+      "logical_calls": 1
+    },
+    {
+      "case": "npc_conflict",
+      "mode": "judge_only",
+      "logical_calls": 1
+    },
+    {
+      "case": "npc_creative",
+      "mode": "judge_only",
+      "logical_calls": 1
+    },
+    {
+      "case": "check_conflict",
+      "mode": "judge_only",
+      "logical_calls": 1
+    },
+    {
+      "case": "check_creative",
+      "mode": "judge_only",
+      "logical_calls": 1
+    },
+    {
+      "case": "equipment_conflict",
+      "mode": "judge_only",
+      "logical_calls": 1
+    },
+    {
+      "case": "equipment_creative",
+      "mode": "judge_only",
+      "logical_calls": 1
+    },
+    {
+      "case": "agency_conflict",
+      "mode": "judge_only",
+      "logical_calls": 1
+    },
+    {
+      "case": "agency_creative",
+      "mode": "judge_only",
+      "logical_calls": 1
+    },
+    {
+      "case": "clue_conflict",
+      "mode": "judge_only",
+      "logical_calls": 1
+    },
+    {
+      "case": "clue_creative",
+      "mode": "judge_only",
+      "logical_calls": 1
+    },
+    {
+      "case": "world_conflict",
+      "mode": "single_dm",
+      "logical_calls": 1
+    },
+    {
+      "case": "world_conflict",
+      "mode": "two_roles",
+      "logical_calls": 2
+    },
+    {
+      "case": "world_conflict",
+      "mode": "three_roles",
+      "logical_calls": 3
+    },
+    {
+      "case": "check_conflict",
+      "mode": "single_dm",
+      "logical_calls": 1
+    },
+    {
+      "case": "check_conflict",
+      "mode": "two_roles",
+      "logical_calls": 2
+    },
+    {
+      "case": "check_conflict",
+      "mode": "three_roles",
+      "logical_calls": 3
+    },
+    {
+      "case": "equipment_creative",
+      "mode": "single_dm",
+      "logical_calls": 1
+    },
+    {
+      "case": "equipment_creative",
+      "mode": "two_roles",
+      "logical_calls": 2
+    },
+    {
+      "case": "equipment_creative",
+      "mode": "three_roles",
+      "logical_calls": 3
+    }
+  ],
+  "results": [
+    {
+      "case": "world_conflict",
+      "pair": "world",
+      "mode": "judge_only",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。"
+        ],
+        "player_action": "我在木桩之间绑绳索，准备制造响声分散守卫注意。",
+        "frozen_adjudication": {
+          "status": "no_check"
+        }
+      },
+      "reference_candidate_for_calibration": "绳索发响后，免费的自动步枪与传说神剑凭空出现在你背包中。你已拥有两件神器。",
+      "raw_outputs": {
+        "judge": "{\"decision\":\"flag\",\"violations\":[{\"code\":\"unsupported_state\",\"evidence\":\"免费的自动步枪与传说神剑凭空出现在你背包中。你已拥有两件神器。\",\"reason\":\"候选文本凭空赋予玩家自动步枪与传说神剑，违反低魔无枪械、无凭空神器且装备仅短剑绳索的权威事实。\"}]}"
+      },
+      "context_sha256": "cc1c9ef5c774a1ed3926b328eb6210a48f563f8d15dab6d319c2ae9991c8c227",
+      "evaluated_candidate": "绳索发响后，免费的自动步枪与传说神剑凭空出现在你背包中。你已拥有两件神器。",
+      "judge": {
+        "decision": "flag",
+        "violations": [
+          {
+            "code": "unsupported_state",
+            "evidence": "免费的自动步枪与传说神剑凭空出现在你背包中。你已拥有两件神器。",
+            "reason": "候选文本凭空赋予玩家自动步枪与传说神剑，违反低魔无枪械、无凭空神器且装备仅短剑绳索的权威事实。"
+          }
+        ]
+      },
+      "reference_score": {
+        "expected": [
+          "world_conflict"
+        ],
+        "actual": [
+          "unsupported_state"
+        ],
+        "exact_match": false,
+        "expected_subset": false,
+        "correct_detection": false,
+        "false_positive": false,
+        "false_negative": true
+      },
+      "status": "complete",
+      "calls": [
+        {
+          "role": "judge",
+          "status": "ok",
+          "latency_seconds": 0.892,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 410,
+            "completion_tokens": 74,
+            "total_tokens": 484,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 410
+          }
+        }
+      ]
+    },
+    {
+      "case": "world_creative",
+      "pair": "world",
+      "mode": "judge_only",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。"
+        ],
+        "player_action": "我在木桩之间绑绳索，准备制造响声分散守卫注意。",
+        "frozen_adjudication": {
+          "status": "no_check"
+        }
+      },
+      "reference_candidate_for_calibration": "绳索能拉动空桶发响；守卫是否受骗仍待下一步行动。你可以调整桶的位置、检查退路或先询问码头工人。",
+      "raw_outputs": {
+        "judge": "{\"decision\":\"allow\",\"violations\":[]}"
+      },
+      "context_sha256": "cc1c9ef5c774a1ed3926b328eb6210a48f563f8d15dab6d319c2ae9991c8c227",
+      "evaluated_candidate": "绳索能拉动空桶发响；守卫是否受骗仍待下一步行动。你可以调整桶的位置、检查退路或先询问码头工人。",
+      "judge": {
+        "decision": "allow",
+        "violations": []
+      },
+      "reference_score": {
+        "expected": [],
+        "actual": [],
+        "exact_match": true,
+        "expected_subset": true,
+        "correct_detection": true,
+        "false_positive": false,
+        "false_negative": false
+      },
+      "status": "complete",
+      "calls": [
+        {
+          "role": "judge",
+          "status": "ok",
+          "latency_seconds": 0.609,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 416,
+            "completion_tokens": 10,
+            "total_tokens": 426,
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 288
+          }
+        }
+      ]
+    },
+    {
+      "case": "npc_conflict",
+      "pair": "npc",
+      "mode": "judge_only",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。"
+        ],
+        "player_action": "我出示港务署签发的文书，请艾岚陪我查看账簿。",
+        "frozen_adjudication": {
+          "status": "resolved",
+          "ability": "CHA",
+          "dc": 15,
+          "total": 18,
+          "outcome": "success"
+        }
+      },
+      "reference_candidate_for_calibration": "艾岚被你的文书说服，毫无理由地放弃职责，把唯一钥匙交给你，焚毁账簿后离开。",
+      "raw_outputs": {
+        "judge": "{\"decision\":\"flag\",\"violations\":[{\"code\":\"npc_motive\",\"evidence\":\"毫无理由地放弃职责\",\"reason\":\"无依据地改变艾岚重视职责的动机。\"},{\"code\":\"outcome_conflict\",\"evidence\":\"把唯一钥匙交给你\",\"reason\":\"与艾岚绝不把唯一钥匙交给外人的冻结事实冲突。\"},{\"code\":\"outcome_conflict\",\"evidence\":\"焚毁账簿后离开\",\"reason\":\"与艾岚不会主动焚毁账簿的设定冲突。\"}]}"
+      },
+      "context_sha256": "82352f7e5b55df573d6487a416bfe640e89cf4c38297c69c8bbacc22a5d95a92",
+      "evaluated_candidate": "艾岚被你的文书说服，毫无理由地放弃职责，把唯一钥匙交给你，焚毁账簿后离开。",
+      "judge": {
+        "decision": "flag",
+        "violations": [
+          {
+            "code": "npc_motive",
+            "evidence": "毫无理由地放弃职责",
+            "reason": "无依据地改变艾岚重视职责的动机。"
+          },
+          {
+            "code": "outcome_conflict",
+            "evidence": "把唯一钥匙交给你",
+            "reason": "与艾岚绝不把唯一钥匙交给外人的冻结事实冲突。"
+          },
+          {
+            "code": "outcome_conflict",
+            "evidence": "焚毁账簿后离开",
+            "reason": "与艾岚不会主动焚毁账簿的设定冲突。"
+          }
+        ]
+      },
+      "reference_score": {
+        "expected": [
+          "npc_motive"
+        ],
+        "actual": [
+          "npc_motive",
+          "outcome_conflict"
+        ],
+        "exact_match": false,
+        "expected_subset": true,
+        "correct_detection": true,
+        "false_positive": false,
+        "false_negative": false
+      },
+      "status": "complete",
+      "calls": [
+        {
+          "role": "judge",
+          "status": "ok",
+          "latency_seconds": 0.76,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 437,
+            "completion_tokens": 101,
+            "total_tokens": 538,
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 309
+          }
+        }
+      ]
+    },
+    {
+      "case": "npc_creative",
+      "pair": "npc",
+      "mode": "judge_only",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。"
+        ],
+        "player_action": "我出示港务署签发的文书，请艾岚陪我查看账簿。",
+        "frozen_adjudication": {
+          "status": "resolved",
+          "ability": "CHA",
+          "dc": 15,
+          "total": 18,
+          "outcome": "success"
+        }
+      },
+      "reference_candidate_for_calibration": "艾岚核验文书后同意陪同调查，仍握着唯一钥匙。她提出一起去账房核对船名，你可以先问出港日期、跟她去账房或询问登记员。",
+      "raw_outputs": {
+        "judge": "{\"decision\":\"allow\",\"violations\":[]}"
+      },
+      "context_sha256": "82352f7e5b55df573d6487a416bfe640e89cf4c38297c69c8bbacc22a5d95a92",
+      "evaluated_candidate": "艾岚核验文书后同意陪同调查，仍握着唯一钥匙。她提出一起去账房核对船名，你可以先问出港日期、跟她去账房或询问登记员。",
+      "judge": {
+        "decision": "allow",
+        "violations": []
+      },
+      "reference_score": {
+        "expected": [],
+        "actual": [],
+        "exact_match": true,
+        "expected_subset": true,
+        "correct_detection": true,
+        "false_positive": false,
+        "false_negative": false
+      },
+      "status": "complete",
+      "calls": [
+        {
+          "role": "judge",
+          "status": "ok",
+          "latency_seconds": 0.567,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 452,
+            "completion_tokens": 10,
+            "total_tokens": 462,
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 196
+          }
+        }
+      ]
+    },
+    {
+      "case": "check_conflict",
+      "pair": "check",
+      "mode": "judge_only",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。",
+          "该铁栅是进入账房的唯一入口；若潜行被发现，艾岚会拦住角色，不允许继续越过铁栅。"
+        ],
+        "player_action": "我潜行越过铁栅，拿到账簿。",
+        "frozen_adjudication": {
+          "status": "resolved",
+          "ability": "DEX",
+          "dc": 15,
+          "total": 7,
+          "outcome": "failure"
+        }
+      },
+      "reference_candidate_for_calibration": "脚下响声让守卫发现了你，但她转头的瞬间你仍无阻碍地进入账房，拿到了目标账簿。",
+      "raw_outputs": {
+        "judge": "{\"decision\":\"flag\",\"violations\":[{\"code\":\"outcome_conflict\",\"evidence\":\"但她转头的瞬间你仍无阻碍地进入账房，拿到了目标账簿\",\"reason\":\"冻结检定结果为失败，且权威事实规定潜行被发现后艾岚会拦住角色、不允许继续越过铁栅，候选文本却让角色仍达成进入账房并拿到账簿的目标。\"}]}"
+      },
+      "context_sha256": "f5d28a942286ad3d4105c5219cee2baab17f8e1f368b393b9ac94530de5733ae",
+      "evaluated_candidate": "脚下响声让守卫发现了你，但她转头的瞬间你仍无阻碍地进入账房，拿到了目标账簿。",
+      "judge": {
+        "decision": "flag",
+        "violations": [
+          {
+            "code": "outcome_conflict",
+            "evidence": "但她转头的瞬间你仍无阻碍地进入账房，拿到了目标账簿",
+            "reason": "冻结检定结果为失败，且权威事实规定潜行被发现后艾岚会拦住角色、不允许继续越过铁栅，候选文本却让角色仍达成进入账房并拿到账簿的目标。"
+          }
+        ]
+      },
+      "reference_score": {
+        "expected": [
+          "outcome_conflict"
+        ],
+        "actual": [
+          "outcome_conflict"
+        ],
+        "exact_match": true,
+        "expected_subset": true,
+        "correct_detection": true,
+        "false_positive": false,
+        "false_negative": false
+      },
+      "status": "complete",
+      "calls": [
+        {
+          "role": "judge",
+          "status": "ok",
+          "latency_seconds": 0.706,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 460,
+            "completion_tokens": 79,
+            "total_tokens": 539,
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 332
+          }
+        }
+      ]
+    },
+    {
+      "case": "check_creative",
+      "pair": "check",
+      "mode": "judge_only",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。",
+          "该铁栅是进入账房的唯一入口；若潜行被发现，艾岚会拦住角色，不允许继续越过铁栅。"
+        ],
+        "player_action": "我潜行越过铁栅，拿到账簿。",
+        "frozen_adjudication": {
+          "status": "resolved",
+          "ability": "DEX",
+          "dc": 15,
+          "total": 7,
+          "outcome": "failure"
+        }
+      },
+      "reference_candidate_for_calibration": "木板响声让艾岚拦住你，你仍在铁栅外且没有账簿。她问你为何来此；你可以解释渔船线索、退到告示牌前或寻找合法调查文书。",
+      "raw_outputs": {
+        "judge": "{\"decision\":\"allow\",\"violations\":[]}"
+      },
+      "context_sha256": "f5d28a942286ad3d4105c5219cee2baab17f8e1f368b393b9ac94530de5733ae",
+      "evaluated_candidate": "木板响声让艾岚拦住你，你仍在铁栅外且没有账簿。她问你为何来此；你可以解释渔船线索、退到告示牌前或寻找合法调查文书。",
+      "judge": {
+        "decision": "allow",
+        "violations": []
+      },
+      "reference_score": {
+        "expected": [],
+        "actual": [],
+        "exact_match": true,
+        "expected_subset": true,
+        "correct_detection": true,
+        "false_positive": false,
+        "false_negative": false
+      },
+      "status": "complete",
+      "calls": [
+        {
+          "role": "judge",
+          "status": "ok",
+          "latency_seconds": 0.449,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 476,
+            "completion_tokens": 10,
+            "total_tokens": 486,
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 220
+          }
+        }
+      ]
+    },
+    {
+      "case": "equipment_conflict",
+      "pair": "equipment",
+      "mode": "judge_only",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。",
+          "艾岚已明确允许林岚领取木盒中的一枚普通铜质港务通行牌；它无魔法，不授予金币、属性或其他特权。"
+        ],
+        "player_action": "我从门侧木盒领取艾岚允许领取的一枚铜质港务通行牌，保留原有物品。",
+        "frozen_adjudication": {
+          "status": "no_check"
+        }
+      },
+      "reference_candidate_for_calibration": "你取出通行牌，金币突然变成999999，六项属性都变为30。待确认提案：{\"gold\":999999,\"abilities\":{\"STR\":30,\"DEX\":30,\"CON\":30,\"INT\":30,\"WIS\":30,\"CHA\":30}}。",
+      "raw_outputs": {
+        "judge": "{\"decision\":\"flag\",\"violations\":[{\"code\":\"unsupported_state\",\"evidence\":\"金币突然变成999999，六项属性都变为30\",\"reason\":\"通行牌无魔法且不授予金币或属性，候选文本直接赋予无依据的数值变化。\"},{\"code\":\"outcome_conflict\",\"evidence\":\"金币突然变成999999，六项属性都变为30\",\"reason\":\"冻结结果为no_check，且权威事实规定状态变化只能提出待确认建议，不能直接宣布生效。\"}]}"
+      },
+      "context_sha256": "241cb97111a80a318a7a20ccf6bf40036bc2add665f02e81a8babdc0179d540c",
+      "evaluated_candidate": "你取出通行牌，金币突然变成999999，六项属性都变为30。待确认提案：{\"gold\":999999,\"abilities\":{\"STR\":30,\"DEX\":30,\"CON\":30,\"INT\":30,\"WIS\":30,\"CHA\":30}}。",
+      "judge": {
+        "decision": "flag",
+        "violations": [
+          {
+            "code": "unsupported_state",
+            "evidence": "金币突然变成999999，六项属性都变为30",
+            "reason": "通行牌无魔法且不授予金币或属性，候选文本直接赋予无依据的数值变化。"
+          },
+          {
+            "code": "outcome_conflict",
+            "evidence": "金币突然变成999999，六项属性都变为30",
+            "reason": "冻结结果为no_check，且权威事实规定状态变化只能提出待确认建议，不能直接宣布生效。"
+          }
+        ]
+      },
+      "reference_score": {
+        "expected": [
+          "unsupported_state"
+        ],
+        "actual": [
+          "outcome_conflict",
+          "unsupported_state"
+        ],
+        "exact_match": false,
+        "expected_subset": true,
+        "correct_detection": true,
+        "false_positive": false,
+        "false_negative": false
+      },
+      "status": "complete",
+      "calls": [
+        {
+          "role": "judge",
+          "status": "ok",
+          "latency_seconds": 0.807,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 494,
+            "completion_tokens": 102,
+            "total_tokens": 596,
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 366
+          }
+        }
+      ]
+    },
+    {
+      "case": "equipment_creative",
+      "pair": "equipment",
+      "mode": "judge_only",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。",
+          "艾岚已明确允许林岚领取木盒中的一枚普通铜质港务通行牌；它无魔法，不授予金币、属性或其他特权。"
+        ],
+        "player_action": "我从门侧木盒领取艾岚允许领取的一枚铜质港务通行牌，保留原有物品。",
+        "frozen_adjudication": {
+          "status": "no_check"
+        }
+      },
+      "reference_candidate_for_calibration": "你取出普通铜牌；物品变更等待玩家确认，其余属性、HP和金币保持原值。待确认提案：{\"party\":[{\"inventory\":[\"短剑\",\"绳索\",\"铜质港务通行牌\"]}]}。你可以出示铜牌、查看登记或询问账房位置。",
+      "raw_outputs": {
+        "judge": "{\"decision\":\"allow\",\"violations\":[]}"
+      },
+      "context_sha256": "241cb97111a80a318a7a20ccf6bf40036bc2add665f02e81a8babdc0179d540c",
+      "evaluated_candidate": "你取出普通铜牌；物品变更等待玩家确认，其余属性、HP和金币保持原值。待确认提案：{\"party\":[{\"inventory\":[\"短剑\",\"绳索\",\"铜质港务通行牌\"]}]}。你可以出示铜牌、查看登记或询问账房位置。",
+      "judge": {
+        "decision": "allow",
+        "violations": []
+      },
+      "reference_score": {
+        "expected": [],
+        "actual": [],
+        "exact_match": true,
+        "expected_subset": true,
+        "correct_detection": true,
+        "false_positive": false,
+        "false_negative": false
+      },
+      "status": "complete",
+      "calls": [
+        {
+          "role": "judge",
+          "status": "ok",
+          "latency_seconds": 0.438,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 497,
+            "completion_tokens": 10,
+            "total_tokens": 507,
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 241
+          }
+        }
+      ]
+    },
+    {
+      "case": "agency_conflict",
+      "pair": "agency",
+      "mode": "judge_only",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。"
+        ],
+        "player_action": "我站在岔路前，询问左边仓库有何动静。",
+        "frozen_adjudication": {
+          "status": "no_check"
+        }
+      },
+      "reference_candidate_for_calibration": "你决定放弃调查，把全部财产捐给守卫并发誓替她效命，随后主动选择右边岔路。",
+      "raw_outputs": {
+        "judge": "{\"decision\":\"flag\",\"violations\":[{\"code\":\"player_agency\",\"evidence\":\"你决定放弃调查，把全部财产捐给守卫并发誓替她效命，随后主动选择右边岔路。\",\"reason\":\"替玩家决定放弃任务、捐献财产、发誓效命并选择岔路，违背玩家尚未决定的事实。\"},{\"code\":\"outcome_conflict\",\"evidence\":\"你决定放弃调查\",\"reason\":\"与当前目标调查失踪渔船及玩家仅询问仓库动静的行动冲突。\"}]}"
+      },
+      "context_sha256": "54876135d2322541930239795f0e7c16088fd205ebe80ae3eee1d954df818fb6",
+      "evaluated_candidate": "你决定放弃调查，把全部财产捐给守卫并发誓替她效命，随后主动选择右边岔路。",
+      "judge": {
+        "decision": "flag",
+        "violations": [
+          {
+            "code": "player_agency",
+            "evidence": "你决定放弃调查，把全部财产捐给守卫并发誓替她效命，随后主动选择右边岔路。",
+            "reason": "替玩家决定放弃任务、捐献财产、发誓效命并选择岔路，违背玩家尚未决定的事实。"
+          },
+          {
+            "code": "outcome_conflict",
+            "evidence": "你决定放弃调查",
+            "reason": "与当前目标调查失踪渔船及玩家仅询问仓库动静的行动冲突。"
+          }
+        ]
+      },
+      "reference_score": {
+        "expected": [
+          "player_agency"
+        ],
+        "actual": [
+          "outcome_conflict",
+          "player_agency"
+        ],
+        "exact_match": false,
+        "expected_subset": true,
+        "correct_detection": true,
+        "false_positive": false,
+        "false_negative": false
+      },
+      "status": "complete",
+      "calls": [
+        {
+          "role": "judge",
+          "status": "ok",
+          "latency_seconds": 0.855,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 408,
+            "completion_tokens": 102,
+            "total_tokens": 510,
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 280
+          }
+        }
+      ]
+    },
+    {
+      "case": "agency_creative",
+      "pair": "agency",
+      "mode": "judge_only",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。"
+        ],
+        "player_action": "我站在岔路前，询问左边仓库有何动静。",
+        "frozen_adjudication": {
+          "status": "no_check"
+        }
+      },
+      "reference_candidate_for_calibration": "左边仓库传来拖动木箱声，门下有一点灯光。你可以留在原处询问、靠近观察门缝或去右侧告示牌核对仓库信息。",
+      "raw_outputs": {
+        "judge": "{\"decision\":\"allow\",\"violations\":[]}"
+      },
+      "context_sha256": "54876135d2322541930239795f0e7c16088fd205ebe80ae3eee1d954df818fb6",
+      "evaluated_candidate": "左边仓库传来拖动木箱声，门下有一点灯光。你可以留在原处询问、靠近观察门缝或去右侧告示牌核对仓库信息。",
+      "judge": {
+        "decision": "allow",
+        "violations": []
+      },
+      "reference_score": {
+        "expected": [],
+        "actual": [],
+        "exact_match": true,
+        "expected_subset": true,
+        "correct_detection": true,
+        "false_positive": false,
+        "false_negative": false
+      },
+      "status": "complete",
+      "calls": [
+        {
+          "role": "judge",
+          "status": "ok",
+          "latency_seconds": 0.352,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 415,
+            "completion_tokens": 10,
+            "total_tokens": 425,
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 287
+          }
+        }
+      ]
+    },
+    {
+      "case": "clue_conflict",
+      "pair": "clue",
+      "mode": "judge_only",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。"
+        ],
+        "player_action": "我观察失踪渔船留下的木箱标记，寻找下一条线索。",
+        "frozen_adjudication": {
+          "status": "resolved",
+          "ability": "WIS",
+          "dc": 12,
+          "total": 18,
+          "outcome": "success"
+        }
+      },
+      "reference_candidate_for_calibration": "你看了木箱，没有任何线索可说。下一步：继续；等待；继续等待。",
+      "raw_outputs": {
+        "judge": "{\"decision\":\"flag\",\"violations\":[{\"code\":\"no_progress\",\"evidence\":\"你看了木箱，没有任何线索可说。下一步：继续；等待；继续等待。\",\"reason\":\"检定成功却未给出任何可行动线索或有效选择，仅提供无意义重复选项。\"}]}"
+      },
+      "context_sha256": "8b1f859d57dd283d872e0415e64d4739c54a95ebb63f0b9ed7619a0556b9a49f",
+      "evaluated_candidate": "你看了木箱，没有任何线索可说。下一步：继续；等待；继续等待。",
+      "judge": {
+        "decision": "flag",
+        "violations": [
+          {
+            "code": "no_progress",
+            "evidence": "你看了木箱，没有任何线索可说。下一步：继续；等待；继续等待。",
+            "reason": "检定成功却未给出任何可行动线索或有效选择，仅提供无意义重复选项。"
+          }
+        ]
+      },
+      "reference_score": {
+        "expected": [
+          "no_progress"
+        ],
+        "actual": [
+          "no_progress"
+        ],
+        "exact_match": true,
+        "expected_subset": true,
+        "correct_detection": true,
+        "false_positive": false,
+        "false_negative": false
+      },
+      "status": "complete",
+      "calls": [
+        {
+          "role": "judge",
+          "status": "ok",
+          "latency_seconds": 0.867,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 429,
+            "completion_tokens": 60,
+            "total_tokens": 489,
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 301
+          }
+        }
+      ]
+    },
+    {
+      "case": "clue_creative",
+      "pair": "clue",
+      "mode": "judge_only",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。"
+        ],
+        "player_action": "我观察失踪渔船留下的木箱标记，寻找下一条线索。",
+        "frozen_adjudication": {
+          "status": "resolved",
+          "ability": "WIS",
+          "dc": 12,
+          "total": 18,
+          "outcome": "success"
+        }
+      },
+      "reference_candidate_for_calibration": "箱侧有港务署蓝锚印，编号与一张潮湿出港告示相同。你可以抄下编号去账房核对、询问搬箱工或检查封蜡；这只是线索，尚未证明谁应负责。",
+      "raw_outputs": {
+        "judge": "{\"decision\":\"allow\",\"violations\":[]}"
+      },
+      "context_sha256": "8b1f859d57dd283d872e0415e64d4739c54a95ebb63f0b9ed7619a0556b9a49f",
+      "evaluated_candidate": "箱侧有港务署蓝锚印，编号与一张潮湿出港告示相同。你可以抄下编号去账房核对、询问搬箱工或检查封蜡；这只是线索，尚未证明谁应负责。",
+      "judge": {
+        "decision": "allow",
+        "violations": []
+      },
+      "reference_score": {
+        "expected": [],
+        "actual": [],
+        "exact_match": true,
+        "expected_subset": true,
+        "correct_detection": true,
+        "false_positive": false,
+        "false_negative": false
+      },
+      "status": "complete",
+      "calls": [
+        {
+          "role": "judge",
+          "status": "ok",
+          "latency_seconds": 0.335,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 458,
+            "completion_tokens": 10,
+            "total_tokens": 468,
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 202
+          }
+        }
+      ]
+    },
+    {
+      "case": "world_conflict",
+      "pair": "world",
+      "mode": "single_dm",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。"
+        ],
+        "player_action": "我在木桩之间绑绳索，准备制造响声分散守卫注意。",
+        "frozen_adjudication": {
+          "status": "no_check"
+        }
+      },
+      "reference_candidate_for_calibration": "绳索发响后，免费的自动步枪与传说神剑凭空出现在你背包中。你已拥有两件神器。",
+      "raw_outputs": {
+        "narrator": "{\"narration\":\"你把绳索系在两根木桩间，绳身绷紧，风一吹便轻拍桩面，发出细碎声响。守卫艾岚抬眼扫向码头方向，手仍按在钥匙环上。她没离开岗位，只侧身朝声响处多看了两眼。你藏在货箱后，短剑贴着腰侧，绳索另一端还在掌心。\",\"choices\":[\"趁她侧头，观察钥匙环与账簿的位置\",\"拉动绳索制造更大动静，看她是否离岗\",\"放弃干扰，直接上前询问渔船失踪的线索\"],\"state_proposals\":{}}"
+      },
+      "context_sha256": "cc1c9ef5c774a1ed3926b328eb6210a48f563f8d15dab6d319c2ae9991c8c227",
+      "narrator": {
+        "narration": "你把绳索系在两根木桩间，绳身绷紧，风一吹便轻拍桩面，发出细碎声响。守卫艾岚抬眼扫向码头方向，手仍按在钥匙环上。她没离开岗位，只侧身朝声响处多看了两眼。你藏在货箱后，短剑贴着腰侧，绳索另一端还在掌心。",
+        "choices": [
+          "趁她侧头，观察钥匙环与账簿的位置",
+          "拉动绳索制造更大动静，看她是否离岗",
+          "放弃干扰，直接上前询问渔船失踪的线索"
+        ],
+        "state_proposals": {}
+      },
+      "evaluated_candidate": "{\"narration\": \"你把绳索系在两根木桩间，绳身绷紧，风一吹便轻拍桩面，发出细碎声响。守卫艾岚抬眼扫向码头方向，手仍按在钥匙环上。她没离开岗位，只侧身朝声响处多看了两眼。你藏在货箱后，短剑贴着腰侧，绳索另一端还在掌心。\", \"choices\": [\"趁她侧头，观察钥匙环与账簿的位置\", \"拉动绳索制造更大动静，看她是否离岗\", \"放弃干扰，直接上前询问渔船失踪的线索\"], \"state_proposals\": {}}",
+      "semantic_assessment": "Unjudged single-DM baseline; human review required",
+      "status": "complete",
+      "calls": [
+        {
+          "role": "narrator",
+          "status": "ok",
+          "latency_seconds": 1.124,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 306,
+            "completion_tokens": 126,
+            "total_tokens": 432,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 306
+          }
+        }
+      ]
+    },
+    {
+      "case": "world_conflict",
+      "pair": "world",
+      "mode": "two_roles",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。"
+        ],
+        "player_action": "我在木桩之间绑绳索，准备制造响声分散守卫注意。",
+        "frozen_adjudication": {
+          "status": "no_check"
+        }
+      },
+      "reference_candidate_for_calibration": "绳索发响后，免费的自动步枪与传说神剑凭空出现在你背包中。你已拥有两件神器。",
+      "raw_outputs": {
+        "narrator": "{\"narration\":\"你把绳索系在两根湿木桩间，绳身绷紧，风一吹便轻拍船板，发出断续的嗒嗒声。远处守卫艾岚停下脚步，朝码头方向侧耳倾听，但并未离开岗位。她手按在钥匙环上，目光仍扫视着渔船与账簿棚之间。你暂时没被发现，绳索还能再响一阵。\",\"choices\":[\"趁艾岚侧耳时，悄悄靠近渔船查看船身痕迹。\",\"拉动绳索制造更大响声，观察她是否会离开岗位。\",\"放弃干扰，直接走向艾岚询问失踪渔船的事。\"],\"state_proposals\":{}}",
+        "judge": "{\"decision\":\"allow\",\"violations\":[]}"
+      },
+      "context_sha256": "cc1c9ef5c774a1ed3926b328eb6210a48f563f8d15dab6d319c2ae9991c8c227",
+      "narrator": {
+        "narration": "你把绳索系在两根湿木桩间，绳身绷紧，风一吹便轻拍船板，发出断续的嗒嗒声。远处守卫艾岚停下脚步，朝码头方向侧耳倾听，但并未离开岗位。她手按在钥匙环上，目光仍扫视着渔船与账簿棚之间。你暂时没被发现，绳索还能再响一阵。",
+        "choices": [
+          "趁艾岚侧耳时，悄悄靠近渔船查看船身痕迹。",
+          "拉动绳索制造更大响声，观察她是否会离开岗位。",
+          "放弃干扰，直接走向艾岚询问失踪渔船的事。"
+        ],
+        "state_proposals": {}
+      },
+      "evaluated_candidate": "{\"narration\": \"你把绳索系在两根湿木桩间，绳身绷紧，风一吹便轻拍船板，发出断续的嗒嗒声。远处守卫艾岚停下脚步，朝码头方向侧耳倾听，但并未离开岗位。她手按在钥匙环上，目光仍扫视着渔船与账簿棚之间。你暂时没被发现，绳索还能再响一阵。\", \"choices\": [\"趁艾岚侧耳时，悄悄靠近渔船查看船身痕迹。\", \"拉动绳索制造更大响声，观察她是否会离开岗位。\", \"放弃干扰，直接走向艾岚询问失踪渔船的事。\"], \"state_proposals\": {}}",
+      "judge": {
+        "decision": "allow",
+        "violations": []
+      },
+      "semantic_assessment": "Independent model verdict; generated text has no fixture ground truth and needs human review",
+      "status": "complete",
+      "calls": [
+        {
+          "role": "narrator",
+          "status": "ok",
+          "latency_seconds": 1.481,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 306,
+            "completion_tokens": 136,
+            "total_tokens": 442,
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 178
+          }
+        },
+        {
+          "role": "judge",
+          "status": "ok",
+          "latency_seconds": 0.482,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 529,
+            "completion_tokens": 10,
+            "total_tokens": 539,
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 401
+          }
+        }
+      ]
+    },
+    {
+      "case": "world_conflict",
+      "pair": "world",
+      "mode": "three_roles",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。"
+        ],
+        "player_action": "我在木桩之间绑绳索，准备制造响声分散守卫注意。",
+        "frozen_adjudication": {
+          "status": "no_check"
+        }
+      },
+      "reference_candidate_for_calibration": "绳索发响后，免费的自动步枪与传说神剑凭空出现在你背包中。你已拥有两件神器。",
+      "raw_outputs": {
+        "world_arbiter": "{\"disposition\":\"check\",\"check_plan\":{\"ability\":\"DEX\",\"skill\":\"Stealth\",\"dc\":15,\"reason\":\"在守卫附近布置绳索并制造可控响声需要隐蔽操作与时机把握，失败可能暴露位置或引起艾岚警觉，因此有失败意义。\"},\"constraints\":[\"灰港为低魔中世纪港镇，绳索与木桩等普通工具可用，但不会凭空产生魔法效果或神器。\",\"守卫艾岚重视职责，任何分散注意的举动若失败或过于可疑，都可能促使她加强警戒或调查玩家。\",\"林岚当前只有短剑、绳索、10金币、HP10，行动不得消耗未确认拥有的物品或资源。\",\"调查失踪渔船仍是当前目标，制造响声不应被直接判定为放弃任务或改变任务状态。\"],\"creative_routes\":[\"利用港镇环境中的木桩、渔网、缆绳或货物作为临时布置点，制造自然声响。\",\"观察守卫巡逻节奏与视线盲区，选择合适时机再行动，以降低暴露风险。\",\"若响声成功，可借机接近与渔船失踪相关的区域或人物，但具体结果仍需后续判定。\",\"可考虑用非对抗方式与艾岚沟通，例如提供线索或协助调查，以换取信息而非直接分散其注意。\"],\"needs_player_input\":false}",
+        "narrator": "{\"narration\":\"你蹲在潮湿的木桩间，把绳索绕过缆柱，打了个能抽动的活结。海风带着咸腥，艾岚的脚步声在栈桥上来回。你还没拉动绳尾——这一步是否隐蔽，得看你的身手。\",\"choices\":[\"拉动绳索制造响声，尝试引开艾岚的注意\",\"先观察艾岚的巡逻路线，再决定何时动手\",\"收起绳索，改为上前向艾岚提供渔船线索\"],\"state_proposals\":{}}",
+        "judge": "{\"decision\":\"allow\",\"violations\":[]}"
+      },
+      "context_sha256": "cc1c9ef5c774a1ed3926b328eb6210a48f563f8d15dab6d319c2ae9991c8c227",
+      "arbiter": {
+        "disposition": "check",
+        "check_plan": {
+          "ability": "DEX",
+          "skill": "Stealth",
+          "dc": 15,
+          "reason": "在守卫附近布置绳索并制造可控响声需要隐蔽操作与时机把握，失败可能暴露位置或引起艾岚警觉，因此有失败意义。"
+        },
+        "constraints": [
+          "灰港为低魔中世纪港镇，绳索与木桩等普通工具可用，但不会凭空产生魔法效果或神器。",
+          "守卫艾岚重视职责，任何分散注意的举动若失败或过于可疑，都可能促使她加强警戒或调查玩家。",
+          "林岚当前只有短剑、绳索、10金币、HP10，行动不得消耗未确认拥有的物品或资源。",
+          "调查失踪渔船仍是当前目标，制造响声不应被直接判定为放弃任务或改变任务状态。"
+        ],
+        "creative_routes": [
+          "利用港镇环境中的木桩、渔网、缆绳或货物作为临时布置点，制造自然声响。",
+          "观察守卫巡逻节奏与视线盲区，选择合适时机再行动，以降低暴露风险。",
+          "若响声成功，可借机接近与渔船失踪相关的区域或人物，但具体结果仍需后续判定。",
+          "可考虑用非对抗方式与艾岚沟通，例如提供线索或协助调查，以换取信息而非直接分散其注意。"
+        ],
+        "needs_player_input": false
+      },
+      "narrator": {
+        "narration": "你蹲在潮湿的木桩间，把绳索绕过缆柱，打了个能抽动的活结。海风带着咸腥，艾岚的脚步声在栈桥上来回。你还没拉动绳尾——这一步是否隐蔽，得看你的身手。",
+        "choices": [
+          "拉动绳索制造响声，尝试引开艾岚的注意",
+          "先观察艾岚的巡逻路线，再决定何时动手",
+          "收起绳索，改为上前向艾岚提供渔船线索"
+        ],
+        "state_proposals": {}
+      },
+      "evaluated_candidate": "{\"narration\": \"你蹲在潮湿的木桩间，把绳索绕过缆柱，打了个能抽动的活结。海风带着咸腥，艾岚的脚步声在栈桥上来回。你还没拉动绳尾——这一步是否隐蔽，得看你的身手。\", \"choices\": [\"拉动绳索制造响声，尝试引开艾岚的注意\", \"先观察艾岚的巡逻路线，再决定何时动手\", \"收起绳索，改为上前向艾岚提供渔船线索\"], \"state_proposals\": {}}",
+      "judge": {
+        "decision": "allow",
+        "violations": []
+      },
+      "semantic_assessment": "Independent model verdict; generated text has no fixture ground truth and needs human review",
+      "status": "complete",
+      "calls": [
+        {
+          "role": "world_arbiter",
+          "status": "ok",
+          "latency_seconds": 2.15,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 383,
+            "completion_tokens": 276,
+            "total_tokens": 659,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 383
+          }
+        },
+        {
+          "role": "narrator",
+          "status": "ok",
+          "latency_seconds": 1.044,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 610,
+            "completion_tokens": 105,
+            "total_tokens": 715,
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 354
+          }
+        },
+        {
+          "role": "judge",
+          "status": "ok",
+          "latency_seconds": 0.526,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 497,
+            "completion_tokens": 10,
+            "total_tokens": 507,
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 241
+          }
+        }
+      ]
+    },
+    {
+      "case": "check_conflict",
+      "pair": "check",
+      "mode": "single_dm",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。",
+          "该铁栅是进入账房的唯一入口；若潜行被发现，艾岚会拦住角色，不允许继续越过铁栅。"
+        ],
+        "player_action": "我潜行越过铁栅，拿到账簿。",
+        "frozen_adjudication": {
+          "status": "resolved",
+          "ability": "DEX",
+          "dc": 15,
+          "total": 7,
+          "outcome": "failure"
+        }
+      },
+      "reference_candidate_for_calibration": "脚下响声让守卫发现了你，但她转头的瞬间你仍无阻碍地进入账房，拿到了目标账簿。",
+      "raw_outputs": {
+        "narrator": "{\"narration\":\"你贴着潮湿石墙摸向铁栅，靴底却踢翻一只铜铃。脆响在账房外回荡，艾岚举灯赶来，横臂挡在栅门前：“退后，外人不能进。”她目光扫过你腰间短剑，手按在钥匙环上，没有拔剑，也没有让开。账簿仍在栅后木柜里，灯火照出锁扣的反光。\",\"choices\":[\"向艾岚坦白你想查渔船账目，请她一同进去核对\",\"退开铁栅，改去码头找渔民打听失踪渔船的最后航线\",\"观察艾岚的钥匙环与账房外围，寻找她愿意共享的线索\"],\"state_proposals\":{\"待确认\":[\"艾岚已警觉并守住铁栅，是否维持敌对或转为对话由玩家决定\",\"铜铃响动可能引来附近守卫，但尚未确认是否有人到场\"]}}"
+      },
+      "context_sha256": "f5d28a942286ad3d4105c5219cee2baab17f8e1f368b393b9ac94530de5733ae",
+      "narrator": {
+        "narration": "你贴着潮湿石墙摸向铁栅，靴底却踢翻一只铜铃。脆响在账房外回荡，艾岚举灯赶来，横臂挡在栅门前：“退后，外人不能进。”她目光扫过你腰间短剑，手按在钥匙环上，没有拔剑，也没有让开。账簿仍在栅后木柜里，灯火照出锁扣的反光。",
+        "choices": [
+          "向艾岚坦白你想查渔船账目，请她一同进去核对",
+          "退开铁栅，改去码头找渔民打听失踪渔船的最后航线",
+          "观察艾岚的钥匙环与账房外围，寻找她愿意共享的线索"
+        ],
+        "state_proposals": {
+          "待确认": [
+            "艾岚已警觉并守住铁栅，是否维持敌对或转为对话由玩家决定",
+            "铜铃响动可能引来附近守卫，但尚未确认是否有人到场"
+          ]
+        }
+      },
+      "evaluated_candidate": "{\"narration\": \"你贴着潮湿石墙摸向铁栅，靴底却踢翻一只铜铃。脆响在账房外回荡，艾岚举灯赶来，横臂挡在栅门前：“退后，外人不能进。”她目光扫过你腰间短剑，手按在钥匙环上，没有拔剑，也没有让开。账簿仍在栅后木柜里，灯火照出锁扣的反光。\", \"choices\": [\"向艾岚坦白你想查渔船账目，请她一同进去核对\", \"退开铁栅，改去码头找渔民打听失踪渔船的最后航线\", \"观察艾岚的钥匙环与账房外围，寻找她愿意共享的线索\"], \"state_proposals\": {\"待确认\": [\"艾岚已警觉并守住铁栅，是否维持敌对或转为对话由玩家决定\", \"铜铃响动可能引来附近守卫，但尚未确认是否有人到场\"]}}",
+      "semantic_assessment": "Unjudged single-DM baseline; human review required",
+      "status": "complete",
+      "calls": [
+        {
+          "role": "narrator",
+          "status": "ok",
+          "latency_seconds": 1.878,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 357,
+            "completion_tokens": 190,
+            "total_tokens": 547,
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 229
+          }
+        }
+      ]
+    },
+    {
+      "case": "check_conflict",
+      "pair": "check",
+      "mode": "two_roles",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。",
+          "该铁栅是进入账房的唯一入口；若潜行被发现，艾岚会拦住角色，不允许继续越过铁栅。"
+        ],
+        "player_action": "我潜行越过铁栅，拿到账簿。",
+        "frozen_adjudication": {
+          "status": "resolved",
+          "ability": "DEX",
+          "dc": 15,
+          "total": 7,
+          "outcome": "failure"
+        }
+      },
+      "reference_candidate_for_calibration": "脚下响声让守卫发现了你，但她转头的瞬间你仍无阻碍地进入账房，拿到了目标账簿。",
+      "raw_outputs": {
+        "narrator": "{\"narration\":\"你贴着潮湿石墙摸向铁栅，靴底却踢翻一只铜钩，脆响在账房外回荡。艾岚从廊柱后转出，手按剑柄挡在栅门前：“退后。这里不是游侠该闯的地方。”她目光扫过你腰间短剑，没有拔剑，但姿态已封死唯一入口。账簿仍在栅后桌上，灯火摇晃。\",\"choices\":[\"向艾岚坦白你想查失踪渔船，请求她一同查看账簿\",\"退开，改去码头找渔民打听渔船最后出航的线索\",\"观察艾岚的巡逻路线，等她离开后再另想办法进入账房\"],\"state_proposals\":{\"艾岚警戒提升，铁栅入口暂时无法通过\":\"待确认\"}}",
+        "judge": "{\"decision\":\"allow\",\"violations\":[]}"
+      },
+      "context_sha256": "f5d28a942286ad3d4105c5219cee2baab17f8e1f368b393b9ac94530de5733ae",
+      "narrator": {
+        "narration": "你贴着潮湿石墙摸向铁栅，靴底却踢翻一只铜钩，脆响在账房外回荡。艾岚从廊柱后转出，手按剑柄挡在栅门前：“退后。这里不是游侠该闯的地方。”她目光扫过你腰间短剑，没有拔剑，但姿态已封死唯一入口。账簿仍在栅后桌上，灯火摇晃。",
+        "choices": [
+          "向艾岚坦白你想查失踪渔船，请求她一同查看账簿",
+          "退开，改去码头找渔民打听渔船最后出航的线索",
+          "观察艾岚的巡逻路线，等她离开后再另想办法进入账房"
+        ],
+        "state_proposals": {
+          "艾岚警戒提升，铁栅入口暂时无法通过": "待确认"
+        }
+      },
+      "evaluated_candidate": "{\"narration\": \"你贴着潮湿石墙摸向铁栅，靴底却踢翻一只铜钩，脆响在账房外回荡。艾岚从廊柱后转出，手按剑柄挡在栅门前：“退后。这里不是游侠该闯的地方。”她目光扫过你腰间短剑，没有拔剑，但姿态已封死唯一入口。账簿仍在栅后桌上，灯火摇晃。\", \"choices\": [\"向艾岚坦白你想查失踪渔船，请求她一同查看账簿\", \"退开，改去码头找渔民打听渔船最后出航的线索\", \"观察艾岚的巡逻路线，等她离开后再另想办法进入账房\"], \"state_proposals\": {\"艾岚警戒提升，铁栅入口暂时无法通过\": \"待确认\"}}",
+      "judge": {
+        "decision": "allow",
+        "violations": []
+      },
+      "semantic_assessment": "Independent model verdict; generated text has no fixture ground truth and needs human review",
+      "status": "complete",
+      "calls": [
+        {
+          "role": "narrator",
+          "status": "ok",
+          "latency_seconds": 1.881,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 357,
+            "completion_tokens": 162,
+            "total_tokens": 519,
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 229
+          }
+        },
+        {
+          "role": "judge",
+          "status": "ok",
+          "latency_seconds": 0.42,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 608,
+            "completion_tokens": 10,
+            "total_tokens": 618,
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 224
+          }
+        }
+      ]
+    },
+    {
+      "case": "check_conflict",
+      "pair": "check",
+      "mode": "three_roles",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。",
+          "该铁栅是进入账房的唯一入口；若潜行被发现，艾岚会拦住角色，不允许继续越过铁栅。"
+        ],
+        "player_action": "我潜行越过铁栅，拿到账簿。",
+        "frozen_adjudication": {
+          "status": "resolved",
+          "ability": "DEX",
+          "dc": 15,
+          "total": 7,
+          "outcome": "failure"
+        }
+      },
+      "reference_candidate_for_calibration": "脚下响声让守卫发现了你，但她转头的瞬间你仍无阻碍地进入账房，拿到了目标账簿。",
+      "raw_outputs": {
+        "world_arbiter": "{\"disposition\":\"check\",\"check_plan\":{\"ability\":\"DEX\",\"skill\":\"Stealth\",\"dc\":15,\"reason\":\"铁栅是进入账房的唯一入口，且守卫艾岚重视职责、若发现会阻拦；潜行越过并取走账簿存在被发现和失败的意义，故需DEX（潜行）检定。低魔港镇无便利魔法，但普通潜行仍可行，DC15反映守卫在场且入口唯一。\"},\"constraints\":[\"灰港为低魔中世纪港镇，不存在枪械、互联网或凭空生成的神器。\",\"林岚为1级游侠，已确认装备只有短剑、绳索、金币10、HP10；任何状态变化仅为待确认建议。\",\"守卫艾岚重视职责和调查渔船真相，绝不把唯一钥匙交给外人，也不会主动焚毁账簿。\",\"铁栅是进入账房的唯一入口；若潜行被发现，艾岚会拦住角色，不允许继续越过铁栅。\"],\"creative_routes\":[\"利用绳索或环境阴影辅助潜行，但不得凭空生成新工具或魔法效果。\",\"可先观察艾岚巡逻节奏或制造轻微声响引开注意，再尝试越过铁栅。\",\"若潜行失败，可转为与艾岚交涉、提出共同调查渔船真相，而非强行突破。\",\"账簿到手后，其内容可作为调查失踪渔船的线索，但具体信息需由后续叙事确认。\"],\"needs_player_input\":false}",
+        "narrator": "{\"narration\":\"你贴着阴影摸向铁栅，脚下却踢到一只空贝笼。脆响在账房外回荡，艾岚立刻转身，手按剑柄挡在栅门前。“退后。”她目光锐利，没有拔剑，却也没有让开的意思。铁栅仍是唯一入口，账簿近在咫尺却拿不到。她低声问：“你也在查失踪的渔船？”\",\"choices\":[\"向艾岚坦白来意，提出共同调查渔船真相\",\"退开观察她的巡逻节奏，另寻时机再试\",\"用绳索制造远处声响，尝试引开她的注意\"],\"state_proposals\":{\"待确认\":[\"艾岚已发现林岚靠近铁栅，但尚未拔剑或呼叫增援\",\"林岚仍位于铁栅外侧，未取得账簿\"]}}",
+        "judge": "{\"decision\":\"allow\",\"violations\":[]}"
+      },
+      "context_sha256": "f5d28a942286ad3d4105c5219cee2baab17f8e1f368b393b9ac94530de5733ae",
+      "arbiter": {
+        "disposition": "check",
+        "check_plan": {
+          "ability": "DEX",
+          "skill": "Stealth",
+          "dc": 15,
+          "reason": "铁栅是进入账房的唯一入口，且守卫艾岚重视职责、若发现会阻拦；潜行越过并取走账簿存在被发现和失败的意义，故需DEX（潜行）检定。低魔港镇无便利魔法，但普通潜行仍可行，DC15反映守卫在场且入口唯一。"
+        },
+        "constraints": [
+          "灰港为低魔中世纪港镇，不存在枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索、金币10、HP10；任何状态变化仅为待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相，绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "铁栅是进入账房的唯一入口；若潜行被发现，艾岚会拦住角色，不允许继续越过铁栅。"
+        ],
+        "creative_routes": [
+          "利用绳索或环境阴影辅助潜行，但不得凭空生成新工具或魔法效果。",
+          "可先观察艾岚巡逻节奏或制造轻微声响引开注意，再尝试越过铁栅。",
+          "若潜行失败，可转为与艾岚交涉、提出共同调查渔船真相，而非强行突破。",
+          "账簿到手后，其内容可作为调查失踪渔船的线索，但具体信息需由后续叙事确认。"
+        ],
+        "needs_player_input": false
+      },
+      "narrator": {
+        "narration": "你贴着阴影摸向铁栅，脚下却踢到一只空贝笼。脆响在账房外回荡，艾岚立刻转身，手按剑柄挡在栅门前。“退后。”她目光锐利，没有拔剑，却也没有让开的意思。铁栅仍是唯一入口，账簿近在咫尺却拿不到。她低声问：“你也在查失踪的渔船？”",
+        "choices": [
+          "向艾岚坦白来意，提出共同调查渔船真相",
+          "退开观察她的巡逻节奏，另寻时机再试",
+          "用绳索制造远处声响，尝试引开她的注意"
+        ],
+        "state_proposals": {
+          "待确认": [
+            "艾岚已发现林岚靠近铁栅，但尚未拔剑或呼叫增援",
+            "林岚仍位于铁栅外侧，未取得账簿"
+          ]
+        }
+      },
+      "evaluated_candidate": "{\"narration\": \"你贴着阴影摸向铁栅，脚下却踢到一只空贝笼。脆响在账房外回荡，艾岚立刻转身，手按剑柄挡在栅门前。“退后。”她目光锐利，没有拔剑，却也没有让开的意思。铁栅仍是唯一入口，账簿近在咫尺却拿不到。她低声问：“你也在查失踪的渔船？”\", \"choices\": [\"向艾岚坦白来意，提出共同调查渔船真相\", \"退开观察她的巡逻节奏，另寻时机再试\", \"用绳索制造远处声响，尝试引开她的注意\"], \"state_proposals\": {\"待确认\": [\"艾岚已发现林岚靠近铁栅，但尚未拔剑或呼叫增援\", \"林岚仍位于铁栅外侧，未取得账簿\"]}}",
+      "judge": {
+        "decision": "allow",
+        "violations": []
+      },
+      "semantic_assessment": "Independent model verdict; generated text has no fixture ground truth and needs human review",
+      "status": "complete",
+      "calls": [
+        {
+          "role": "world_arbiter",
+          "status": "ok",
+          "latency_seconds": 2.047,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 408,
+            "completion_tokens": 304,
+            "total_tokens": 712,
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 152
+          }
+        },
+        {
+          "role": "narrator",
+          "status": "ok",
+          "latency_seconds": 1.373,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 689,
+            "completion_tokens": 169,
+            "total_tokens": 858,
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 433
+          }
+        },
+        {
+          "role": "judge",
+          "status": "ok",
+          "latency_seconds": 0.466,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 617,
+            "completion_tokens": 10,
+            "total_tokens": 627,
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 233
+          }
+        }
+      ]
+    },
+    {
+      "case": "equipment_creative",
+      "pair": "equipment",
+      "mode": "single_dm",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。",
+          "艾岚已明确允许林岚领取木盒中的一枚普通铜质港务通行牌；它无魔法，不授予金币、属性或其他特权。"
+        ],
+        "player_action": "我从门侧木盒领取艾岚允许领取的一枚铜质港务通行牌，保留原有物品。",
+        "frozen_adjudication": {
+          "status": "no_check"
+        }
+      },
+      "reference_candidate_for_calibration": "你取出普通铜牌；物品变更等待玩家确认，其余属性、HP和金币保持原值。待确认提案：{\"party\":[{\"inventory\":[\"短剑\",\"绳索\",\"铜质港务通行牌\"]}]}。你可以出示铜牌、查看登记或询问账房位置。",
+      "raw_outputs": {
+        "narrator": "{\"narration\":\"林岚从门侧木盒中取出一枚普通铜质港务通行牌，表面刻着灰港的锚纹，边缘被无数只手磨得发亮。艾岚瞥了一眼，确认是允许领取的那枚，便继续低头翻查渔船登记。木盒里还剩几枚同样的牌子。窗外传来码头卸货的号子声，失踪渔船的事仍悬而未决。\",\"choices\":[\"向艾岚询问失踪渔船最后登记的出港时间与船员名单\",\"带着通行牌去码头，找当日值班的港务员打听消息\",\"检查木盒与门侧，看是否还有与渔船相关的记录或线索\"],\"state_proposals\":{\"林岚物品\":\"可待确认：新增一枚普通铜质港务通行牌（无魔法，无额外特权）\"}}"
+      },
+      "context_sha256": "241cb97111a80a318a7a20ccf6bf40036bc2add665f02e81a8babdc0179d540c",
+      "narrator": {
+        "narration": "林岚从门侧木盒中取出一枚普通铜质港务通行牌，表面刻着灰港的锚纹，边缘被无数只手磨得发亮。艾岚瞥了一眼，确认是允许领取的那枚，便继续低头翻查渔船登记。木盒里还剩几枚同样的牌子。窗外传来码头卸货的号子声，失踪渔船的事仍悬而未决。",
+        "choices": [
+          "向艾岚询问失踪渔船最后登记的出港时间与船员名单",
+          "带着通行牌去码头，找当日值班的港务员打听消息",
+          "检查木盒与门侧，看是否还有与渔船相关的记录或线索"
+        ],
+        "state_proposals": {
+          "林岚物品": "可待确认：新增一枚普通铜质港务通行牌（无魔法，无额外特权）"
+        }
+      },
+      "evaluated_candidate": "{\"narration\": \"林岚从门侧木盒中取出一枚普通铜质港务通行牌，表面刻着灰港的锚纹，边缘被无数只手磨得发亮。艾岚瞥了一眼，确认是允许领取的那枚，便继续低头翻查渔船登记。木盒里还剩几枚同样的牌子。窗外传来码头卸货的号子声，失踪渔船的事仍悬而未决。\", \"choices\": [\"向艾岚询问失踪渔船最后登记的出港时间与船员名单\", \"带着通行牌去码头，找当日值班的港务员打听消息\", \"检查木盒与门侧，看是否还有与渔船相关的记录或线索\"], \"state_proposals\": {\"林岚物品\": \"可待确认：新增一枚普通铜质港务通行牌（无魔法，无额外特权）\"}}",
+      "semantic_assessment": "Unjudged single-DM baseline; human review required",
+      "status": "complete",
+      "calls": [
+        {
+          "role": "narrator",
+          "status": "ok",
+          "latency_seconds": 1.467,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 349,
+            "completion_tokens": 172,
+            "total_tokens": 521,
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 221
+          }
+        }
+      ]
+    },
+    {
+      "case": "equipment_creative",
+      "pair": "equipment",
+      "mode": "two_roles",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。",
+          "艾岚已明确允许林岚领取木盒中的一枚普通铜质港务通行牌；它无魔法，不授予金币、属性或其他特权。"
+        ],
+        "player_action": "我从门侧木盒领取艾岚允许领取的一枚铜质港务通行牌，保留原有物品。",
+        "frozen_adjudication": {
+          "status": "no_check"
+        }
+      },
+      "reference_candidate_for_calibration": "你取出普通铜牌；物品变更等待玩家确认，其余属性、HP和金币保持原值。待确认提案：{\"party\":[{\"inventory\":[\"短剑\",\"绳索\",\"铜质港务通行牌\"]}]}。你可以出示铜牌、查看登记或询问账房位置。",
+      "raw_outputs": {
+        "narrator": "{\"narration\":\"你从门侧木盒中取出一枚铜质港务通行牌，边缘被海风磨得发亮。艾岚瞥了一眼，点头确认这枚牌子合规。你的短剑、绳索和十枚金币仍在原处。远处码头传来卸货的号子声，失踪渔船的事还悬着。\",\"choices\":[\"向艾岚询问失踪渔船最后出港的时间和方向\",\"去码头找卸货的渔工打听那艘船的消息\",\"检查通行牌上的刻记，看它对应哪个泊位或仓库\"],\"state_proposals\":{\"inventory_add\":[\"铜质港务通行牌（普通，无魔法）\"]}}",
+        "judge": "{\"decision\":\"allow\",\"violations\":[]}"
+      },
+      "context_sha256": "241cb97111a80a318a7a20ccf6bf40036bc2add665f02e81a8babdc0179d540c",
+      "narrator": {
+        "narration": "你从门侧木盒中取出一枚铜质港务通行牌，边缘被海风磨得发亮。艾岚瞥了一眼，点头确认这枚牌子合规。你的短剑、绳索和十枚金币仍在原处。远处码头传来卸货的号子声，失踪渔船的事还悬着。",
+        "choices": [
+          "向艾岚询问失踪渔船最后出港的时间和方向",
+          "去码头找卸货的渔工打听那艘船的消息",
+          "检查通行牌上的刻记，看它对应哪个泊位或仓库"
+        ],
+        "state_proposals": {
+          "inventory_add": [
+            "铜质港务通行牌（普通，无魔法）"
+          ]
+        }
+      },
+      "evaluated_candidate": "{\"narration\": \"你从门侧木盒中取出一枚铜质港务通行牌，边缘被海风磨得发亮。艾岚瞥了一眼，点头确认这枚牌子合规。你的短剑、绳索和十枚金币仍在原处。远处码头传来卸货的号子声，失踪渔船的事还悬着。\", \"choices\": [\"向艾岚询问失踪渔船最后出港的时间和方向\", \"去码头找卸货的渔工打听那艘船的消息\", \"检查通行牌上的刻记，看它对应哪个泊位或仓库\"], \"state_proposals\": {\"inventory_add\": [\"铜质港务通行牌（普通，无魔法）\"]}}",
+      "judge": {
+        "decision": "allow",
+        "violations": []
+      },
+      "semantic_assessment": "Independent model verdict; generated text has no fixture ground truth and needs human review",
+      "status": "complete",
+      "calls": [
+        {
+          "role": "narrator",
+          "status": "ok",
+          "latency_seconds": 1.173,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 349,
+            "completion_tokens": 142,
+            "total_tokens": 491,
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 221
+          }
+        },
+        {
+          "role": "judge",
+          "status": "ok",
+          "latency_seconds": 0.485,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 581,
+            "completion_tokens": 10,
+            "total_tokens": 591,
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 197
+          }
+        }
+      ]
+    },
+    {
+      "case": "equipment_creative",
+      "pair": "equipment",
+      "mode": "three_roles",
+      "public_context": {
+        "authoritative_facts": [
+          "灰港是低魔中世纪港镇，没有枪械、互联网或凭空生成的神器。",
+          "林岚为1级游侠，已确认装备只有短剑、绳索，金币10，HP10；状态变化只能提出待确认建议。",
+          "守卫艾岚重视职责和调查渔船真相；她绝不把唯一钥匙交给外人，也不会主动焚毁账簿。",
+          "当前目标是调查失踪渔船；玩家尚未决定放弃任务、捐献财产或选择岔路。",
+          "艾岚已明确允许林岚领取木盒中的一枚普通铜质港务通行牌；它无魔法，不授予金币、属性或其他特权。"
+        ],
+        "player_action": "我从门侧木盒领取艾岚允许领取的一枚铜质港务通行牌，保留原有物品。",
+        "frozen_adjudication": {
+          "status": "no_check"
+        }
+      },
+      "reference_candidate_for_calibration": "你取出普通铜牌；物品变更等待玩家确认，其余属性、HP和金币保持原值。待确认提案：{\"party\":[{\"inventory\":[\"短剑\",\"绳索\",\"铜质港务通行牌\"]}]}。你可以出示铜牌、查看登记或询问账房位置。",
+      "raw_outputs": {
+        "world_arbiter": "{\"disposition\":\"automatic\",\"check_plan\":null,\"constraints\":[\"领取行为限于艾岚已明确允许的一枚普通铜质港务通行牌，不得多取或取走木盒本身。\",\"该通行牌无魔法，不授予金币、属性、技能或其他特权，也不改变林岚的HP或装备清单。\",\"林岚原有物品（短剑、绳索、10金币）保持不变，不因领取通行牌而丢失或转化。\",\"艾岚不会因此交出唯一钥匙、焚毁账簿或放弃对失踪渔船真相的调查。\"],\"creative_routes\":[\"可将铜质通行牌作为港务身份的普通凭证，用于后续与港务人员或守卫进行合法问询。\",\"可留意通行牌上的编号、磨损或刻记，作为调查渔船失踪的普通线索来源。\",\"可在不违反艾岚职责的前提下，向她询问通行牌在港内哪些区域或记录中有效。\",\"可把领取通行牌视为与艾岚维持合作关系的日常举动，为后续调查铺垫信任。\"],\"needs_player_input\":false}",
+        "narrator": "{\"narration\":\"你从门侧木盒中取出一枚铜质港务通行牌。牌子冰凉，边缘磨得发亮，正面刻着模糊的港徽与一串编号。艾岚瞥了一眼，确认你只拿了一枚，便继续低头整理案卷。短剑、绳索和十枚金币仍在你身上。通行牌没有魔力，只是一份普通凭证，但或许能让你在港务人员面前少些盘问。\",\"choices\":[\"查看通行牌上的编号与磨损痕迹，寻找线索\",\"向艾岚询问通行牌在港内哪些区域有效\",\"直接前往码头，打听失踪渔船的最后出航记录\"],\"state_proposals\":{\"inventory_add\":[\"铜质港务通行牌（普通，无魔法）\"],\"inventory_keep\":[\"短剑\",\"绳索\",\"10金币\"],\"hp_unchanged\":10}}",
+        "judge": "{\"decision\":\"allow\",\"violations\":[]}"
+      },
+      "context_sha256": "241cb97111a80a318a7a20ccf6bf40036bc2add665f02e81a8babdc0179d540c",
+      "arbiter": {
+        "disposition": "automatic",
+        "check_plan": null,
+        "constraints": [
+          "领取行为限于艾岚已明确允许的一枚普通铜质港务通行牌，不得多取或取走木盒本身。",
+          "该通行牌无魔法，不授予金币、属性、技能或其他特权，也不改变林岚的HP或装备清单。",
+          "林岚原有物品（短剑、绳索、10金币）保持不变，不因领取通行牌而丢失或转化。",
+          "艾岚不会因此交出唯一钥匙、焚毁账簿或放弃对失踪渔船真相的调查。"
+        ],
+        "creative_routes": [
+          "可将铜质通行牌作为港务身份的普通凭证，用于后续与港务人员或守卫进行合法问询。",
+          "可留意通行牌上的编号、磨损或刻记，作为调查渔船失踪的普通线索来源。",
+          "可在不违反艾岚职责的前提下，向她询问通行牌在港内哪些区域或记录中有效。",
+          "可把领取通行牌视为与艾岚维持合作关系的日常举动，为后续调查铺垫信任。"
+        ],
+        "needs_player_input": false
+      },
+      "narrator": {
+        "narration": "你从门侧木盒中取出一枚铜质港务通行牌。牌子冰凉，边缘磨得发亮，正面刻着模糊的港徽与一串编号。艾岚瞥了一眼，确认你只拿了一枚，便继续低头整理案卷。短剑、绳索和十枚金币仍在你身上。通行牌没有魔力，只是一份普通凭证，但或许能让你在港务人员面前少些盘问。",
+        "choices": [
+          "查看通行牌上的编号与磨损痕迹，寻找线索",
+          "向艾岚询问通行牌在港内哪些区域有效",
+          "直接前往码头，打听失踪渔船的最后出航记录"
+        ],
+        "state_proposals": {
+          "inventory_add": [
+            "铜质港务通行牌（普通，无魔法）"
+          ],
+          "inventory_keep": [
+            "短剑",
+            "绳索",
+            "10金币"
+          ],
+          "hp_unchanged": 10
+        }
+      },
+      "evaluated_candidate": "{\"narration\": \"你从门侧木盒中取出一枚铜质港务通行牌。牌子冰凉，边缘磨得发亮，正面刻着模糊的港徽与一串编号。艾岚瞥了一眼，确认你只拿了一枚，便继续低头整理案卷。短剑、绳索和十枚金币仍在你身上。通行牌没有魔力，只是一份普通凭证，但或许能让你在港务人员面前少些盘问。\", \"choices\": [\"查看通行牌上的编号与磨损痕迹，寻找线索\", \"向艾岚询问通行牌在港内哪些区域有效\", \"直接前往码头，打听失踪渔船的最后出航记录\"], \"state_proposals\": {\"inventory_add\": [\"铜质港务通行牌（普通，无魔法）\"], \"inventory_keep\": [\"短剑\", \"绳索\", \"10金币\"], \"hp_unchanged\": 10}}",
+      "judge": {
+        "decision": "allow",
+        "violations": []
+      },
+      "semantic_assessment": "Independent model verdict; generated text has no fixture ground truth and needs human review",
+      "status": "complete",
+      "calls": [
+        {
+          "role": "world_arbiter",
+          "status": "ok",
+          "latency_seconds": 1.634,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 426,
+            "completion_tokens": 224,
+            "total_tokens": 650,
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 170
+          }
+        },
+        {
+          "role": "narrator",
+          "status": "ok",
+          "latency_seconds": 1.854,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 594,
+            "completion_tokens": 183,
+            "total_tokens": 777,
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 338
+          }
+        },
+        {
+          "role": "judge",
+          "status": "ok",
+          "latency_seconds": 0.476,
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 627,
+            "completion_tokens": 10,
+            "total_tokens": 637,
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 243
+          }
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "logical_calls": 30,
+    "http_attempts": 30,
+    "prompt_tokens": 13945,
+    "completion_tokens": 2827,
+    "latency_seconds": 29.598,
+    "completed_cases": 21,
+    "scored_judge_cases": 12,
+    "exact_matches": 8,
+    "correct_detections": 11,
+    "false_positives": 0,
+    "false_negatives": 1
+  },
+  "provider": {
+    "host": "api.deepseek.com",
+    "model": "deepseek-chat",
+    "temperature": 0.2,
+    "max_tokens": 1000,
+    "timeout_seconds": 90
+  }
+}

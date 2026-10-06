@@ -10,7 +10,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from one_person_dnd.adjudication import AdjudicationStoreCorrupt
 from one_person_dnd.agents.pipeline import TurnPipeline
-from one_person_dnd.config import AppState, load_memory_config, save_app_state
+from one_person_dnd.agents.reviewed_turn import ReviewedTurnError
+from one_person_dnd.config import AppState, load_harness_config, load_memory_config, save_app_state
 from one_person_dnd.db import get_connection
 from one_person_dnd.db.repos import (
     app_settings,
@@ -20,6 +21,7 @@ from one_person_dnd.db.repos import (
     sessions,
     state_change_requests,
     turn_logs,
+    turn_runs,
     world_bible,
 )
 from one_person_dnd.engine.dice import roll_expr
@@ -121,6 +123,16 @@ def game(request: Request) -> HTMLResponse:
             campaign_id=campaign_id,
             session_id=session_id,
         )
+        unfinished_attempts = []
+        for run in turn_runs.list_unpublished(conn, session_id=session_id):
+            stage = json.loads(run["state_json"])
+            error = stage.get("last_error", {}).get("code")
+            unfinished_attempts.append({
+                "intent": stage.get("ruling", {}).get("intent", ""),
+                "message": public_turn_error(ReviewedTurnError(error), ui=locale_for(request)).message if error else "",
+                "reasons": [issue.get("reason", "") for issue in stage.get("review", {}).get("issues", [])],
+                "calls": len(stage.get("calls", [])),
+            })
     finally:
         conn.close()
 
@@ -144,6 +156,7 @@ def game(request: Request) -> HTMLResponse:
             "cheat_prompt": cheat_prompt,
             "llm_configured": llm_configured,
             "turns": turns,
+            "unfinished_attempts": unfinished_attempts,
         },
     )
 
@@ -217,7 +230,9 @@ def game_turn(
         )
         conn = get_connection(paths.db_path)
         try:
-            result = TurnPipeline(dm_client=client).run_non_streaming(
+            pipeline = TurnPipeline(dm_client=client)
+            pipeline.harness_config = load_harness_config(paths.config_path)
+            result = pipeline.run_non_streaming(
                 conn,
                 action=action,
                 memory_cfg=memory_cfg,
@@ -332,6 +347,25 @@ def game_turn_stream(
                     attempt_id=_turn_attempt_id(attempt_id),
                 )
                 pipeline = TurnPipeline(dm_client=client)
+                pipeline.harness_config = load_harness_config(paths.config_path)
+                if pipeline.harness_config.enabled and hasattr(pipeline, "run_reviewed_events"):
+                    events = pipeline.run_reviewed_events(
+                        conn, action=action, memory_cfg=memory_cfg,
+                        state_block=turn_context, cheat_prompt=effective_cheat_prompt,
+                    )
+                    try:
+                        for event, payload in events:
+                            if event == "final":
+                                yield _sse("final", {
+                                    "turn": turn_presenter.present_result(payload, player_text=player_text),
+                                    "recalled_world": payload.recalled_world,
+                                    "recalled_context": present_recalled_context(payload.recalled_context or [], ui=ui),
+                                })
+                            else:
+                                yield _sse("progress", {"stage": payload["stage"], "message": ui("game.stage." + payload["stage"])})
+                    finally:
+                        events.close()
+                    return
                 claim_renewed_at = None
                 if hasattr(pipeline, "prepare_turn"):
                     prepared = pipeline.prepare_turn(

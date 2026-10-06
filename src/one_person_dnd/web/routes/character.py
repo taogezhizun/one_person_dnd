@@ -7,6 +7,11 @@ from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse
 
 from one_person_dnd.db import get_connection
+from one_person_dnd.combat import CombatError, CombatTransition
+from one_person_dnd.combat import service as combat_service
+from one_person_dnd.combat.rest import CharacterRestTransition
+from one_person_dnd.advancement import AdvancementError, AdvancementProposal
+from one_person_dnd.advancement import service as advancement_service
 from one_person_dnd.db.repos import character_sheets, manual_change_logs, state_change_requests
 from one_person_dnd.domain.characters import summarize_character_sheet
 from one_person_dnd.domain.state_changes import StateChangePreview, merge_state_delta, preview_state_delta
@@ -14,6 +19,7 @@ from one_person_dnd.domain.thread_updates import apply_thread_updates_json, prev
 from one_person_dnd.engine.guardrails import GuardrailError, validate_state_delta_json
 from one_person_dnd.paths import ensure_app_dirs
 from one_person_dnd.web.localization import Localizer, locale_for
+from one_person_dnd.web.state_notices import state_error_notice
 from one_person_dnd.web.routes.common import get_current_campaign_session, templates
 
 router = APIRouter()
@@ -101,6 +107,27 @@ def _with_change_previews(sheet_text: str, pending: list[dict], *, ui: Localizer
                 row.get("delta_json_text") or "",
                 translator=ui,
             )
+        elif (row.get("kind") or "").strip() == "combat":
+            try:
+                transition = CombatTransition.from_json(row.get("delta_json_text") or "")
+                before_hp = transition.before.player.hp if transition.before else summarize_character_sheet(sheet_text).hp
+                lines = [ui("combat.hp_preview", before=before_hp, after=transition.after.player.hp), ui("combat.status." + transition.after.status)]
+                lines.extend(ui("combat.enemy_preview", name=e.name, value=e.hp) for e in transition.after.enemies)
+                row["preview"] = StateChangePreview(ok=True, summary=ui("combat.preview"), lines=lines)
+            except (ValueError, TypeError, KeyError) as exc:
+                row["preview"] = StateChangePreview(ok=False, summary=ui("combat.preview"), lines=[state_error_notice(ui, exc)])
+        elif (row.get("kind") or "").strip() == "advancement":
+            try:
+                proposal = AdvancementProposal.from_json(row.get("delta_json_text") or "")
+                row["preview"] = StateChangePreview(ok=True, summary=ui("advancement.preview"), lines=[proposal.title, ui("advancement.level_preview", before=proposal.from_level, after=proposal.to_level), ui("advancement.hp_preview", before=proposal.before_max_hp, after=proposal.after_max_hp, current=proposal.hp_unchanged), ui("advancement.pb_preview", before=proposal.before_pb, after=proposal.after_pb), ui("advancement.dice_preview", sides=proposal.hit_die_sides)])
+            except (ValueError, TypeError, KeyError) as exc:
+                row["preview"] = StateChangePreview(ok=False, summary=ui("advancement.preview"), lines=[state_error_notice(ui, exc)])
+        elif (row.get("kind") or "").strip() == "rest":
+            try:
+                transition = CharacterRestTransition.from_json(row.get("delta_json_text") or "")
+                row["preview"] = StateChangePreview(ok=True, summary=ui("combat.rest"), lines=[ui("combat.hp_preview", before=transition.before.hp, after=transition.after.hp), ui("combat.rest_preview", before=transition.before.hit_dice_remaining, after=transition.after.hit_dice_remaining, hours=transition.action.rest_hours)])
+            except (ValueError, TypeError, KeyError) as exc:
+                row["preview"] = StateChangePreview(ok=False, summary=ui("combat.rest"), lines=[state_error_notice(ui, exc)])
         else:
             row["preview"] = StateChangePreview(
                 ok=True,
@@ -133,6 +160,8 @@ def _render_panel(request: Request, *, session_id: int, notice_message: str = ""
         )
         character_summary = summarize_character_sheet(sheet)
         quick_stats = _extract_quick_stats(sheet)
+        combat_view = combat_service.context(conn, session_id)
+        advancement_view = advancement_service.context(conn, session_id)
     finally:
         conn.close()
     pending_count = len(pending)
@@ -148,6 +177,8 @@ def _render_panel(request: Request, *, session_id: int, notice_message: str = ""
             "pending_changes": pending,
             "pending_count": pending_count,
             "notice_message": notice_message,
+            "combat_view": combat_view,
+            "advancement_view": advancement_view,
         },
     )
 
@@ -197,6 +228,8 @@ def change_apply(request: Request, request_id: int = Form(...)) -> HTMLResponse:
     _campaign_id, session_id = get_current_campaign_session()
     conn = get_connection(paths.db_path)
     try:
+        # Serialize status checks with application, including concurrent retries.
+        conn.execute("BEGIN IMMEDIATE")
         req = state_change_requests.get_request(conn, request_id=int(request_id), session_id=session_id)
         if req is None:
             return _render_panel(
@@ -205,7 +238,28 @@ def change_apply(request: Request, request_id: int = Form(...)) -> HTMLResponse:
                 notice_message=ui("character.notice.request_missing"),
             )
 
+        if req["status"] != "pending":
+            return _render_panel(request, session_id=session_id, notice_message=ui("state_error.request_processed"))
+
         kind = (req.get("kind") or "").strip()
+        if kind == "advancement":
+            try:
+                advancement_service.apply_request(conn, session_id, int(request_id))
+                conn.commit()
+                notice = ui("advancement.applied")
+            except (ValueError, TypeError, KeyError) as exc:
+                conn.rollback()
+                notice = state_error_notice(ui, exc)
+            return _render_panel(request, session_id=session_id, notice_message=notice)
+        if kind in ("combat", "rest"):
+            try:
+                combat_service.apply_request(conn, session_id, int(request_id))
+                conn.commit()
+                notice = ui("combat.applied")
+            except (ValueError, TypeError, KeyError) as exc:
+                conn.rollback()
+                notice = state_error_notice(ui, exc)
+            return _render_panel(request, session_id=session_id, notice_message=notice)
         if kind == "thread_updates":
             try:
                 applied = apply_thread_updates_json(
@@ -308,15 +362,68 @@ def change_reject(request: Request, request_id: int = Form(...)) -> HTMLResponse
     _campaign_id, session_id = get_current_campaign_session()
     conn = get_connection(paths.db_path)
     try:
-        state_change_requests.set_status(conn, request_id=int(request_id), session_id=session_id, status="rejected")
-        conn.commit()
+        conn.execute("BEGIN IMMEDIATE")
+        req = state_change_requests.get_request(conn, request_id=int(request_id), session_id=session_id)
+        if req is not None and req["status"] != "pending":
+            return _render_panel(request, session_id=session_id, notice_message=locale_for(request)("state_error.request_processed"))
+        if req and req["kind"] == "advancement":
+            try:
+                advancement_service.reject_request(conn, session_id, int(request_id))
+                conn.commit()
+                notice = locale_for(request)("character.notice.change_rejected")
+            except AdvancementError as exc:
+                conn.rollback()
+                notice = state_error_notice(locale_for(request), exc)
+        elif req and req["kind"] in ("combat", "rest"):
+            try:
+                combat_service.reject_request(conn, session_id, int(request_id))
+                conn.commit()
+                notice = locale_for(request)("combat.rejected")
+            except CombatError as exc:
+                conn.rollback()
+                notice = state_error_notice(locale_for(request), exc)
+        else:
+            state_change_requests.set_status(conn, request_id=int(request_id), session_id=session_id, status="rejected")
+            conn.commit()
+            notice = locale_for(request)("character.notice.change_rejected")
     finally:
         conn.close()
     return _render_panel(
         request,
         session_id=session_id,
-        notice_message=locale_for(request)("character.notice.change_rejected"),
+        notice_message=notice,
     )
+
+
+@router.get("/character/advancement/panel", response_class=HTMLResponse)
+def advancement_panel(request: Request):
+    _, session_id = get_current_campaign_session()
+    conn = get_connection(ensure_app_dirs().db_path)
+    try:
+        view = advancement_service.context(conn, session_id)
+    finally:
+        conn.close()
+    return templates.TemplateResponse(request=request, name="partials/advancement_panel.html", context={"advancement_view": view})
+
+
+@router.post("/character/advancement/request", response_class=HTMLResponse)
+def advancement_request(request: Request, thread_id: int = Form(...), confirmed: str = Form("")):
+    _, session_id = get_current_campaign_session()
+    ui = locale_for(request)
+    conn = get_connection(ensure_app_dirs().db_path)
+    try:
+        if confirmed != "yes":
+            raise AdvancementError(ui("advancement.confirm"))
+        proposal = advancement_service.prepare(conn, session_id, int(thread_id))
+        advancement_service.publish(conn, session_id, proposal)
+        conn.commit()
+        notice = ui("advancement.preview")
+    except AdvancementError as exc:
+        conn.rollback()
+        notice = state_error_notice(ui, exc)
+    finally:
+        conn.close()
+    return _render_panel(request, session_id=session_id, notice_message=notice)
 
 
 @router.post("/character/quick_adjust", response_class=HTMLResponse)

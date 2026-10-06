@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="{{ html_lang }}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101716" />
+    <title>{{ t('auth.title') }} · one_person_dnd</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #101716; color: #e5eae4; font-family: system-ui, sans-serif; }
+      main { width: min(100% - 40px, 360px); margin: min(20vh, 140px) auto 40px; }
+      .brand { color: #80c9bd; font-size: 15px; }
+      h1 { margin: 24px 0 32px; font-size: 28px; }
+      label { display: block; margin-bottom: 10px; font-size: 14px; }
+      input, button { width: 100%; min-height: 48px; border-radius: 6px; font: inherit; }
+      input { padding: 12px; background: #17211f; color: #e5eae4; border: 1px solid #45524c; }
+      input:focus-visible, button:focus-visible { outline: 2px solid #d1bd83; outline-offset: 3px; }
+      button { margin-top: 20px; border: 0; padding: 12px; color: #101716; background: #80c9bd; cursor: pointer; }
+      .error { color: #dd937d; line-height: 1.6; margin: 14px 0 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="brand" translate="no">one_person_dnd</div>
+      <h1>{{ t('auth.title') }}</h1>
+      <form action="/auth/login" method="post">
+        <input type="hidden" name="csrf" value="{{ csrf }}" />
+        <input type="hidden" name="next_path" value="{{ next_path }}" />
+        <label for="owner-password">{{ t('auth.password') }}</label>
+        <input id="owner-password" name="password" type="password" autocomplete="current-password" required maxlength="1024" autofocus {% if error %}aria-invalid="true" aria-describedby="login-error"{% endif %} />
+        {% if error %}<p id="login-error" class="error" role="alert">{{ error }}</p>{% endif %}
+        <button type="submit">{{ t('auth.sign_in') }}</button>
+      </form>
+    </main>
+  </body>
+</html>

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
 
 {% block body_class %}page-game{% endblock %}
 {% block title %}{{ t('game.page.title') }}{% endblock %}
@@ -27,7 +28,6 @@
       <div class="latest-choice-tray" data-latest-choices {% if not latest_choices %}hidden{% endif %}>
         <div class="latest-choice-tray__heading">
           <span>{{ t('game.composer.latest_choices') }}</span>
-          <span class="muted">{{ t('game.composer.latest_choices_help') }}</span>
         </div>
         <div class="latest-choice-tray__list" data-latest-choices-list>
           {% for text in latest_choices %}
@@ -68,10 +68,11 @@
           data-default-label="{{ t('game.composer.send') }}"
           data-loading-label="{{ t('game.composer.sending') }}"
           disabled
-        >{{ t('game.composer.send') }}</button>
+          title="{{ t('game.composer.send') }}"
+          aria-label="{{ t('game.composer.send') }}"
+        >{{ icon('arrow-up-right') }}<span data-button-label>{{ t('game.composer.send') }}</span></button>
         <button class="btn btn--ghost button--initially-hidden" type="button" id="turn-cancel" hidden>{{ t('game.composer.cancel') }}</button>
         <span id="turn-loading" class="htmx-indicator spinner" role="status" aria-live="polite">{{ t('game.composer.thinking') }}</span>
-        <span class="composer-kbd-hint muted" aria-hidden="true"><kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>↵</kbd> {{ t('game.composer.shortcut') }}</span>
       </div>
 
       <details class="advanced" data-advanced-inputs>
@@ -96,7 +97,11 @@
             {% include "partials/chat_turn.html" %}
           {% endfor %}
         {% else %}
-          <div class="muted">{{ t('game.history.empty') }}</div>
+          <div class="story-opening">
+            {{ icon('compass') }}
+            <div class="story-opening__title">{{ t('game.history.opening') }}</div>
+            <div class="muted">{{ t('game.history.empty') }}</div>
+          </div>
         {% endif %}
       </div>
       <button
@@ -112,8 +117,9 @@
   {% endmacro %}
 
   {% macro quick_roll_panel() %}
-    <section class="tool-panel quick-roll-panel">
-      <div class="tool-panel__title">{{ t('game.roll.panel_title') }}</div>
+    <details class="quick-roll-disclosure">
+      <summary>{{ icon('dices') }} {{ t('game.roll.panel_title') }}</summary>
+      <section class="tool-panel quick-roll-panel">
       <form
         class="inline-form"
         hx-post="/game/roll"
@@ -130,11 +136,12 @@
           autocomplete="off"
           placeholder="d20 / 1d20+5 / 2d6-1"
         />
-        <button class="btn btn--ghost" type="submit" data-quick-roll-submit disabled>{{ t('game.roll.button') }}</button>
+        <button class="btn btn--ghost icon-button" type="submit" data-quick-roll-submit disabled title="{{ t('game.roll.button') }}" aria-label="{{ t('game.roll.button') }}">{{ icon('dices') }}</button>
         <span id="quick-roll-loading" class="htmx-indicator spinner" role="status" aria-live="polite">{{ t('game.roll.loading') }}</span>
       </form>
-      <div id="quick-roll-result" class="muted quick-roll-panel__result" role="status" aria-live="polite">{{ t('game.roll.empty') }}</div>
-    </section>
+      <div id="quick-roll-result" class="muted quick-roll-panel__result" role="status" aria-live="polite"></div>
+      </section>
+    </details>
   {% endmacro %}
 
   {% macro play_tools(campaign_id, session_id, llm_ready=True, show_starter_actions=False, latest_choices=[]) %}
@@ -145,7 +152,10 @@
   {% endmacro %}
 
   <div class="page-title-row">
-    <h1 class="page-title-row__title">{{ t('game.page.heading') }}</h1>
+    <div class="adventure-heading">
+      <div class="adventure-heading__eyebrow">{{ t('game.status.campaign') }}</div>
+      <h1 class="page-title-row__title">{{ campaign_name or ('#' ~ campaign_id) }}</h1>
+    </div>
     <div class="page-actions">
       <form method="post" action="/saves/session/enter" class="inline-form">
         <select class="input input--compact" name="session_id" aria-label="{{ t('game.session.switch_aria') }}" autocomplete="off">
@@ -155,41 +165,19 @@
             </option>
           {% endfor %}
         </select>
-        <button class="btn btn--ghost" type="submit">{{ t('game.session.switch') }}</button>
+        <button class="btn btn--ghost icon-button" type="submit" title="{{ t('game.session.switch') }}" aria-label="{{ t('game.session.switch') }}">{{ icon('arrow-right-left') }}</button>
       </form>
-      {% if pending_count and pending_count > 0 %}
-        <span class="notice notice--err notice--compact" data-pending-pill>
-          {{ t('game.pending.count') }} <span data-pending-count>{{ pending_count }}</span>
-        </span>
-      {% else %}
-        <span class="notice notice--err notice--compact" data-pending-pill hidden>
-          {{ t('game.pending.count') }} <span data-pending-count>0</span>
-        </span>
-      {% endif %}
-      <button class="btn btn--ghost" type="button" id="toggle-sidebar-btn" data-sidebar-toggle>
-        {{ t('game.sidebar.collapse') }}
+      <a class="notice notice--err notice--compact pending-review-link" href="#character-panel" data-pending-pill data-review-callout title="{{ t('game.review.view') }}" {% if not pending_count or pending_count <= 0 %}hidden{% endif %}>
+        {{ t('game.pending.count') }} <span data-pending-count>{{ pending_count or 0 }}</span>
+        <span class="sr-only" data-review-callout-text>{{ t('game.review.body', count=pending_count or 0) }}</span>
+      </a>
+      <button class="btn btn--ghost icon-button" type="button" id="toggle-sidebar-btn" data-sidebar-toggle aria-controls="game-sidebar" aria-expanded="true" aria-label="{{ t('game.sidebar.collapse') }}" title="{{ t('game.sidebar.collapse') }}">
+        {{ icon('panel-right') }}
       </button>
-      <button class="btn btn--ghost" type="button" data-game-layout-reset>
-        {{ t('game.layout.reset') }}
+      <button class="btn btn--ghost icon-button" type="button" data-game-layout-reset title="{{ t('game.layout.reset') }}" aria-label="{{ t('game.layout.reset') }}">
+        {{ icon('rotate-ccw') }}
       </button>
     </div>
-  </div>
-
-  <div class="game-status-strip">
-    <div class="status-tile">
-      <div class="status-tile__label">{{ t('game.status.campaign') }}</div>
-      <div class="status-tile__value">{{ campaign_name or ("#" ~ campaign_id) }}</div>
-    </div>
-    <div class="status-tile">
-      <div class="status-tile__label">{{ t('game.status.session') }}</div>
-      <div class="status-tile__value">{{ session_title or ("#" ~ session_id) }}</div>
-    </div>
-    {% if pending_count and pending_count > 0 %}
-      <div class="status-tile">
-        <div class="status-tile__label">{{ t('game.status.pending') }}</div>
-        <div class="status-tile__value" data-pending-count>{{ pending_count }}</div>
-      </div>
-    {% endif %}
   </div>
 
   {% if world_setup_prompt is defined and world_setup_prompt.show %}
@@ -215,27 +203,9 @@
     </section>
   {% endif %}
 
-  <section
-    class="review-callout"
-    aria-label="{{ t('game.review.aria') }}"
-    aria-live="polite"
-    data-review-callout
-    {% if not pending_count or pending_count <= 0 %}hidden{% endif %}
-  >
-    <div>
-      <div class="review-callout__eyebrow">{{ t('game.review.title') }}</div>
-      <div class="review-callout__text" data-review-callout-text>
-        {{ t('game.review.body', count=(pending_count if pending_count and pending_count > 0 else 0)) }}
-      </div>
-    </div>
-    <div class="review-callout__actions">
-      <a class="btn" href="#character-panel">{{ t('game.review.view') }}</a>
-    </div>
-  </section>
-
   <div class="grid grid--game {% if turns and turns|length > 0 %}grid--game-story-first{% endif %}" data-game-layout>
     <section class="card chat-card {% if turns and turns|length > 0 %}chat-card--story-first{% endif %}">
-      <div class="card__title">{{ t('game.story.title') }}</div>
+      <div class="story-section-heading"><span>{{ icon('book-open') }}{{ t('game.story.title') }}</span><span>{{ session_title or ('#' ~ session_id) }}</span></div>
 
       {% if turns and turns|length > 0 %}
         <a class="mobile-action-jump" href="#turn-form" data-action-jump>
@@ -263,8 +233,11 @@
       data-game-layout-resizer
     ></div>
 
-    <aside class="card sidebar-card" id="game-sidebar">
-      <div class="card__title">{{ t('game.sidebar.title') }}</div>
+    <aside class="card sidebar-card" id="game-sidebar" aria-labelledby="adventure-panel-heading" tabindex="-1">
+      <div class="sidebar-card__heading">
+        <div class="card__title" id="adventure-panel-heading">{{ t('game.sidebar.title') }}</div>
+        <button class="icon-button sidebar-close" type="button" data-sidebar-close title="{{ t('game.sidebar.close') }}" aria-label="{{ t('game.sidebar.close') }}">{{ icon('x') }}</button>
+      </div>
 
       <div class="panel-tabs">
         <input class="panel-tabs__radio" type="radio" name="adventure-panel-tab" id="panel-tab-character" checked />
@@ -417,6 +390,14 @@
               <div class="panel-section__title">{{ t('game.diagnostics.title') }}</div>
               <div class="muted">{{ t('game.diagnostics.body') }}</div>
               <div id="system-diagnostics" class="system-diagnostics" aria-live="polite">
+                {% for attempt in unfinished_attempts or [] %}
+                  <details class="turn-diagnostic">
+                    <summary>{{ t('game.turn.unpublished') }}{% if attempt.intent %} · {{ attempt.intent }}{% endif %}</summary>
+                    {% if attempt.message %}<p class="prose-copy">{{ attempt.message }}</p>{% endif %}
+                    {% for reason in attempt.reasons %}<p class="prose-copy">{{ reason }}</p>{% endfor %}
+                    <p class="muted">{{ t('game.turn.agent_calls', count=attempt.calls) }}</p>
+                  </details>
+                {% endfor %}
                 {% for turn in turns|reverse %}
                   {% include "partials/turn_diagnostics.html" %}
                 {% endfor %}
@@ -458,4 +439,5 @@
       </div>
     </aside>
   </div>
+  <div class="sidebar-backdrop" data-sidebar-backdrop hidden></div>
 {% endblock %}

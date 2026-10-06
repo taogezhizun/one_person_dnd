@@ -1,0 +1,91 @@
+{% macro number(name, label, value, minimum=-20, maximum=10000) -%}
+<label class="label label--flush">{{ t(label) }}<input class="input input--compact" type="number" name="{{ name }}" value="{{ value }}" min="{{ minimum }}" max="{{ maximum }}" required></label>
+{%- endmacro %}
+<section id="combat-panel" class="sheet-panel">
+  <div class="panel-section__title">{{ t('combat.title') }}</div>
+  {% if combat_notice %}<div class="notice" role="status" aria-live="polite">{{ combat_notice }}</div>{% endif %}
+  {% set state = combat_view.state %}
+  {% if state %}
+    <div class="row"><strong>{{ t('combat.status.' ~ state.status) }}</strong><span class="muted">{{ t('combat.round', value=state.round_number) }}</span></div>
+    <div class="stat-pills stat-pills--spaced"><span class="stat-pill">{{ state.player.name }} HP {{ state.player.hp }}/{{ state.player.max_hp }}</span><span class="stat-pill">AC {{ state.player.ac }}</span></div>
+    {% for enemy in state.enemies %}<div class="muted muted--spaced">{{ enemy.name }} · HP {{ enemy.hp }}/{{ enemy.max_hp }} · AC {{ enemy.ac }} · {{ state.distances_ft[loop.index0] }} ft</div>{% endfor %}
+    {% if combat_view.pending %}
+      <p class="notice" role="status">{{ t('combat.pending') }}</p>
+      {% if combat_view.request_id %}<div class="row">
+        <form hx-post="/character/change/apply" hx-target="#character-panel" hx-indicator="#combat-saving"><input type="hidden" name="request_id" value="{{ combat_view.request_id }}"><button class="btn" type="submit">{{ t('combat.approve') }}</button></form>
+        <form hx-post="/character/change/reject" hx-target="#character-panel" hx-indicator="#combat-saving"><input type="hidden" name="request_id" value="{{ combat_view.request_id }}"><button class="btn btn--ghost" type="submit">{{ t('combat.reject') }}</button></form>
+      </div>{% endif %}
+    {% elif combat_view.active %}
+      <div class="row row--wrap">
+      {% for enemy in state.enemies if enemy.hp > 0 %}{% for weapon in state.player.weapons %}
+        <button class="btn btn--ghost" type="button" data-choice-action="{{ t('combat.attack_action', weapon=weapon.name, target=enemy.name) }}" title="{{ enemy.name }}">{{ t('combat.attack', weapon=weapon.name) }}</button>
+      {% endfor %}{% endfor %}
+        {% for key in ['dodge', 'disengage', 'retreat'] %}<button class="btn btn--ghost" type="button" data-choice-action="{{ t('combat.' ~ key) }}">{{ t('combat.' ~ key) }}</button>{% endfor %}
+        {% for resource in state.player.resources if resource[0] == 'healing_potion' and resource[1] > 0 %}<button class="btn btn--ghost" type="button" data-choice-action="{{ t('combat.heal') }}">{{ t('combat.heal') }}</button>{% endfor %}
+      </div>
+    {% elif state.player.hp > 0 %}
+      <details class="advanced advanced--spaced"><summary>{{ t('combat.rest') }}</summary>
+        <form class="form" hx-post="/combat/rest" hx-target="#character-panel" hx-indicator="#combat-saving">
+          <select class="input" name="kind"><option value="short_rest">{{ t('combat.short_rest') }}</option><option value="long_rest">{{ t('combat.long_rest') }}</option></select>
+          <div class="row">{{ number('rest_hours', 'combat.hours', 1, 1, 1000) }}{{ number('hit_dice', 'combat.hit_dice', 1, 1, state.player.hit_dice_max or 1) }}</div>
+          <label class="label"><input type="checkbox" name="safe_rest" value="yes" required> {{ t('combat.safe_rest') }}</label>
+          <button class="btn" type="submit">{{ t('combat.rest_submit') }}</button>
+        </form>
+      </details>
+    {% endif %}
+    {% if not combat_view.pending %}<details class="advanced advanced--spaced"><summary>{{ t('combat.end') }}</summary><form class="form" hx-post="/combat/end" hx-target="#combat-panel" hx-swap="outerHTML" hx-indicator="#combat-saving"><label class="label"><input type="checkbox" name="confirmed" value="yes" required> {{ t('combat.end_confirm') }}</label><button class="btn btn--ghost" type="submit">{{ t('combat.end') }}</button></form></details>{% endif %}
+  {% endif %}
+  {% if not state and combat_view.pending %}
+    <p class="notice" role="status">{{ t('combat.pending') }}</p>
+    {% if combat_view.request_id %}<div class="row"><form hx-post="/character/change/apply" hx-target="#character-panel" hx-indicator="#combat-saving"><input type="hidden" name="request_id" value="{{ combat_view.request_id }}"><button class="btn" type="submit">{{ t('combat.approve') }}</button></form><form hx-post="/character/change/reject" hx-target="#character-panel" hx-indicator="#combat-saving"><input type="hidden" name="request_id" value="{{ combat_view.request_id }}"><button class="btn btn--ghost" type="submit">{{ t('combat.reject') }}</button></form></div>{% endif %}
+  {% endif %}
+  {% if not state and combat_view.configured and not combat_view.pending and character_summary.hp and character_summary.hp > 0 %}
+    <details class="advanced advanced--spaced"><summary>{{ t('combat.rest') }}</summary>
+      <form class="form" hx-post="/combat/rest" hx-target="#character-panel" hx-indicator="#combat-saving">
+        <select class="input" name="kind"><option value="short_rest">{{ t('combat.short_rest') }}</option><option value="long_rest">{{ t('combat.long_rest') }}</option></select>
+        <div class="row">{{ number('rest_hours', 'combat.hours', 1, 1, 1000) }}{{ number('hit_dice', 'combat.hit_dice', 1, 1, combat_view.configuration.get('hit_dice_max',1) or 1) }}</div>
+        <label class="label"><input type="checkbox" name="safe_rest" value="yes" required> {{ t('combat.safe_rest') }}</label><button class="btn" type="submit">{{ t('combat.rest_submit') }}</button>
+      </form>
+    </details>
+  {% endif %}
+  {% if combat_view.events %}
+    <details class="advanced advanced--spaced"><summary>{{ t('combat.preview') }}</summary>
+      {% for event in combat_view.events %}<div class="muted muted--spaced">{{ event.actor_id }} · {{ t('combat.event.' ~ event.kind) }}{% if event.amount %} {{ event.amount }}{% endif %}{% if event.detail in ['hit', 'miss', 'critical'] %} · {{ t('combat.result.' ~ event.detail) }}{% endif %}{% for roll in event.rolls %}<div>{{ roll.faces | join(', ') }} {% if roll.modifier >= 0 %}+{% endif %}{{ roll.modifier }}{% if roll.mode != 'normal' %} · {{ t('combat.mode.' ~ roll.mode) }}{% endif %}</div>{% endfor %}</div>{% endfor %}
+    </details>
+  {% endif %}
+  {% if not state or (not combat_view.active and not combat_view.pending) %}
+    {% set config = combat_view.configuration %}
+    {% set melee_list = config.get('weapons', []) | selectattr('kind', 'equalto', 'melee') | list %}
+    {% set melee = melee_list | first | default({'name':'Unarmed strike','attack_bonus':0,'damage_count':0,'damage_sides':1,'damage_bonus':1}) %}
+    {% set ranged_list = config.get('weapons', []) | selectattr('kind', 'equalto', 'ranged') | list %}
+    {% set ranged = ranged_list | first | default({'name':'Light crossbow','attack_bonus':0,'damage_count':1,'damage_sides':8,'damage_bonus':0,'normal_range_ft':80,'long_range_ft':320,'ammo_resource':'ammunition'}) %}
+    <details class="advanced advanced--spaced"><summary>{{ t('combat.setup') }}</summary>
+      <p class="muted">{{ t('combat.custom_warning') }}</p>
+      <form class="form" hx-post="/combat/start" hx-target="#character-panel" hx-indicator="#combat-saving">
+        <fieldset><legend>{{ t('combat.player') }}</legend>
+          <div class="row">{{ number('player_hp','combat.hp',character_summary.hp if character_summary.hp is not none else 1,1) }}{{ number('player_max_hp','combat.max_hp',character_summary.max_hp or character_summary.hp or 1,1) }}</div>
+          <div class="row">{{ number('player_ac','combat.ac',config.get('ac',10),1,50) }}{{ number('player_dex','combat.dex',config.get('dex_modifier',0),-10,20) }}{{ number('player_speed','combat.speed',config.get('speed_ft',30),0,300) }}</div>
+          <label class="label">{{ t('combat.weapon') }}<input class="input" name="player_weapon_name" value="{{ melee.name }}" required></label>
+          <div class="row">{{ number('player_attack_bonus','combat.attack_bonus',melee.attack_bonus,-20,50) }}{{ number('player_damage_count','combat.damage_count',melee.damage_count,0,20) }}{{ number('player_damage_sides','combat.damage_sides',melee.damage_sides,1,100) }}{{ number('player_damage_bonus','combat.damage_bonus',melee.damage_bonus,-20,100) }}</div>
+          <details class="advanced"><summary>{{ t('combat.ranged_weapon') }}</summary>
+            <label class="label"><input type="checkbox" name="ranged_enabled" value="yes" {% if ranged_list %}checked{% endif %}> {{ t('combat.ranged_enabled') }}</label>
+            <label class="label">{{ t('combat.name') }}<input class="input" name="ranged_weapon_name" value="{{ ranged.name }}"></label>
+            <div class="row">{{ number('ranged_attack_bonus','combat.attack_bonus',ranged.attack_bonus,-20,50) }}{{ number('ranged_damage_count','combat.damage_count',ranged.damage_count,0,20) }}{{ number('ranged_damage_sides','combat.damage_sides',ranged.damage_sides,1,100) }}{{ number('ranged_damage_bonus','combat.damage_bonus',ranged.damage_bonus,-20,100) }}</div>
+            <div class="row">{{ number('ranged_normal_range','combat.normal_range',ranged.normal_range_ft,1,2000) }}{{ number('ranged_long_range','combat.long_range',ranged.long_range_ft,1,2000) }}{{ number('player_ammo','combat.ammo',config.get('resources',{}).get(ranged.ammo_resource,0),0) }}</div>
+          </details>
+          <details class="advanced"><summary>{{ t('combat.rest') }}</summary><div class="row">{{ number('player_con','combat.con',config.get('constitution_modifier',0),-10,20) }}{{ number('player_hit_die','combat.hit_die',config.get('hit_die_sides',8),1,100) }}{{ number('player_hit_dice','combat.hit_dice',config.get('hit_dice_remaining',1),0,20) }}{{ number('player_hit_dice_max','combat.hit_dice_max',config.get('hit_dice_max',1),0,20) }}{{ number('player_potions','combat.potions',config.get('resources',{}).get('healing_potion',0),0) }}</div></details>
+        </fieldset>
+        <fieldset><legend>{{ t('combat.enemy') }}</legend>
+          <label class="label">{{ t('combat.name') }}<input class="input" name="enemy_name" value="{{ t('combat.enemy') }}" required></label>
+          <div class="row">{{ number('enemy_hp','combat.hp',8,1) }}{{ number('enemy_ac','combat.ac',12,1,50) }}{{ number('enemy_dex','combat.dex',0,-10,20) }}{{ number('enemy_speed','combat.speed',30,0,300) }}</div>
+          <label class="label">{{ t('combat.weapon') }}<input class="input" name="enemy_weapon_name" value="{{ t('combat.weapon') }}" required></label>
+          <div class="row">{{ number('enemy_attack_bonus','combat.attack_bonus',3,-20,50) }}{{ number('enemy_damage_count','combat.damage_count',1,0,20) }}{{ number('enemy_damage_sides','combat.damage_sides',6,1,100) }}{{ number('enemy_damage_bonus','combat.damage_bonus',1,-20,100) }}</div>
+        </fieldset>
+        <div class="row">{{ number('distance_ft','combat.distance',5,0,2000) }}{{ number('escape_distance_ft','combat.escape_distance',60,5,2000) }}</div>
+        <label class="label"><input type="checkbox" name="confirmed" value="yes" required> {{ t('combat.confirm') }}</label>
+        <div class="row"><button class="btn btn--ghost" type="button" hx-post="/combat/configure" hx-include="closest form" hx-target="#character-panel" hx-indicator="#combat-saving">{{ t('combat.save_configuration') }}</button><button class="btn" type="submit">{{ t('combat.start') }}</button></div>
+      </form>
+    </details>
+  {% endif %}
+  <span id="combat-saving" class="htmx-indicator spinner form-status" role="status" aria-live="polite">{{ t('combat.wait') }}</span>
+</section>

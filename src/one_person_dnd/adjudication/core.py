@@ -5,7 +5,7 @@ import json
 import re
 import secrets
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Callable, Literal, Mapping, Protocol
 
 from one_person_dnd.domain.actions import (
@@ -113,9 +113,37 @@ class SequenceRoller:
 
 
 @dataclass(frozen=True)
+class AdjudicationPlan:
+    """A pre-roll semantic decision; numeric character modifiers stay here."""
+
+    disposition: str
+    action_type: str
+    intent: str
+    ability: str | None = None
+    skill: str | None = None
+    dc: int | None = None
+    reason: str = ""
+
+    def __post_init__(self) -> None:
+        if self.disposition not in {"automatic", "check", "impossible", "needs_clarification", "unsupported"}:
+            raise InvalidAdjudicationInput("invalid semantic disposition")
+        if self.disposition == "check":
+            skills = {skill: ability for _, ability, skill, _ in _CHECK_RULES if skill}
+            if self.ability not in {"STR", "DEX", "CON", "INT", "WIS", "CHA"}:
+                raise InvalidAdjudicationInput("invalid planned ability")
+            if self.skill and skills.get(self.skill) != self.ability:
+                raise InvalidAdjudicationInput("unsupported skill and ability combination")
+            if type(self.dc) is not int or self.dc not in {5, 10, 15, 20, 25, 30} or not self.reason.strip():
+                raise InvalidAdjudicationInput("a check needs an SRD difficulty and its basis")
+        elif any(value is not None for value in (self.ability, self.skill, self.dc)):
+            raise InvalidAdjudicationInput("non-check plans cannot contain a check")
+
+
+@dataclass(frozen=True)
 class AdjudicationRequest:
     attempt_id: str
     action: PlayerAction
+    plan: AdjudicationPlan | None = None
 
 
 @dataclass(frozen=True)
@@ -258,8 +286,6 @@ class AdjudicationRecord:
             raise ValueError("invalid adjudication status")
         if (self.status == "resolved") != (self.check is not None):
             raise ValueError("only resolved records may contain a canonical check")
-        if self.check is not None and self.manual_rolls:
-            raise ValueError("manual rolls cannot also be a canonical ability check")
         for event in self.manual_rolls:
             count = int(event["count"])
             sides = int(event["sides"])
@@ -385,7 +411,8 @@ class ActionAdjudicator:
                 raise AttemptConflict("同一 attempt_id 不能用于不同的玩家行动")
             return existing
 
-        action_type = classify_action_text(action.text)
+        plan = request.plan
+        action_type = plan.action_type if plan is not None else classify_action_text(action.text)
         manual_rolls = self._roll_manual_expressions(action.text)
         signals, warnings = action_language_flags(
             action.text,
@@ -394,7 +421,16 @@ class ActionAdjudicator:
         )
 
         lowered = action.text.casefold()
-        if action_type == "combat" or any(marker.casefold() in lowered for marker in _UNSUPPORTED_MARKERS):
+        if plan is not None and plan.disposition != "check":
+            status = {
+                "automatic": "no_check", "impossible": "no_check",
+                "needs_clarification": "needs_input", "unsupported": "unsupported",
+            }[plan.disposition]
+            return self._store(action.session_id, self._record(
+                attempt_id, fingerprint, status, action_type, None, manual_rolls,
+                _without(signals, "roll_may_be_needed") + ["world_ruling_" + plan.disposition], warnings,
+            ))
+        if plan is None and (action_type == "combat" or any(marker.casefold() in lowered for marker in _UNSUPPORTED_MARKERS)):
             record = self._record(
                 attempt_id,
                 fingerprint,
@@ -409,7 +445,7 @@ class ActionAdjudicator:
 
         # A player-supplied roll is retained as evidence, but it is never promoted
         # into a canonical check or combined with character modifiers.
-        if manual_rolls:
+        if manual_rolls and plan is None:
             record = self._record(
                 attempt_id,
                 fingerprint,
@@ -422,7 +458,13 @@ class ActionAdjudicator:
             )
             return self._store(action.session_id, record)
 
-        selected = _select_check(action.text)
+        if manual_rolls:
+            signals.append("manual_roll_not_canonical")
+
+        selected = (
+            _SelectedCheck(plan.ability, plan.skill, plan.intent)
+            if plan is not None else _select_check(action.text)
+        )
         if selected is None:
             record = self._record(
                 attempt_id,
@@ -477,6 +519,8 @@ class ActionAdjudicator:
             modifier_sources.append(f"{selected.skill} 熟练 (等级 {level}) -> +{proficiency_modifier}")
 
         scene = self._load_scene_facts(action, character, selected)
+        if plan is not None:
+            scene = replace(scene, dc=plan.dc, dc_reason=plan.reason)
         if scene.circumstance_modifier:
             modifier_sources.append(
                 f"情境 {scene.circumstance_reason or '结构化规则'} -> {scene.circumstance_modifier:+d}"
@@ -521,7 +565,7 @@ class ActionAdjudicator:
             "resolved",
             action_type,
             check,
-            (),
+            manual_rolls,
             _without(signals, "roll_may_be_needed") + ["ability_check_resolved"],
             warnings,
         )

@@ -29,6 +29,8 @@ def _text(value: Any) -> str:
 def _optional_int(value: Any, *, field: str) -> int | None:
     if value is None or value == "":
         return None
+    if isinstance(value, (bool, float)):
+        raise GuardrailError(f"{field} 必须是整数")
     try:
         return int(value)
     except Exception as exc:
@@ -49,8 +51,8 @@ def _load_updates(delta_json_text: str) -> list[dict[str, Any]]:
         raise GuardrailError("THREAD_UPDATES 必须是 JSON 对象")
 
     updates = payload.get("updates")
-    if not isinstance(updates, list) or not updates:
-        raise GuardrailError("THREAD_UPDATES.updates 必须是非空数组")
+    if not isinstance(updates, list):
+        raise GuardrailError("THREAD_UPDATES.updates 必须是数组")
 
     normalized: list[dict[str, Any]] = []
     for idx, item in enumerate(updates, start=1):

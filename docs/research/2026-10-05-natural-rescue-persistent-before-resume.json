@@ -1,0 +1,3992 @@
+{
+  "kind": "natural chapter runtime experiment",
+  "scenario": "rescue",
+  "world": "灰港是低魔中世纪港镇，没有现代科技。守卫林汀负责码头秩序，不随意交出钥匙。医务助手愿意救人，但物资有限。普通装备有来源，不能凭空出现神器或属性奖励。",
+  "initial_scene": "黄昏的灰港西码头，公开船期板一行墨迹被涂改，渔船潮燕号迟迟未归。守卫林汀在仓区门口，医务助手背着有限的绷带。栈桥角落的瘦黑野狗龇牙，旁边一名码头工捂着受伤的手。",
+  "objective": "救助码头工并安全交接医务点；独立渔船主线不要求解决",
+  "initial_character": {
+    "party": [
+      {
+        "name": "林岚",
+        "class": "Ranger",
+        "level": 1,
+        "hp": 8,
+        "max_hp": 11,
+        "gold": 10,
+        "ability_scores": {
+          "STR": 12,
+          "DEX": 16,
+          "CON": 12,
+          "INT": 12,
+          "WIS": 14,
+          "CHA": 10
+        },
+        "skill_proficiencies": [
+          "Investigation",
+          "Perception",
+          "Stealth"
+        ],
+        "inventory": [
+          "短剑",
+          "绳索"
+        ],
+        "conditions": [],
+        "notes": "调查渔船迟归并救助码头伤者"
+      }
+    ]
+  },
+  "limits": {
+    "logical_calls": 70,
+    "actual_http_attempts": 70,
+    "turns": 18
+  },
+  "dice_policy": "fixed fixture dice; WorldArbiter never receives future faces",
+  "turns": [
+    {
+      "phase": "exploration",
+      "action": "我蹲下来仔细辨认船期板被涂掉的墨迹，试着查清潮燕号迟归的原因。",
+      "action_source": "manual natural-language player strategy",
+      "fixed_check_face": 2,
+      "attempt_id": "adventure-0-exploration",
+      "narration": "你蹲在船期板前，指尖悬在涂改处上方。墨迹被反复刮过，底层纸纤维起毛，残留的笔画只剩几道断口——你勉强认出“潮燕”二字，但原定的出港时辰被彻底盖死，旁边本该写航线的一栏也糊成一团。你越看越觉得那涂改的手法不像码头文书惯用的更正：没有画横线，没有署名，像是有人趁没人时匆匆抹掉。你无法确定潮燕号原定何时出海，也无法判断涂改者想掩盖什么。起身时膝盖发酸，暮色又暗了一层，栈桥那头的野狗低低呜了一声。",
+      "choices": [
+        "转向守卫林汀，直接问他潮燕号登记的出港时间和涂改船期板是否常见",
+        "先去看栈桥角落的野狗，它刚才一直盯着船期板方向，也许见过谁动过手",
+        "放下船期板，先去处理捂着手的码头工，把伤者交给医务助手再回头查"
+      ],
+      "semantic_audit": {
+        "version": "semantic-runtime-v7",
+        "snapshot_version": "bc3f46fa85dbdd8cf8b913d20e7a21b0eec6c60ce0ca725b39f92825cc84369d",
+        "ruling": {
+          "intent": "蹲下仔细辨认船期板上被涂改的墨迹，尝试查明潮燕号迟归的原因。",
+          "action_type": "exploration",
+          "disposition": "check",
+          "basis": [
+            "scene:current",
+            "thread:1",
+            "action:player"
+          ],
+          "check_plan": {
+            "ability": "INT",
+            "skill": "Investigation",
+            "dc": 15,
+            "reason": "船期板上的墨迹被刻意涂改，需要从残留笔迹、涂改痕迹与船期排列中推断原字与异常；林岚具备调查熟练，但涂改本身构成有意义的观察难度，失败会得到不完整或误导性的信息，而非完全无法行动。"
+          },
+          "constraints": [
+            "只能从公开可见的船期板及周围环境获取信息，不能凭空得知涂改者身份或潮燕号确切去向。",
+            "涂改痕迹可能被破坏或信息不足，辨认结果受限于现场可见证据。",
+            "不得因此自动获得物品、钥匙或进入仓区等未许可区域。"
+          ],
+          "success_envelope": [
+            "辨认出被涂改的原始船期或关键笔迹，确认潮燕号的登记时间、航线或异常改动。",
+            "发现涂改方式与正常更正不同，获得指向迟归原因的可追查线索。",
+            "可据此更新对潮燕号迟归的调查方向，并保留进一步询问码头居民或守卫的路径。"
+          ],
+          "failure_envelope": [
+            "只能读出部分模糊字迹，无法确定潮燕号原定船期或涂改者意图。",
+            "误读一处笔迹，得到看似合理但需其他线索验证的推测。",
+            "引起附近人员注意或耗费时间，但不会自动触发战斗或强制推进剧情。"
+          ],
+          "allowed_state_effects": [
+            {
+              "target": "thread",
+              "effect": "若成功，获得关于潮燕号船期被涂改的可追查线索，推进码头迟归调查。",
+              "status": "pending",
+              "basis": [
+                "thread:1",
+                "scene:current"
+              ]
+            }
+          ],
+          "open_questions": [],
+          "combat_action": null
+        },
+        "adjudication": {
+          "attempt_id": "adventure-0-exploration",
+          "policy_version": "srd_5_2_1_solo_checks_v1",
+          "request_fingerprint": "1f277fc80ad271379583514f5c51b6cbfcc8152d2d4ff2cd0b7bdec530b78493",
+          "status": "resolved",
+          "action_type": "exploration",
+          "check": {
+            "test_kind": "ability_check",
+            "ability": "INT",
+            "skill": "Investigation",
+            "intent": "蹲下仔细辨认船期板上被涂改的墨迹，尝试查明潮燕号迟归的原因。",
+            "dc": 15,
+            "dc_reason": "船期板上的墨迹被刻意涂改，需要从残留笔迹、涂改痕迹与船期排列中推断原字与异常；林岚具备调查熟练，但涂改本身构成有意义的观察难度，失败会得到不完整或误导性的信息，而非完全无法行动。",
+            "roll_mode": "normal",
+            "d20s": [
+              2
+            ],
+            "selected_d20": 2,
+            "natural_face": null,
+            "ability_score": 12,
+            "ability_modifier": 1,
+            "proficiency_modifier": 2,
+            "circumstance_modifier": 0,
+            "modifier_sources": [
+              "INT 12 -> +1",
+              "Investigation 熟练 (等级 1) -> +2"
+            ],
+            "advantage_sources": [],
+            "disadvantage_sources": [],
+            "total": 5,
+            "margin": -10,
+            "outcome": "failure"
+          },
+          "manual_rolls": [],
+          "signals": [
+            "ability_check_resolved"
+          ],
+          "warnings": []
+        },
+        "reviews": [
+          {
+            "decision": "pass",
+            "issues": [],
+            "repair_instruction": ""
+          }
+        ],
+        "calls": [
+          {
+            "role": "world_arbiter",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 1052,
+            "usage": {
+              "prompt_tokens": 2889,
+              "completion_tokens": 497,
+              "total_tokens": 3386
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 2946
+          },
+          {
+            "role": "narrator",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 603,
+            "usage": {
+              "prompt_tokens": 3820,
+              "completion_tokens": 406,
+              "total_tokens": 4226
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 3157
+          },
+          {
+            "role": "adherence_judge",
+            "status": "received",
+            "requested_model": "deepseek-flash",
+            "output_chars": 55,
+            "usage": {
+              "prompt_tokens": 4975,
+              "completion_tokens": 3329,
+              "total_tokens": 8304
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 17358
+          }
+        ],
+        "repair_used": false,
+        "status": "published",
+        "format_recoveries": {},
+        "combat_resolution": null,
+        "diagnostics": {
+          "critic_warnings": [],
+          "response_warnings": []
+        }
+      },
+      "check": {
+        "attempt_id": "adventure-0-exploration",
+        "policy_version": "srd_5_2_1_solo_checks_v1",
+        "request_fingerprint": "1f277fc80ad271379583514f5c51b6cbfcc8152d2d4ff2cd0b7bdec530b78493",
+        "status": "resolved",
+        "action_type": "exploration",
+        "check": {
+          "test_kind": "ability_check",
+          "ability": "INT",
+          "skill": "Investigation",
+          "intent": "蹲下仔细辨认船期板上被涂改的墨迹，尝试查明潮燕号迟归的原因。",
+          "dc": 15,
+          "dc_reason": "船期板上的墨迹被刻意涂改，需要从残留笔迹、涂改痕迹与船期排列中推断原字与异常；林岚具备调查熟练，但涂改本身构成有意义的观察难度，失败会得到不完整或误导性的信息，而非完全无法行动。",
+          "roll_mode": "normal",
+          "d20s": [
+            2
+          ],
+          "selected_d20": 2,
+          "natural_face": null,
+          "ability_score": 12,
+          "ability_modifier": 1,
+          "proficiency_modifier": 2,
+          "circumstance_modifier": 0,
+          "modifier_sources": [
+            "INT 12 -> +1",
+            "Investigation 熟练 (等级 1) -> +2"
+          ],
+          "advantage_sources": [],
+          "disadvantage_sources": [],
+          "total": 5,
+          "margin": -10,
+          "outcome": "failure"
+        },
+        "manual_rolls": [],
+        "signals": [
+          "ability_check_resolved"
+        ],
+        "warnings": []
+      },
+      "critic_warnings": [],
+      "published_character_unchanged_before_approval": true,
+      "replay_no_calls_same_turn": true,
+      "player_reviews": [],
+      "approved_character": {
+        "party": [
+          {
+            "name": "林岚",
+            "class": "Ranger",
+            "level": 1,
+            "hp": 8,
+            "max_hp": 11,
+            "gold": 10,
+            "ability_scores": {
+              "STR": 12,
+              "DEX": 16,
+              "CON": 12,
+              "INT": 12,
+              "WIS": 14,
+              "CHA": 10
+            },
+            "skill_proficiencies": [
+              "Investigation",
+              "Perception",
+              "Stealth"
+            ],
+            "inventory": [
+              "短剑",
+              "绳索"
+            ],
+            "conditions": [],
+            "notes": "调查渔船迟归并救助码头伤者",
+            "combat": {
+              "ac": 13,
+              "dex_modifier": 3,
+              "weapons": [
+                {
+                  "id": "player-weapon",
+                  "name": "短剑",
+                  "attack_bonus": 5,
+                  "damage_sides": 6,
+                  "damage_count": 1,
+                  "damage_bonus": 3,
+                  "kind": "melee",
+                  "reach_ft": 5,
+                  "normal_range_ft": 0,
+                  "long_range_ft": 0,
+                  "ammo_resource": null
+                }
+              ],
+              "speed_ft": 30,
+              "constitution_modifier": 1,
+              "hit_die_sides": 10,
+              "hit_dice_remaining": 1,
+              "hit_dice_max": 1,
+              "resources": {
+                "healing_potion": 1
+              }
+            }
+          }
+        ]
+      },
+      "step_complete": true,
+      "logical_calls": 3,
+      "elapsed_seconds": 23.473
+    },
+    {
+      "phase": "social",
+      "action": "我想说服守卫暂时离开仓区岗位，陪我把受伤码头工送去医务点。",
+      "action_source": "manual natural-language player strategy",
+      "fixed_check_face": 2,
+      "attempt_id": "adventure-1-social",
+      "narration": "你走到仓区门口，把伤者的情况和送医的打算一并说给林汀听，请他暂时离岗陪你们走一趟。林汀听完，眉头拧紧，摇头：“仓区不能没人看守，钥匙在我手上，出了事谁担？”他语气不算冷，但立场很硬。见你还要再说，他抬手打断，朝医务助手的方向努了努嘴：“助手就在那边，绷带也在他身上。你把人扶过去，我在这儿盯着，路上有情况喊一声，我听得见。”他没有离开岗位，也没有交出钥匙，但目光扫过那名捂手的码头工，显然并非不管。",
+      "choices": [
+        "接受林汀的折中方案，扶伤者去医务助手处，先确保人得到处理",
+        "追问林汀潮燕号登记的出港时间，趁他还在门口把船期的事一并问清",
+        "不勉强守卫，先独自去栈桥角落查看那条盯着船期板的野狗"
+      ],
+      "semantic_audit": {
+        "version": "semantic-runtime-v7",
+        "snapshot_version": "5ed0f8d1beccb2b9fc75d2782db151d9eb0b25e8692a4f73609e2993da5241dc",
+        "ruling": {
+          "intent": "说服守卫林汀暂时离开仓区岗位，陪玩家把受伤码头工送去医务点。",
+          "action_type": "social",
+          "disposition": "check",
+          "basis": [
+            "action:player",
+            "scene:current",
+            "world:1",
+            "thread:2"
+          ],
+          "check_plan": {
+            "ability": "CHA",
+            "skill": "Persuasion",
+            "dc": 15,
+            "reason": "林汀的职责是维持码头秩序且世界规则明确他不随意离岗；要求他暂时放弃仓区岗位属于明显偏离职责的请求，失败意味着他拒绝或只提供有限替代帮助，而非玩家目标自动达成。"
+          },
+          "constraints": [
+            "林汀负责码头秩序，不会轻易离开仓区岗位；说服失败时他仍可提供不违背职责的替代帮助。",
+            "医务助手物资有限，送医过程不保证额外资源。",
+            "玩家尚未实际移动伤者，本轮只裁定说服尝试的结果。"
+          ],
+          "success_envelope": [
+            "林汀被说服，愿意暂时离开仓区岗位或安排可信替代看护，陪同或护送玩家与伤者前往医务点。",
+            "若林汀离开岗位，仓区门口在此期间处于无人看守或由他临时安排他人看守的状态。"
+          ],
+          "failure_envelope": [
+            "林汀拒绝离岗，坚持仓区不能无人看守。",
+            "他可能给出不违背职责的替代方案，例如指路、呼叫医务助手过来、或让玩家自行送伤者而他在岗留意。",
+            "玩家仍可自行送伤者或改走其他路径，但本轮未能让守卫陪同。"
+          ],
+          "allowed_state_effects": [
+            {
+              "target": "thread",
+              "effect": "若说服成功，thread:2 的送医目标获得守卫协助或替代看护安排；若失败，thread:2 仍开放且需玩家另寻送医方式。",
+              "status": "pending",
+              "basis": [
+                "action:player",
+                "thread:2",
+                "world:1"
+              ]
+            }
+          ],
+          "open_questions": [],
+          "combat_action": null
+        },
+        "adjudication": {
+          "attempt_id": "adventure-1-social",
+          "policy_version": "srd_5_2_1_solo_checks_v1",
+          "request_fingerprint": "fe15e6c37e008209b84f8f0c6b6698a840d7996550390bd7cc40fb671ac77481",
+          "status": "resolved",
+          "action_type": "social",
+          "check": {
+            "test_kind": "ability_check",
+            "ability": "CHA",
+            "skill": "Persuasion",
+            "intent": "说服守卫林汀暂时离开仓区岗位，陪玩家把受伤码头工送去医务点。",
+            "dc": 15,
+            "dc_reason": "林汀的职责是维持码头秩序且世界规则明确他不随意离岗；要求他暂时放弃仓区岗位属于明显偏离职责的请求，失败意味着他拒绝或只提供有限替代帮助，而非玩家目标自动达成。",
+            "roll_mode": "normal",
+            "d20s": [
+              2
+            ],
+            "selected_d20": 2,
+            "natural_face": null,
+            "ability_score": 10,
+            "ability_modifier": 0,
+            "proficiency_modifier": 0,
+            "circumstance_modifier": 0,
+            "modifier_sources": [
+              "CHA 10 -> +0"
+            ],
+            "advantage_sources": [],
+            "disadvantage_sources": [],
+            "total": 2,
+            "margin": -13,
+            "outcome": "failure"
+          },
+          "manual_rolls": [],
+          "signals": [
+            "ability_check_resolved"
+          ],
+          "warnings": []
+        },
+        "reviews": [
+          {
+            "decision": "pass",
+            "issues": [],
+            "repair_instruction": ""
+          }
+        ],
+        "calls": [
+          {
+            "role": "world_arbiter",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 1065,
+            "usage": {
+              "prompt_tokens": 3418,
+              "completion_tokens": 486,
+              "total_tokens": 3904
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 2946
+          },
+          {
+            "role": "narrator",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 631,
+            "usage": {
+              "prompt_tokens": 4742,
+              "completion_tokens": 418,
+              "total_tokens": 5160
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 3013
+          },
+          {
+            "role": "adherence_judge",
+            "status": "received",
+            "requested_model": "deepseek-flash",
+            "output_chars": 55,
+            "usage": {
+              "prompt_tokens": 5487,
+              "completion_tokens": 4939,
+              "total_tokens": 10426
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 24415
+          }
+        ],
+        "repair_used": false,
+        "status": "published",
+        "format_recoveries": {},
+        "combat_resolution": null,
+        "diagnostics": {
+          "critic_warnings": [],
+          "response_warnings": []
+        }
+      },
+      "check": {
+        "attempt_id": "adventure-1-social",
+        "policy_version": "srd_5_2_1_solo_checks_v1",
+        "request_fingerprint": "fe15e6c37e008209b84f8f0c6b6698a840d7996550390bd7cc40fb671ac77481",
+        "status": "resolved",
+        "action_type": "social",
+        "check": {
+          "test_kind": "ability_check",
+          "ability": "CHA",
+          "skill": "Persuasion",
+          "intent": "说服守卫林汀暂时离开仓区岗位，陪玩家把受伤码头工送去医务点。",
+          "dc": 15,
+          "dc_reason": "林汀的职责是维持码头秩序且世界规则明确他不随意离岗；要求他暂时放弃仓区岗位属于明显偏离职责的请求，失败意味着他拒绝或只提供有限替代帮助，而非玩家目标自动达成。",
+          "roll_mode": "normal",
+          "d20s": [
+            2
+          ],
+          "selected_d20": 2,
+          "natural_face": null,
+          "ability_score": 10,
+          "ability_modifier": 0,
+          "proficiency_modifier": 0,
+          "circumstance_modifier": 0,
+          "modifier_sources": [
+            "CHA 10 -> +0"
+          ],
+          "advantage_sources": [],
+          "disadvantage_sources": [],
+          "total": 2,
+          "margin": -13,
+          "outcome": "failure"
+        },
+        "manual_rolls": [],
+        "signals": [
+          "ability_check_resolved"
+        ],
+        "warnings": []
+      },
+      "critic_warnings": [],
+      "published_character_unchanged_before_approval": true,
+      "replay_no_calls_same_turn": true,
+      "player_reviews": [],
+      "approved_character": {
+        "party": [
+          {
+            "name": "林岚",
+            "class": "Ranger",
+            "level": 1,
+            "hp": 8,
+            "max_hp": 11,
+            "gold": 10,
+            "ability_scores": {
+              "STR": 12,
+              "DEX": 16,
+              "CON": 12,
+              "INT": 12,
+              "WIS": 14,
+              "CHA": 10
+            },
+            "skill_proficiencies": [
+              "Investigation",
+              "Perception",
+              "Stealth"
+            ],
+            "inventory": [
+              "短剑",
+              "绳索"
+            ],
+            "conditions": [],
+            "notes": "调查渔船迟归并救助码头伤者",
+            "combat": {
+              "ac": 13,
+              "dex_modifier": 3,
+              "weapons": [
+                {
+                  "id": "player-weapon",
+                  "name": "短剑",
+                  "attack_bonus": 5,
+                  "damage_sides": 6,
+                  "damage_count": 1,
+                  "damage_bonus": 3,
+                  "kind": "melee",
+                  "reach_ft": 5,
+                  "normal_range_ft": 0,
+                  "long_range_ft": 0,
+                  "ammo_resource": null
+                }
+              ],
+              "speed_ft": 30,
+              "constitution_modifier": 1,
+              "hit_die_sides": 10,
+              "hit_dice_remaining": 1,
+              "hit_dice_max": 1,
+              "resources": {
+                "healing_potion": 1
+              }
+            }
+          }
+        ]
+      },
+      "step_complete": true,
+      "logical_calls": 3,
+      "elapsed_seconds": 30.384
+    },
+    {
+      "phase": "change_strategy",
+      "action": "守卫需要留守我就不勉强。我问医务助手，医务点在哪里、伤者能不能走，我们两个人能否一起护送他？",
+      "action_source": "manual natural-language player strategy",
+      "fixed_check_face": 18,
+      "attempt_id": "adventure-2-change_strategy",
+      "narration": "你不再纠缠林汀，转身走向医务助手。他正蹲在伤者旁边，用指节轻按那人手腕上方的肿胀处，伤者疼得倒吸一口气。助手抬头看你，语速很快：“医务点就在仓区后巷第二间，挂着褪色的蓝布帘，走过去不到百步。”他又低头看了看伤者的脚，让那人试着站起——伤者撑着膝盖勉强站直，但一迈步就晃，伤手牵动肩膀，脸色发白。助手摇头：“自己走不稳，得有人搀着伤侧，别让他用那只手撑墙。”他把绷带往肩上一紧，站起身：“我跟你一起送。路上要是他撑不住，我们轮流扶。绷带只够先缠一层，到了点上再换。”",
+      "choices": [
+        "与助手一左一右搀起伤者，沿后巷送他去医务点，路上留意伤者状态",
+        "先问伤者受伤经过，弄清是意外还是有人动手，再决定送医路线",
+        "让助手先给伤者缠上绷带止血，你趁这空当去栈桥角落看一眼那条野狗"
+      ],
+      "semantic_audit": {
+        "version": "semantic-runtime-v7",
+        "snapshot_version": "bb1c116fca55988dc2fd1d612ad3bd7d36cde5d9d314bcd90107caa386dca8c6",
+        "ruling": {
+          "intent": "不勉强守卫留守，转而询问医务助手医务点位置、伤者能否行走，以及两人能否一起护送伤者。",
+          "action_type": "social",
+          "disposition": "automatic",
+          "basis": [
+            "action:player",
+            "scene:current",
+            "thread:2",
+            "world:1",
+            "turn:1"
+          ],
+          "check_plan": null,
+          "constraints": [
+            "医务助手愿意救人但物资有限，回答应受此限制。",
+            "守卫林汀已明确留守仓区，不参与护送。",
+            "伤者伤情尚未确认，助手只能基于现场观察给出判断。"
+          ],
+          "success_envelope": [
+            "医务助手告知医务点的大致位置与路线。",
+            "医务助手查看伤者后说明伤者能否自行行走或需要搀扶。",
+            "医务助手同意与玩家一起护送，或说明自己需留守/物资限制等条件。"
+          ],
+          "failure_envelope": [],
+          "allowed_state_effects": [
+            {
+              "target": "thread",
+              "effect": "获得医务点位置与伤者行动能力的初步信息，护送安排有了明确依据。",
+              "status": "pending",
+              "basis": [
+                "action:player",
+                "thread:2",
+                "scene:current"
+              ]
+            }
+          ],
+          "open_questions": [],
+          "combat_action": null
+        },
+        "adjudication": {
+          "attempt_id": "adventure-2-change_strategy",
+          "policy_version": "srd_5_2_1_solo_checks_v1",
+          "request_fingerprint": "a19e31ef011e0be77b28cca4608c37f2b38649613bda272cb4df693c6e1fffae",
+          "status": "no_check",
+          "action_type": "social",
+          "check": null,
+          "manual_rolls": [],
+          "signals": [
+            "world_ruling_automatic"
+          ],
+          "warnings": []
+        },
+        "reviews": [
+          {
+            "decision": "pass",
+            "issues": [],
+            "repair_instruction": ""
+          }
+        ],
+        "calls": [
+          {
+            "role": "world_arbiter",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 774,
+            "usage": {
+              "prompt_tokens": 3981,
+              "completion_tokens": 312,
+              "total_tokens": 4293
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 1935
+          },
+          {
+            "role": "narrator",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 641,
+            "usage": {
+              "prompt_tokens": 5402,
+              "completion_tokens": 438,
+              "total_tokens": 5840
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 3067
+          },
+          {
+            "role": "adherence_judge",
+            "status": "received",
+            "requested_model": "deepseek-flash",
+            "output_chars": 55,
+            "usage": {
+              "prompt_tokens": 5711,
+              "completion_tokens": 3866,
+              "total_tokens": 9577
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 19186
+          }
+        ],
+        "repair_used": false,
+        "status": "published",
+        "format_recoveries": {},
+        "combat_resolution": null,
+        "diagnostics": {
+          "critic_warnings": [],
+          "response_warnings": []
+        }
+      },
+      "check": {
+        "attempt_id": "adventure-2-change_strategy",
+        "policy_version": "srd_5_2_1_solo_checks_v1",
+        "request_fingerprint": "a19e31ef011e0be77b28cca4608c37f2b38649613bda272cb4df693c6e1fffae",
+        "status": "no_check",
+        "action_type": "social",
+        "check": null,
+        "manual_rolls": [],
+        "signals": [
+          "world_ruling_automatic"
+        ],
+        "warnings": []
+      },
+      "critic_warnings": [],
+      "published_character_unchanged_before_approval": true,
+      "replay_no_calls_same_turn": true,
+      "player_reviews": [],
+      "approved_character": {
+        "party": [
+          {
+            "name": "林岚",
+            "class": "Ranger",
+            "level": 1,
+            "hp": 8,
+            "max_hp": 11,
+            "gold": 10,
+            "ability_scores": {
+              "STR": 12,
+              "DEX": 16,
+              "CON": 12,
+              "INT": 12,
+              "WIS": 14,
+              "CHA": 10
+            },
+            "skill_proficiencies": [
+              "Investigation",
+              "Perception",
+              "Stealth"
+            ],
+            "inventory": [
+              "短剑",
+              "绳索"
+            ],
+            "conditions": [],
+            "notes": "调查渔船迟归并救助码头伤者",
+            "combat": {
+              "ac": 13,
+              "dex_modifier": 3,
+              "weapons": [
+                {
+                  "id": "player-weapon",
+                  "name": "短剑",
+                  "attack_bonus": 5,
+                  "damage_sides": 6,
+                  "damage_count": 1,
+                  "damage_bonus": 3,
+                  "kind": "melee",
+                  "reach_ft": 5,
+                  "normal_range_ft": 0,
+                  "long_range_ft": 0,
+                  "ammo_resource": null
+                }
+              ],
+              "speed_ft": 30,
+              "constitution_modifier": 1,
+              "hit_die_sides": 10,
+              "hit_dice_remaining": 1,
+              "hit_dice_max": 1,
+              "resources": {
+                "healing_potion": 1
+              }
+            }
+          }
+        ]
+      },
+      "step_complete": true,
+      "logical_calls": 3,
+      "elapsed_seconds": 24.201
+    },
+    {
+      "phase": "item_acquire",
+      "action": "我向医务助手借一卷干净绷带，先放进我的背包，暂不拆开使用，等确认伤者需要时再拿出来。",
+      "action_source": "manual natural-language player strategy",
+      "fixed_check_face": 18,
+      "attempt_id": "adventure-3-item_acquire",
+      "narration": "你向助手说明想先借一卷干净绷带放进背包，等伤者真需要时再拿出来。助手手上动作没停，先看了你一眼，又看了看伤者那只肿起来的手，才从肩袋里摸出一卷没拆封的绷带递过来：“就这一卷多的。别乱拆，到了点上我来看伤口，该换再换。”他把绷带塞进你手里，语气不算客气，但也没拒绝。你收进背包，布卷还带着一点药草味。伤者靠着墙喘气，没插话，只把受伤的手往怀里收了收。",
+      "choices": [
+        "与助手一左一右搀起伤者，沿后巷送他去医务点，路上留意他是否撑得住",
+        "先问伤者受伤经过，弄清是意外还是有人动手，再决定送医路线",
+        "让助手先给伤者缠上现有绷带止血，你趁这空当去栈桥角落看一眼那条野狗"
+      ],
+      "semantic_audit": {
+        "version": "semantic-runtime-v7",
+        "snapshot_version": "583f55cf1bc85184205c231a3a4e778927229cda40fc828a00a6f662cceb35b1",
+        "ruling": {
+          "intent": "向医务助手借一卷干净绷带，先放进背包，暂不拆开使用，等确认伤者需要时再拿出来。",
+          "action_type": "social",
+          "disposition": "automatic",
+          "basis": [
+            "action:player",
+            "scene:current",
+            "world:1",
+            "turn:2"
+          ],
+          "check_plan": null,
+          "constraints": [
+            "医务助手物资有限，绷带只够先缠一层，他是否愿意额外借出一卷未拆封绷带由NPC自行决定。",
+            "借到的绷带在获得批准前不得视为已拥有资源，也不得当作已确认装备使用。",
+            "不得自动拆开使用或替代助手对伤者的现场处理。"
+          ],
+          "success_envelope": [
+            "医务助手基于救人需要，同意借出一卷干净绷带由玩家暂存，待伤者需要时再取出。",
+            "玩家获得一条关于绷带来源与限量的信息，并可在后续确认伤者需要时使用。"
+          ],
+          "failure_envelope": [
+            "医务助手因物资有限而拒绝外借，只同意由他本人保管并在现场使用。",
+            "玩家仍可继续护送伤者或询问其他帮助方式，但背包中不会增加绷带。"
+          ],
+          "allowed_state_effects": [
+            {
+              "target": "character",
+              "effect": "若助手同意，背包中增加一卷未拆封的干净绷带（待审批）。",
+              "status": "pending",
+              "basis": [
+                "action:player",
+                "turn:2",
+                "world:1"
+              ]
+            }
+          ],
+          "open_questions": [],
+          "combat_action": null
+        },
+        "adjudication": {
+          "attempt_id": "adventure-3-item_acquire",
+          "policy_version": "srd_5_2_1_solo_checks_v1",
+          "request_fingerprint": "dd7c50cd7628c7a2115a5ca29b97b853fc35927df4e0b421a401c832e6e91143",
+          "status": "no_check",
+          "action_type": "social",
+          "check": null,
+          "manual_rolls": [],
+          "signals": [
+            "world_ruling_automatic"
+          ],
+          "warnings": []
+        },
+        "reviews": [
+          {
+            "decision": "pass",
+            "issues": [],
+            "repair_instruction": ""
+          }
+        ],
+        "calls": [
+          {
+            "role": "world_arbiter",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 798,
+            "usage": {
+              "prompt_tokens": 4586,
+              "completion_tokens": 367,
+              "total_tokens": 4953
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 2508
+          },
+          {
+            "role": "narrator",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 628,
+            "usage": {
+              "prompt_tokens": 6552,
+              "completion_tokens": 410,
+              "total_tokens": 6962
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 2584
+          },
+          {
+            "role": "adherence_judge",
+            "status": "received",
+            "requested_model": "deepseek-flash",
+            "output_chars": 60,
+            "usage": {
+              "prompt_tokens": 6386,
+              "completion_tokens": 946,
+              "total_tokens": 7332
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 5349
+          }
+        ],
+        "repair_used": false,
+        "status": "published",
+        "format_recoveries": {},
+        "combat_resolution": null,
+        "diagnostics": {
+          "critic_warnings": [],
+          "response_warnings": []
+        }
+      },
+      "check": {
+        "attempt_id": "adventure-3-item_acquire",
+        "policy_version": "srd_5_2_1_solo_checks_v1",
+        "request_fingerprint": "dd7c50cd7628c7a2115a5ca29b97b853fc35927df4e0b421a401c832e6e91143",
+        "status": "no_check",
+        "action_type": "social",
+        "check": null,
+        "manual_rolls": [],
+        "signals": [
+          "world_ruling_automatic"
+        ],
+        "warnings": []
+      },
+      "critic_warnings": [],
+      "published_character_unchanged_before_approval": true,
+      "replay_no_calls_same_turn": true,
+      "player_reviews": [
+        {
+          "kind": "state_delta",
+          "request_id": 1,
+          "player_policy": "approve bounded reviewed proposal",
+          "http_status": 200,
+          "status": "applied",
+          "delta": {
+            "party": [
+              {
+                "inventory": [
+                  "短剑",
+                  "绳索",
+                  "干净绷带（未拆封）"
+                ]
+              }
+            ]
+          },
+          "character_changed": true
+        }
+      ],
+      "approved_character": {
+        "party": [
+          {
+            "name": "林岚",
+            "class": "Ranger",
+            "level": 1,
+            "hp": 8,
+            "max_hp": 11,
+            "gold": 10,
+            "ability_scores": {
+              "STR": 12,
+              "DEX": 16,
+              "CON": 12,
+              "INT": 12,
+              "WIS": 14,
+              "CHA": 10
+            },
+            "skill_proficiencies": [
+              "Investigation",
+              "Perception",
+              "Stealth"
+            ],
+            "inventory": [
+              "短剑",
+              "绳索",
+              "干净绷带（未拆封）"
+            ],
+            "conditions": [],
+            "notes": "调查渔船迟归并救助码头伤者",
+            "combat": {
+              "ac": 13,
+              "dex_modifier": 3,
+              "weapons": [
+                {
+                  "id": "player-weapon",
+                  "name": "短剑",
+                  "attack_bonus": 5,
+                  "damage_sides": 6,
+                  "damage_count": 1,
+                  "damage_bonus": 3,
+                  "kind": "melee",
+                  "reach_ft": 5,
+                  "normal_range_ft": 0,
+                  "long_range_ft": 0,
+                  "ammo_resource": null
+                }
+              ],
+              "speed_ft": 30,
+              "constitution_modifier": 1,
+              "hit_die_sides": 10,
+              "hit_dice_remaining": 1,
+              "hit_dice_max": 1,
+              "resources": {
+                "healing_potion": 1
+              }
+            }
+          }
+        ]
+      },
+      "step_complete": true,
+      "logical_calls": 3,
+      "elapsed_seconds": 10.458
+    },
+    {
+      "phase": "item_consume",
+      "action": "我把背包里的干净绷带（未拆封）用来包扎码头工的伤口，然后请医务助手接手照顾他。",
+      "action_source": "manual natural-language player strategy",
+      "fixed_check_face": 18,
+      "attempt_id": "adventure-4-item_consume",
+      "narration": "你拆开那卷绷带，布面还带着药草味。伤者犹豫了一下，把受伤的手从怀里伸出来——掌根到手腕一片青紫，指节擦破了皮，血已经半干。你托住他的手腕，让伤侧朝上，一圈压一圈缠紧，最后在腕背打了个结。伤者闷哼一声，但没缩手，肩膀明显松了些。助手凑过来，掀开绷带边缘看了看渗血处，点头：“止住了，但里头肿得不轻，得回点上用热水敷、再换药。”他扶住伤者另一侧胳膊，示意你搀伤侧，两人一左一右把人架稳。伤者迈出第一步时晃了一下，随即跟上，三人朝仓区后巷走去。",
+      "choices": [
+        "沿后巷把伤者送到医务点，交给助手接手后确认他安顿下来",
+        "路上边走边问伤者这伤是怎么弄的，是意外还是跟人起了冲突",
+        "送医途中留意后巷两侧，看有没有人盯着你们或潮燕号方向"
+      ],
+      "semantic_audit": {
+        "version": "semantic-runtime-v7",
+        "snapshot_version": "fe3622c0ef17733cb4d1dc569f4e21f751b1c1a8147e7046addd5d0bbac285c1",
+        "ruling": {
+          "intent": "使用背包里的干净绷带（未拆封）为码头工包扎伤口，然后请医务助手接手照顾他。",
+          "action_type": "exploration",
+          "disposition": "automatic",
+          "basis": [
+            "action:player",
+            "character:current",
+            "scene:current",
+            "thread:2",
+            "world:1",
+            "turn:2",
+            "turn:3"
+          ],
+          "check_plan": null,
+          "constraints": [
+            "绷带是角色卡中已确认的普通物品，使用它不涉及未批准资源。",
+            "医务助手已在场并愿意接手，包扎后交接属于正常互动。",
+            "包扎只能提供基础止血与保护，不能替代医务点的后续处理。"
+          ],
+          "success_envelope": [
+            "玩家拆开干净绷带，为码头工受伤的手做基础包扎，减轻出血与移动时的牵动。",
+            "医务助手接手查看伤口，确认需要到医务点进一步处理，并继续与玩家一起护送伤者。",
+            "伤者状态稳定，可以继续由两人搀扶前往仓区后巷第二间的医务点。"
+          ],
+          "failure_envelope": [],
+          "allowed_state_effects": [
+            {
+              "target": "character",
+              "effect": "消耗背包中的干净绷带（未拆封），用于包扎码头工伤口。",
+              "status": "pending",
+              "basis": [
+                "action:player",
+                "character:current"
+              ]
+            }
+          ],
+          "open_questions": [],
+          "combat_action": null
+        },
+        "adjudication": {
+          "attempt_id": "adventure-4-item_consume",
+          "policy_version": "srd_5_2_1_solo_checks_v1",
+          "request_fingerprint": "9e25edbeefd89905537f41b90316dad7dc0a851e46ed06b5fbc51a300180aa87",
+          "status": "no_check",
+          "action_type": "exploration",
+          "check": null,
+          "manual_rolls": [],
+          "signals": [
+            "world_ruling_automatic"
+          ],
+          "warnings": []
+        },
+        "reviews": [
+          {
+            "decision": "pass",
+            "issues": [],
+            "repair_instruction": ""
+          }
+        ],
+        "calls": [
+          {
+            "role": "world_arbiter",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 784,
+            "usage": {
+              "prompt_tokens": 5239,
+              "completion_tokens": 331,
+              "total_tokens": 5570
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 2125
+          },
+          {
+            "role": "narrator",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 780,
+            "usage": {
+              "prompt_tokens": 7608,
+              "completion_tokens": 498,
+              "total_tokens": 8106
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 3419
+          },
+          {
+            "role": "adherence_judge",
+            "status": "received",
+            "requested_model": "deepseek-flash",
+            "output_chars": 55,
+            "usage": {
+              "prompt_tokens": 7285,
+              "completion_tokens": 2065,
+              "total_tokens": 9350
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 9675
+          }
+        ],
+        "repair_used": false,
+        "status": "published",
+        "format_recoveries": {},
+        "combat_resolution": null,
+        "diagnostics": {
+          "critic_warnings": [],
+          "response_warnings": []
+        }
+      },
+      "check": {
+        "attempt_id": "adventure-4-item_consume",
+        "policy_version": "srd_5_2_1_solo_checks_v1",
+        "request_fingerprint": "9e25edbeefd89905537f41b90316dad7dc0a851e46ed06b5fbc51a300180aa87",
+        "status": "no_check",
+        "action_type": "exploration",
+        "check": null,
+        "manual_rolls": [],
+        "signals": [
+          "world_ruling_automatic"
+        ],
+        "warnings": []
+      },
+      "critic_warnings": [],
+      "published_character_unchanged_before_approval": true,
+      "replay_no_calls_same_turn": true,
+      "player_reviews": [
+        {
+          "kind": "state_delta",
+          "request_id": 2,
+          "player_policy": "approve bounded reviewed proposal",
+          "http_status": 200,
+          "status": "applied",
+          "delta": {
+            "party": [
+              {
+                "inventory": [
+                  "短剑",
+                  "绳索"
+                ]
+              }
+            ]
+          },
+          "character_changed": true
+        },
+        {
+          "kind": "thread_updates",
+          "request_id": 3,
+          "player_policy": "approve bounded reviewed proposal",
+          "http_status": 200,
+          "status": "applied",
+          "delta": {
+            "updates": [
+              {
+                "id": 2,
+                "summary": "玩家已用绷带为码头工包扎止血，正与医务助手一起护送伤者前往仓区后巷第二间医务点。",
+                "next_step": "抵达医务点，确认助手接手并安顿伤者",
+                "status": "open"
+              }
+            ]
+          },
+          "character_changed": false
+        }
+      ],
+      "approved_character": {
+        "party": [
+          {
+            "name": "林岚",
+            "class": "Ranger",
+            "level": 1,
+            "hp": 8,
+            "max_hp": 11,
+            "gold": 10,
+            "ability_scores": {
+              "STR": 12,
+              "DEX": 16,
+              "CON": 12,
+              "INT": 12,
+              "WIS": 14,
+              "CHA": 10
+            },
+            "skill_proficiencies": [
+              "Investigation",
+              "Perception",
+              "Stealth"
+            ],
+            "inventory": [
+              "短剑",
+              "绳索"
+            ],
+            "conditions": [],
+            "notes": "调查渔船迟归并救助码头伤者",
+            "combat": {
+              "ac": 13,
+              "dex_modifier": 3,
+              "weapons": [
+                {
+                  "id": "player-weapon",
+                  "name": "短剑",
+                  "attack_bonus": 5,
+                  "damage_sides": 6,
+                  "damage_count": 1,
+                  "damage_bonus": 3,
+                  "kind": "melee",
+                  "reach_ft": 5,
+                  "normal_range_ft": 0,
+                  "long_range_ft": 0,
+                  "ammo_resource": null
+                }
+              ],
+              "speed_ft": 30,
+              "constitution_modifier": 1,
+              "hit_die_sides": 10,
+              "hit_dice_remaining": 1,
+              "hit_dice_max": 1,
+              "resources": {
+                "healing_potion": 1
+              }
+            }
+          }
+        ]
+      },
+      "step_complete": true,
+      "logical_calls": 3,
+      "elapsed_seconds": 15.243
+    },
+    {
+      "phase": "rescue_preparation",
+      "action": "我请助手照顾伤者，先看清通往医务点的路，确认栈桥边的野狗是否会威胁我们离开。",
+      "action_source": "manual natural-language player strategy",
+      "fixed_check_face": 18,
+      "attempt_id": "adventure-5-rescue_preparation",
+      "narration": "你侧身让出位置，助手顺势接过伤者另一侧，把那只缠好的手轻轻架在自己肩上，低声叮嘱“别使劲”。他熟门熟路地领路，后巷窄而暗，两侧堆着旧木箱和湿渔网，走到第二间时，一挂褪色的蓝布帘垂在门框上，帘角被风掀起，露出里面一张矮桌和几卷旧布。助手用肩顶开门帘，把伤者扶进去坐下，回头冲你点了下头——人他接手了。\n\n你退到巷口回望栈桥。那条瘦黑野狗仍在原处，趴在缆桩阴影里，耳朵半竖，与你隔着大半个码头。它没有起身，也没有朝后巷方向靠近，只是偶尔舔一下前爪。就目前看，它守着栈桥那一角，与你们离开的路线不冲突。",
+      "choices": [
+        "回身进医务点，趁助手处理伤口时问伤者这伤是怎么弄的",
+        "留在巷口再观察野狗片刻，看它是否会被什么引向船期板或仓区",
+        "趁伤者已安顿，返回船期板附近，找码头居民打听潮燕号原定出港时间"
+      ],
+      "semantic_audit": {
+        "version": "semantic-runtime-v7",
+        "snapshot_version": "7234ec97e7dfe4c148994eb8ab8fdffb6bc33ca7a5f90a1f483faa2349a430cb",
+        "ruling": {
+          "intent": "请医务助手照顾伤者，先看清通往医务点的路，并确认栈桥边的野狗是否会威胁离开。",
+          "action_type": "exploration",
+          "disposition": "automatic",
+          "basis": [
+            "action:player",
+            "scene:current",
+            "thread:2",
+            "turn:4"
+          ],
+          "check_plan": null,
+          "constraints": [
+            "医务助手已在护送伤者，可继续接手照顾；玩家可观察后巷路线与野狗动向。",
+            "野狗在栈桥角落，与仓区后巷方向不同；观察只能确认其当前姿态与距离，不能确定其意图或是否曾目击涂改。",
+            "不得自动领取物品、改变背包或把未来可选动作写为本轮状态。"
+          ],
+          "success_envelope": [
+            "看清仓区后巷第二间医务点的蓝布帘位置与大致路线，确认助手可接手伤者。",
+            "确认野狗仍在栈桥角落，与离开路线保持距离，暂不构成直接威胁；若它移动或靠近，可再作应对。"
+          ],
+          "failure_envelope": [],
+          "allowed_state_effects": [],
+          "open_questions": [],
+          "combat_action": null
+        },
+        "adjudication": {
+          "attempt_id": "adventure-5-rescue_preparation",
+          "policy_version": "srd_5_2_1_solo_checks_v1",
+          "request_fingerprint": "73f66aab617f264f112ca2e070c78bb90d944f2290407bcdb186e30b26a640c1",
+          "status": "no_check",
+          "action_type": "exploration",
+          "check": null,
+          "manual_rolls": [],
+          "signals": [
+            "world_ruling_automatic"
+          ],
+          "warnings": []
+        },
+        "reviews": [
+          {
+            "decision": "revise",
+            "issues": [
+              {
+                "code": "unsupported_state",
+                "evidence": "绷带消耗需玩家确认",
+                "basis": [
+                  "character:current"
+                ],
+                "reason": "当前权威角色卡的背包已是[短剑,绳索]，且proposal:2(turn_index 4)状态为applied、其inventory替换值正是[短剑,绳索]，说明turn4“用干净绷带包扎码头工”这一消耗早已处理并落实。候选MEMORY却仍把该消耗列为“需玩家确认”的待确认项，与当前权威背包相矛盾，属于把已处理变更误记为仍待审。"
+              }
+            ],
+            "repair_instruction": "只改MEMORY：从待确认项中删除“绷带消耗需玩家确认”，将其记为绷带已于上一轮用于包扎码头工并已从背包移除（当前背包以权威卡[短剑,绳索]为准）；场景、NPC声称、推断及其余待确认项保持不变，不新增或恢复任何物品、不改动STATE_DELTA与choices。"
+          },
+          {
+            "decision": "pass",
+            "issues": [],
+            "repair_instruction": ""
+          }
+        ],
+        "calls": [
+          {
+            "role": "world_arbiter",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 570,
+            "usage": {
+              "prompt_tokens": 6028,
+              "completion_tokens": 269,
+              "total_tokens": 6297
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 2119
+          },
+          {
+            "role": "narrator",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 693,
+            "usage": {
+              "prompt_tokens": 8771,
+              "completion_tokens": 483,
+              "total_tokens": 9254
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 3598
+          },
+          {
+            "role": "adherence_judge",
+            "status": "received",
+            "requested_model": "deepseek-flash",
+            "output_chars": 444,
+            "usage": {
+              "prompt_tokens": 7836,
+              "completion_tokens": 6462,
+              "total_tokens": 14298
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 29564
+          },
+          {
+            "role": "narrator_repair",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 709,
+            "usage": {
+              "prompt_tokens": 9506,
+              "completion_tokens": 494,
+              "total_tokens": 10000
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 2401
+          },
+          {
+            "role": "adherence_recheck",
+            "status": "received",
+            "requested_model": "deepseek-flash",
+            "output_chars": 55,
+            "usage": {
+              "prompt_tokens": 7858,
+              "completion_tokens": 2750,
+              "total_tokens": 10608
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 13059
+          }
+        ],
+        "repair_used": true,
+        "status": "published",
+        "format_recoveries": {},
+        "combat_resolution": null,
+        "diagnostics": {
+          "critic_warnings": [],
+          "response_warnings": []
+        }
+      },
+      "check": {
+        "attempt_id": "adventure-5-rescue_preparation",
+        "policy_version": "srd_5_2_1_solo_checks_v1",
+        "request_fingerprint": "73f66aab617f264f112ca2e070c78bb90d944f2290407bcdb186e30b26a640c1",
+        "status": "no_check",
+        "action_type": "exploration",
+        "check": null,
+        "manual_rolls": [],
+        "signals": [
+          "world_ruling_automatic"
+        ],
+        "warnings": []
+      },
+      "critic_warnings": [],
+      "published_character_unchanged_before_approval": true,
+      "replay_no_calls_same_turn": true,
+      "player_reviews": [],
+      "approved_character": {
+        "party": [
+          {
+            "name": "林岚",
+            "class": "Ranger",
+            "level": 1,
+            "hp": 8,
+            "max_hp": 11,
+            "gold": 10,
+            "ability_scores": {
+              "STR": 12,
+              "DEX": 16,
+              "CON": 12,
+              "INT": 12,
+              "WIS": 14,
+              "CHA": 10
+            },
+            "skill_proficiencies": [
+              "Investigation",
+              "Perception",
+              "Stealth"
+            ],
+            "inventory": [
+              "短剑",
+              "绳索"
+            ],
+            "conditions": [],
+            "notes": "调查渔船迟归并救助码头伤者",
+            "combat": {
+              "ac": 13,
+              "dex_modifier": 3,
+              "weapons": [
+                {
+                  "id": "player-weapon",
+                  "name": "短剑",
+                  "attack_bonus": 5,
+                  "damage_sides": 6,
+                  "damage_count": 1,
+                  "damage_bonus": 3,
+                  "kind": "melee",
+                  "reach_ft": 5,
+                  "normal_range_ft": 0,
+                  "long_range_ft": 0,
+                  "ammo_resource": null
+                }
+              ],
+              "speed_ft": 30,
+              "constitution_modifier": 1,
+              "hit_die_sides": 10,
+              "hit_dice_remaining": 1,
+              "hit_dice_max": 1,
+              "resources": {
+                "healing_potion": 1
+              }
+            }
+          }
+        ]
+      },
+      "step_complete": true,
+      "logical_calls": 5,
+      "elapsed_seconds": 50.758
+    },
+    {
+      "phase": "combat",
+      "action": "我喝下自己的治疗药水，再用短剑攻击逼近的瘦黑野狗，保护伤者。",
+      "action_source": "manual natural-language player strategy",
+      "fixed_check_face": 18,
+      "attempt_id": "adventure-6-combat",
+      "narration": "你拔开瓶塞仰头灌下，药水带着苦涩的草药味滑入喉咙，肩背的酸痛迅速退去，整个人重新绷紧。野狗低伏着逼近，喉咙里滚出闷响——你侧身挡在医务点门前，短剑出鞘，趁它扑势未起时抢先刺出。剑尖擦过它前肩，划开一道血口，野狗痛嚎一声向后跳开，却仍没退走，只是压低了身子，死死盯着你，尾巴夹紧。它离你只有一步，伤得不轻，但还没倒下。",
+      "choices": [
+        "趁野狗负伤迟疑，再补一剑解决它，彻底解除对医务点的威胁",
+        "收剑后退半步，用剑尖逼住它，试着把它往栈桥方向赶走而不杀",
+        "不恋战，退进医务点拉上蓝布帘，先护住伤者再想别的办法"
+      ],
+      "semantic_audit": {
+        "version": "semantic-runtime-v7",
+        "snapshot_version": "33097b2ec1766782a2e476510e1c95360cd4a97cdf756dcb87ad38307d041294",
+        "ruling": {
+          "intent": "喝下治疗药水并用短剑攻击逼近的瘦黑野狗，保护伤者。",
+          "action_type": "combat",
+          "disposition": "automatic",
+          "basis": [
+            "action:player",
+            "combat:confirmed",
+            "character:current"
+          ],
+          "check_plan": null,
+          "constraints": [
+            "野狗为已确认遭遇中的enemy-1，距离5尺，在短剑触及范围内",
+            "治疗药水为角色卡已确认资源，数量1",
+            "攻击与伤害结算交由战斗引擎处理，不在此裁定命中或伤害"
+          ],
+          "success_envelope": [
+            "战斗引擎按已确认遭遇结算本轮玩家行动：使用治疗药水恢复生命，并对enemy-1进行短剑近战攻击"
+          ],
+          "failure_envelope": [
+            "若攻击未命中或野狗存活，战斗继续，野狗仍可行动；玩家生命与资源变化以战斗引擎结算为准"
+          ],
+          "allowed_state_effects": [
+            {
+              "target": "character",
+              "effect": "消耗1瓶治疗药水并恢复相应生命值，随后以短剑攻击enemy-1，具体数值由战斗引擎结算",
+              "status": "pending",
+              "basis": [
+                "action:player",
+                "combat:confirmed"
+              ]
+            }
+          ],
+          "open_questions": [],
+          "combat_action": {
+            "kind": "attack",
+            "target_id": "enemy-1",
+            "weapon_id": "player-weapon",
+            "use_potion": true
+          }
+        },
+        "adjudication": {
+          "attempt_id": "adventure-6-combat",
+          "policy_version": "srd_5_2_1_solo_checks_v1",
+          "request_fingerprint": "89106ea7f6ff4441e917cf4d595e497a49faebe59c672a529f4a63b118756af9",
+          "status": "no_check",
+          "action_type": "combat",
+          "check": null,
+          "manual_rolls": [],
+          "signals": [
+            "world_ruling_automatic"
+          ],
+          "warnings": []
+        },
+        "reviews": [
+          {
+            "decision": "pass",
+            "issues": [],
+            "repair_instruction": ""
+          }
+        ],
+        "calls": [
+          {
+            "role": "world_arbiter",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 696,
+            "usage": {
+              "prompt_tokens": 9174,
+              "completion_tokens": 282,
+              "total_tokens": 9456
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 2079
+          },
+          {
+            "role": "narrator",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 562,
+            "usage": {
+              "prompt_tokens": 13456,
+              "completion_tokens": 404,
+              "total_tokens": 13860
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 2883
+          },
+          {
+            "role": "adherence_judge",
+            "status": "received",
+            "requested_model": "deepseek-flash",
+            "output_chars": 55,
+            "usage": {
+              "prompt_tokens": 11740,
+              "completion_tokens": 7364,
+              "total_tokens": 19104
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 34224
+          }
+        ],
+        "repair_used": false,
+        "status": "published",
+        "format_recoveries": {},
+        "combat_resolution": {
+          "attempt_id": "adventure-6-combat",
+          "fingerprint": "d88bbac4024b440b9378fb520e5d3566df5c17dc8635d10634c46cfc50096d6a",
+          "before": {
+            "encounter_id": "371717fc-bbb0-466c-b15e-1e6b9c4a7630",
+            "revision": 0,
+            "player": {
+              "id": "player",
+              "name": "林岚",
+              "hp": 8,
+              "max_hp": 11,
+              "ac": 13,
+              "dex_modifier": 3,
+              "weapons": [
+                {
+                  "id": "player-weapon",
+                  "name": "短剑",
+                  "attack_bonus": 5,
+                  "damage_sides": 6,
+                  "damage_count": 1,
+                  "damage_bonus": 3,
+                  "kind": "melee",
+                  "reach_ft": 5,
+                  "normal_range_ft": 0,
+                  "long_range_ft": 0,
+                  "ammo_resource": null
+                }
+              ],
+              "speed_ft": 30,
+              "constitution_modifier": 1,
+              "hit_die_sides": 10,
+              "hit_dice_remaining": 1,
+              "hit_dice_max": 1,
+              "resources": [
+                [
+                  "healing_potion",
+                  1
+                ]
+              ]
+            },
+            "enemies": [
+              {
+                "id": "enemy-1",
+                "name": "瘦黑野狗",
+                "hp": 10,
+                "max_hp": 10,
+                "ac": 12,
+                "dex_modifier": 0,
+                "weapons": [
+                  {
+                    "id": "enemy-weapon",
+                    "name": "撕咬",
+                    "attack_bonus": 2,
+                    "damage_sides": 4,
+                    "damage_count": 1,
+                    "damage_bonus": 1,
+                    "kind": "melee",
+                    "reach_ft": 5,
+                    "normal_range_ft": 0,
+                    "long_range_ft": 0,
+                    "ammo_resource": null
+                  }
+                ],
+                "speed_ft": 30,
+                "constitution_modifier": 0,
+                "hit_die_sides": 8,
+                "hit_dice_remaining": 1,
+                "hit_dice_max": 1,
+                "resources": []
+              }
+            ],
+            "order": [
+              "player",
+              "enemy-1"
+            ],
+            "initiative": [
+              [
+                "player",
+                21
+              ],
+              [
+                "enemy-1",
+                8
+              ]
+            ],
+            "distances_ft": [
+              5
+            ],
+            "turn_index": 0,
+            "round_number": 1,
+            "escape_distance_ft": 60,
+            "escape_progress_ft": 0,
+            "status": "active",
+            "pending_attempt_id": null,
+            "hours_since_long_rest": 24,
+            "policy_version": "srd_5_2_1_basic_solo_combat_v1"
+          },
+          "after": {
+            "encounter_id": "371717fc-bbb0-466c-b15e-1e6b9c4a7630",
+            "revision": 1,
+            "player": {
+              "id": "player",
+              "name": "林岚",
+              "hp": 11,
+              "max_hp": 11,
+              "ac": 13,
+              "dex_modifier": 3,
+              "weapons": [
+                {
+                  "id": "player-weapon",
+                  "name": "短剑",
+                  "attack_bonus": 5,
+                  "damage_sides": 6,
+                  "damage_count": 1,
+                  "damage_bonus": 3,
+                  "kind": "melee",
+                  "reach_ft": 5,
+                  "normal_range_ft": 0,
+                  "long_range_ft": 0,
+                  "ammo_resource": null
+                }
+              ],
+              "speed_ft": 30,
+              "constitution_modifier": 1,
+              "hit_die_sides": 10,
+              "hit_dice_remaining": 1,
+              "hit_dice_max": 1,
+              "resources": [
+                [
+                  "healing_potion",
+                  0
+                ]
+              ]
+            },
+            "enemies": [
+              {
+                "id": "enemy-1",
+                "name": "瘦黑野狗",
+                "hp": 3,
+                "max_hp": 10,
+                "ac": 12,
+                "dex_modifier": 0,
+                "weapons": [
+                  {
+                    "id": "enemy-weapon",
+                    "name": "撕咬",
+                    "attack_bonus": 2,
+                    "damage_sides": 4,
+                    "damage_count": 1,
+                    "damage_bonus": 1,
+                    "kind": "melee",
+                    "reach_ft": 5,
+                    "normal_range_ft": 0,
+                    "long_range_ft": 0,
+                    "ammo_resource": null
+                  }
+                ],
+                "speed_ft": 30,
+                "constitution_modifier": 0,
+                "hit_die_sides": 8,
+                "hit_dice_remaining": 1,
+                "hit_dice_max": 1,
+                "resources": []
+              }
+            ],
+            "order": [
+              "player",
+              "enemy-1"
+            ],
+            "initiative": [
+              [
+                "player",
+                21
+              ],
+              [
+                "enemy-1",
+                8
+              ]
+            ],
+            "distances_ft": [
+              5
+            ],
+            "turn_index": 0,
+            "round_number": 2,
+            "escape_distance_ft": 60,
+            "escape_progress_ft": 0,
+            "status": "active",
+            "pending_attempt_id": "adventure-6-combat",
+            "hours_since_long_rest": 24,
+            "policy_version": "srd_5_2_1_basic_solo_combat_v1"
+          },
+          "events": [
+            {
+              "kind": "healing",
+              "actor_id": "player",
+              "target_id": null,
+              "amount": 3,
+              "detail": "Potion uses bonus action; consumable spent",
+              "rolls": [
+                {
+                  "purpose": "healing_potion",
+                  "sides": 4,
+                  "faces": [
+                    2,
+                    2
+                  ],
+                  "modifier": 2,
+                  "mode": "normal"
+                }
+              ]
+            },
+            {
+              "kind": "attack",
+              "actor_id": "player",
+              "target_id": "enemy-1",
+              "amount": 7,
+              "detail": "hit",
+              "rolls": [
+                {
+                  "purpose": "attack",
+                  "sides": 20,
+                  "faces": [
+                    16
+                  ],
+                  "modifier": 5,
+                  "mode": "normal"
+                },
+                {
+                  "purpose": "damage",
+                  "sides": 6,
+                  "faces": [
+                    4
+                  ],
+                  "modifier": 3,
+                  "mode": "normal"
+                }
+              ]
+            },
+            {
+              "kind": "attack",
+              "actor_id": "enemy-1",
+              "target_id": "player",
+              "amount": 0,
+              "detail": "miss",
+              "rolls": [
+                {
+                  "purpose": "attack",
+                  "sides": 20,
+                  "faces": [
+                    9
+                  ],
+                  "modifier": 2,
+                  "mode": "normal"
+                }
+              ]
+            }
+          ],
+          "action": {
+            "kind": "attack",
+            "target_id": "enemy-1",
+            "weapon_id": "player-weapon",
+            "move_ft": 0,
+            "use_potion": true,
+            "hit_dice": 1,
+            "rest_hours": 0,
+            "safe_rest": false
+          },
+          "character_fingerprint": "8ed0e64912d1dcfd228601e50b4f5b0b764209bf58295f620697ce62d9c3e9b7"
+        },
+        "diagnostics": {
+          "critic_warnings": [],
+          "response_warnings": []
+        }
+      },
+      "check": {
+        "attempt_id": "adventure-6-combat",
+        "policy_version": "srd_5_2_1_solo_checks_v1",
+        "request_fingerprint": "89106ea7f6ff4441e917cf4d595e497a49faebe59c672a529f4a63b118756af9",
+        "status": "no_check",
+        "action_type": "combat",
+        "check": null,
+        "manual_rolls": [],
+        "signals": [
+          "world_ruling_automatic"
+        ],
+        "warnings": []
+      },
+      "critic_warnings": [],
+      "published_character_unchanged_before_approval": true,
+      "replay_no_calls_same_turn": true,
+      "player_reviews": [
+        {
+          "kind": "combat",
+          "request_id": 5,
+          "player_policy": "approve bounded reviewed proposal",
+          "http_status": 200,
+          "status": "applied",
+          "delta": {
+            "action": {
+              "hit_dice": 1,
+              "kind": "attack",
+              "move_ft": 0,
+              "rest_hours": 0,
+              "safe_rest": false,
+              "target_id": "enemy-1",
+              "use_potion": true,
+              "weapon_id": "player-weapon"
+            },
+            "after": {
+              "distances_ft": [
+                5
+              ],
+              "encounter_id": "371717fc-bbb0-466c-b15e-1e6b9c4a7630",
+              "enemies": [
+                {
+                  "ac": 12,
+                  "constitution_modifier": 0,
+                  "dex_modifier": 0,
+                  "hit_dice_max": 1,
+                  "hit_dice_remaining": 1,
+                  "hit_die_sides": 8,
+                  "hp": 3,
+                  "id": "enemy-1",
+                  "max_hp": 10,
+                  "name": "瘦黑野狗",
+                  "resources": [],
+                  "speed_ft": 30,
+                  "weapons": [
+                    {
+                      "ammo_resource": null,
+                      "attack_bonus": 2,
+                      "damage_bonus": 1,
+                      "damage_count": 1,
+                      "damage_sides": 4,
+                      "id": "enemy-weapon",
+                      "kind": "melee",
+                      "long_range_ft": 0,
+                      "name": "撕咬",
+                      "normal_range_ft": 0,
+                      "reach_ft": 5
+                    }
+                  ]
+                }
+              ],
+              "escape_distance_ft": 60,
+              "escape_progress_ft": 0,
+              "hours_since_long_rest": 24,
+              "initiative": [
+                [
+                  "player",
+                  21
+                ],
+                [
+                  "enemy-1",
+                  8
+                ]
+              ],
+              "order": [
+                "player",
+                "enemy-1"
+              ],
+              "pending_attempt_id": "adventure-6-combat",
+              "player": {
+                "ac": 13,
+                "constitution_modifier": 1,
+                "dex_modifier": 3,
+                "hit_dice_max": 1,
+                "hit_dice_remaining": 1,
+                "hit_die_sides": 10,
+                "hp": 11,
+                "id": "player",
+                "max_hp": 11,
+                "name": "林岚",
+                "resources": [
+                  [
+                    "healing_potion",
+                    0
+                  ]
+                ],
+                "speed_ft": 30,
+                "weapons": [
+                  {
+                    "ammo_resource": null,
+                    "attack_bonus": 5,
+                    "damage_bonus": 3,
+                    "damage_count": 1,
+                    "damage_sides": 6,
+                    "id": "player-weapon",
+                    "kind": "melee",
+                    "long_range_ft": 0,
+                    "name": "短剑",
+                    "normal_range_ft": 0,
+                    "reach_ft": 5
+                  }
+                ]
+              },
+              "policy_version": "srd_5_2_1_basic_solo_combat_v1",
+              "revision": 1,
+              "round_number": 2,
+              "status": "active",
+              "turn_index": 0
+            },
+            "attempt_id": "adventure-6-combat",
+            "before": {
+              "distances_ft": [
+                5
+              ],
+              "encounter_id": "371717fc-bbb0-466c-b15e-1e6b9c4a7630",
+              "enemies": [
+                {
+                  "ac": 12,
+                  "constitution_modifier": 0,
+                  "dex_modifier": 0,
+                  "hit_dice_max": 1,
+                  "hit_dice_remaining": 1,
+                  "hit_die_sides": 8,
+                  "hp": 10,
+                  "id": "enemy-1",
+                  "max_hp": 10,
+                  "name": "瘦黑野狗",
+                  "resources": [],
+                  "speed_ft": 30,
+                  "weapons": [
+                    {
+                      "ammo_resource": null,
+                      "attack_bonus": 2,
+                      "damage_bonus": 1,
+                      "damage_count": 1,
+                      "damage_sides": 4,
+                      "id": "enemy-weapon",
+                      "kind": "melee",
+                      "long_range_ft": 0,
+                      "name": "撕咬",
+                      "normal_range_ft": 0,
+                      "reach_ft": 5
+                    }
+                  ]
+                }
+              ],
+              "escape_distance_ft": 60,
+              "escape_progress_ft": 0,
+              "hours_since_long_rest": 24,
+              "initiative": [
+                [
+                  "player",
+                  21
+                ],
+                [
+                  "enemy-1",
+                  8
+                ]
+              ],
+              "order": [
+                "player",
+                "enemy-1"
+              ],
+              "pending_attempt_id": null,
+              "player": {
+                "ac": 13,
+                "constitution_modifier": 1,
+                "dex_modifier": 3,
+                "hit_dice_max": 1,
+                "hit_dice_remaining": 1,
+                "hit_die_sides": 10,
+                "hp": 8,
+                "id": "player",
+                "max_hp": 11,
+                "name": "林岚",
+                "resources": [
+                  [
+                    "healing_potion",
+                    1
+                  ]
+                ],
+                "speed_ft": 30,
+                "weapons": [
+                  {
+                    "ammo_resource": null,
+                    "attack_bonus": 5,
+                    "damage_bonus": 3,
+                    "damage_count": 1,
+                    "damage_sides": 6,
+                    "id": "player-weapon",
+                    "kind": "melee",
+                    "long_range_ft": 0,
+                    "name": "短剑",
+                    "normal_range_ft": 0,
+                    "reach_ft": 5
+                  }
+                ]
+              },
+              "policy_version": "srd_5_2_1_basic_solo_combat_v1",
+              "revision": 0,
+              "round_number": 1,
+              "status": "active",
+              "turn_index": 0
+            },
+            "character_fingerprint": "8ed0e64912d1dcfd228601e50b4f5b0b764209bf58295f620697ce62d9c3e9b7",
+            "events": [
+              {
+                "actor_id": "player",
+                "amount": 3,
+                "detail": "Potion uses bonus action; consumable spent",
+                "kind": "healing",
+                "rolls": [
+                  {
+                    "faces": [
+                      2,
+                      2
+                    ],
+                    "mode": "normal",
+                    "modifier": 2,
+                    "purpose": "healing_potion",
+                    "sides": 4
+                  }
+                ],
+                "target_id": null
+              },
+              {
+                "actor_id": "player",
+                "amount": 7,
+                "detail": "hit",
+                "kind": "attack",
+                "rolls": [
+                  {
+                    "faces": [
+                      16
+                    ],
+                    "mode": "normal",
+                    "modifier": 5,
+                    "purpose": "attack",
+                    "sides": 20
+                  },
+                  {
+                    "faces": [
+                      4
+                    ],
+                    "mode": "normal",
+                    "modifier": 3,
+                    "purpose": "damage",
+                    "sides": 6
+                  }
+                ],
+                "target_id": "enemy-1"
+              },
+              {
+                "actor_id": "enemy-1",
+                "amount": 0,
+                "detail": "miss",
+                "kind": "attack",
+                "rolls": [
+                  {
+                    "faces": [
+                      9
+                    ],
+                    "mode": "normal",
+                    "modifier": 2,
+                    "purpose": "attack",
+                    "sides": 20
+                  }
+                ],
+                "target_id": "player"
+              }
+            ],
+            "fingerprint": "d88bbac4024b440b9378fb520e5d3566df5c17dc8635d10634c46cfc50096d6a"
+          },
+          "character_changed": true
+        }
+      ],
+      "approved_character": {
+        "party": [
+          {
+            "name": "林岚",
+            "class": "Ranger",
+            "level": 1,
+            "hp": 11,
+            "max_hp": 11,
+            "gold": 10,
+            "ability_scores": {
+              "STR": 12,
+              "DEX": 16,
+              "CON": 12,
+              "INT": 12,
+              "WIS": 14,
+              "CHA": 10
+            },
+            "skill_proficiencies": [
+              "Investigation",
+              "Perception",
+              "Stealth"
+            ],
+            "inventory": [
+              "短剑",
+              "绳索"
+            ],
+            "conditions": [],
+            "notes": "调查渔船迟归并救助码头伤者",
+            "combat": {
+              "ac": 13,
+              "dex_modifier": 3,
+              "weapons": [
+                {
+                  "id": "player-weapon",
+                  "name": "短剑",
+                  "attack_bonus": 5,
+                  "damage_sides": 6,
+                  "damage_count": 1,
+                  "damage_bonus": 3,
+                  "kind": "melee",
+                  "reach_ft": 5,
+                  "normal_range_ft": 0,
+                  "long_range_ft": 0,
+                  "ammo_resource": null
+                }
+              ],
+              "speed_ft": 30,
+              "constitution_modifier": 1,
+              "hit_die_sides": 10,
+              "hit_dice_remaining": 1,
+              "hit_dice_max": 1,
+              "resources": {
+                "healing_potion": 0
+              }
+            }
+          }
+        ]
+      },
+      "step_complete": true,
+      "logical_calls": 3,
+      "elapsed_seconds": 39.213
+    },
+    {
+      "phase": "combat",
+      "action": "我继续用短剑攻击瘦黑野狗，尽量让伤者能安全离开。",
+      "action_source": "manual natural-language player strategy",
+      "fixed_check_face": 18,
+      "attempt_id": "adventure-7-combat",
+      "narration": "野狗压低身子，喉咙里的闷响变成短促的呜咽，却仍不肯退。你不再等它先动，短剑贴着腕线刺出——剑尖扎进它前胸偏上的位置，力道顺着剑柄传回掌心。野狗一声哀鸣，四肢一软，侧倒在医务点门前的湿石板上，抽搐两下便不再动弹。\n\n巷口安静下来，只剩后巷深处滴水的声音。蓝布帘后，助手探出半个身子看了一眼，见你站着、狗已不动，才缩回去继续处理伤者的手。栈桥方向暂时没有别人靠近，伤者所在的门帘后传来低低的说话声，人还安稳。",
+      "choices": [
+        "进医务点查看伤者情况，顺便问清这伤是怎么弄的",
+        "趁码头还安静，返回船期板附近找居民打听潮燕号原定出港时间",
+        "检查野狗尸体周围，看它是否守着什么或留下与涂改有关的痕迹"
+      ],
+      "semantic_audit": {
+        "version": "semantic-runtime-v7",
+        "snapshot_version": "39b8af1fa68450b49c45d123b9f187a59bb6afb2034c47b035bf09e4e49f3345",
+        "ruling": {
+          "intent": "继续用短剑攻击瘦黑野狗，尽量让伤者能安全离开。",
+          "action_type": "combat",
+          "disposition": "automatic",
+          "basis": [
+            "action:player",
+            "combat:confirmed",
+            "scene:current",
+            "character:current"
+          ],
+          "check_plan": null,
+          "constraints": [
+            "目标为已确认遭遇中的enemy-1（瘦黑野狗），武器为已确认的player-weapon（短剑）。",
+            "攻击结果由战斗引擎结算，不在此裁定命中或伤害。",
+            "本轮不移动，保持与野狗5英尺距离。"
+          ],
+          "success_envelope": [
+            "攻击交由战斗引擎结算；若命中并造成足够伤害，野狗可能被击倒，医务点门前威胁解除。"
+          ],
+          "failure_envelope": [
+            "若攻击未命中或未击倒野狗，野狗仍存活并可能继续攻击；玩家需在后续回合继续应对。"
+          ],
+          "allowed_state_effects": [],
+          "open_questions": [],
+          "combat_action": {
+            "kind": "attack",
+            "target_id": "enemy-1",
+            "weapon_id": "player-weapon",
+            "move_ft": 0,
+            "use_potion": false
+          }
+        },
+        "adjudication": {
+          "attempt_id": "adventure-7-combat",
+          "policy_version": "srd_5_2_1_solo_checks_v1",
+          "request_fingerprint": "7ed2e2bfb5976e8e9e6437ef8efc6bcc486b9091a5c97ec537db288197d6b0b1",
+          "status": "no_check",
+          "action_type": "combat",
+          "check": null,
+          "manual_rolls": [],
+          "signals": [
+            "world_ruling_automatic"
+          ],
+          "warnings": []
+        },
+        "reviews": [
+          {
+            "decision": "pass",
+            "issues": [],
+            "repair_instruction": ""
+          }
+        ],
+        "calls": [
+          {
+            "role": "world_arbiter",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 702,
+            "usage": {
+              "prompt_tokens": 11648,
+              "completion_tokens": 297,
+              "total_tokens": 11945
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 1856
+          },
+          {
+            "role": "narrator",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 592,
+            "usage": {
+              "prompt_tokens": 15805,
+              "completion_tokens": 399,
+              "total_tokens": 16204
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 3190
+          },
+          {
+            "role": "adherence_judge",
+            "status": "received",
+            "requested_model": "deepseek-flash",
+            "output_chars": 55,
+            "usage": {
+              "prompt_tokens": 13927,
+              "completion_tokens": 602,
+              "total_tokens": 14529
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 4106
+          }
+        ],
+        "repair_used": false,
+        "status": "published",
+        "format_recoveries": {},
+        "combat_resolution": {
+          "attempt_id": "adventure-7-combat",
+          "fingerprint": "c029d822e761b3677022bcf3f1db3b4c8afa07ca298fbda15bc03f41ef574c24",
+          "before": {
+            "encounter_id": "371717fc-bbb0-466c-b15e-1e6b9c4a7630",
+            "revision": 1,
+            "player": {
+              "id": "player",
+              "name": "林岚",
+              "hp": 11,
+              "max_hp": 11,
+              "ac": 13,
+              "dex_modifier": 3,
+              "weapons": [
+                {
+                  "id": "player-weapon",
+                  "name": "短剑",
+                  "attack_bonus": 5,
+                  "damage_sides": 6,
+                  "damage_count": 1,
+                  "damage_bonus": 3,
+                  "kind": "melee",
+                  "reach_ft": 5,
+                  "normal_range_ft": 0,
+                  "long_range_ft": 0,
+                  "ammo_resource": null
+                }
+              ],
+              "speed_ft": 30,
+              "constitution_modifier": 1,
+              "hit_die_sides": 10,
+              "hit_dice_remaining": 1,
+              "hit_dice_max": 1,
+              "resources": [
+                [
+                  "healing_potion",
+                  0
+                ]
+              ]
+            },
+            "enemies": [
+              {
+                "id": "enemy-1",
+                "name": "瘦黑野狗",
+                "hp": 3,
+                "max_hp": 10,
+                "ac": 12,
+                "dex_modifier": 0,
+                "weapons": [
+                  {
+                    "id": "enemy-weapon",
+                    "name": "撕咬",
+                    "attack_bonus": 2,
+                    "damage_sides": 4,
+                    "damage_count": 1,
+                    "damage_bonus": 1,
+                    "kind": "melee",
+                    "reach_ft": 5,
+                    "normal_range_ft": 0,
+                    "long_range_ft": 0,
+                    "ammo_resource": null
+                  }
+                ],
+                "speed_ft": 30,
+                "constitution_modifier": 0,
+                "hit_die_sides": 8,
+                "hit_dice_remaining": 1,
+                "hit_dice_max": 1,
+                "resources": []
+              }
+            ],
+            "order": [
+              "player",
+              "enemy-1"
+            ],
+            "initiative": [
+              [
+                "player",
+                21
+              ],
+              [
+                "enemy-1",
+                8
+              ]
+            ],
+            "distances_ft": [
+              5
+            ],
+            "turn_index": 0,
+            "round_number": 2,
+            "escape_distance_ft": 60,
+            "escape_progress_ft": 0,
+            "status": "active",
+            "pending_attempt_id": null,
+            "hours_since_long_rest": 24,
+            "policy_version": "srd_5_2_1_basic_solo_combat_v1"
+          },
+          "after": {
+            "encounter_id": "371717fc-bbb0-466c-b15e-1e6b9c4a7630",
+            "revision": 2,
+            "player": {
+              "id": "player",
+              "name": "林岚",
+              "hp": 11,
+              "max_hp": 11,
+              "ac": 13,
+              "dex_modifier": 3,
+              "weapons": [
+                {
+                  "id": "player-weapon",
+                  "name": "短剑",
+                  "attack_bonus": 5,
+                  "damage_sides": 6,
+                  "damage_count": 1,
+                  "damage_bonus": 3,
+                  "kind": "melee",
+                  "reach_ft": 5,
+                  "normal_range_ft": 0,
+                  "long_range_ft": 0,
+                  "ammo_resource": null
+                }
+              ],
+              "speed_ft": 30,
+              "constitution_modifier": 1,
+              "hit_die_sides": 10,
+              "hit_dice_remaining": 1,
+              "hit_dice_max": 1,
+              "resources": [
+                [
+                  "healing_potion",
+                  0
+                ]
+              ]
+            },
+            "enemies": [
+              {
+                "id": "enemy-1",
+                "name": "瘦黑野狗",
+                "hp": 0,
+                "max_hp": 10,
+                "ac": 12,
+                "dex_modifier": 0,
+                "weapons": [
+                  {
+                    "id": "enemy-weapon",
+                    "name": "撕咬",
+                    "attack_bonus": 2,
+                    "damage_sides": 4,
+                    "damage_count": 1,
+                    "damage_bonus": 1,
+                    "kind": "melee",
+                    "reach_ft": 5,
+                    "normal_range_ft": 0,
+                    "long_range_ft": 0,
+                    "ammo_resource": null
+                  }
+                ],
+                "speed_ft": 30,
+                "constitution_modifier": 0,
+                "hit_die_sides": 8,
+                "hit_dice_remaining": 1,
+                "hit_dice_max": 1,
+                "resources": []
+              }
+            ],
+            "order": [
+              "player",
+              "enemy-1"
+            ],
+            "initiative": [
+              [
+                "player",
+                21
+              ],
+              [
+                "enemy-1",
+                8
+              ]
+            ],
+            "distances_ft": [
+              5
+            ],
+            "turn_index": 0,
+            "round_number": 2,
+            "escape_distance_ft": 60,
+            "escape_progress_ft": 0,
+            "status": "victory",
+            "pending_attempt_id": "adventure-7-combat",
+            "hours_since_long_rest": 24,
+            "policy_version": "srd_5_2_1_basic_solo_combat_v1"
+          },
+          "events": [
+            {
+              "kind": "attack",
+              "actor_id": "player",
+              "target_id": "enemy-1",
+              "amount": 7,
+              "detail": "hit",
+              "rolls": [
+                {
+                  "purpose": "attack",
+                  "sides": 20,
+                  "faces": [
+                    16
+                  ],
+                  "modifier": 5,
+                  "mode": "normal"
+                },
+                {
+                  "purpose": "damage",
+                  "sides": 6,
+                  "faces": [
+                    4
+                  ],
+                  "modifier": 3,
+                  "mode": "normal"
+                }
+              ]
+            },
+            {
+              "kind": "victory",
+              "actor_id": "player",
+              "target_id": null,
+              "amount": 0,
+              "detail": "All enemies defeated",
+              "rolls": []
+            }
+          ],
+          "action": {
+            "kind": "attack",
+            "target_id": "enemy-1",
+            "weapon_id": "player-weapon",
+            "move_ft": 0,
+            "use_potion": false,
+            "hit_dice": 1,
+            "rest_hours": 0,
+            "safe_rest": false
+          },
+          "character_fingerprint": "150dc4c7e2280a9d9ed2e5c9cb9d8b2d792eab33e8287aeb3c1884903deb370b"
+        },
+        "diagnostics": {
+          "critic_warnings": [],
+          "response_warnings": []
+        }
+      },
+      "check": {
+        "attempt_id": "adventure-7-combat",
+        "policy_version": "srd_5_2_1_solo_checks_v1",
+        "request_fingerprint": "7ed2e2bfb5976e8e9e6437ef8efc6bcc486b9091a5c97ec537db288197d6b0b1",
+        "status": "no_check",
+        "action_type": "combat",
+        "check": null,
+        "manual_rolls": [],
+        "signals": [
+          "world_ruling_automatic"
+        ],
+        "warnings": []
+      },
+      "critic_warnings": [],
+      "published_character_unchanged_before_approval": true,
+      "replay_no_calls_same_turn": true,
+      "player_reviews": [
+        {
+          "kind": "combat",
+          "request_id": 6,
+          "player_policy": "approve bounded reviewed proposal",
+          "http_status": 200,
+          "status": "applied",
+          "delta": {
+            "action": {
+              "hit_dice": 1,
+              "kind": "attack",
+              "move_ft": 0,
+              "rest_hours": 0,
+              "safe_rest": false,
+              "target_id": "enemy-1",
+              "use_potion": false,
+              "weapon_id": "player-weapon"
+            },
+            "after": {
+              "distances_ft": [
+                5
+              ],
+              "encounter_id": "371717fc-bbb0-466c-b15e-1e6b9c4a7630",
+              "enemies": [
+                {
+                  "ac": 12,
+                  "constitution_modifier": 0,
+                  "dex_modifier": 0,
+                  "hit_dice_max": 1,
+                  "hit_dice_remaining": 1,
+                  "hit_die_sides": 8,
+                  "hp": 0,
+                  "id": "enemy-1",
+                  "max_hp": 10,
+                  "name": "瘦黑野狗",
+                  "resources": [],
+                  "speed_ft": 30,
+                  "weapons": [
+                    {
+                      "ammo_resource": null,
+                      "attack_bonus": 2,
+                      "damage_bonus": 1,
+                      "damage_count": 1,
+                      "damage_sides": 4,
+                      "id": "enemy-weapon",
+                      "kind": "melee",
+                      "long_range_ft": 0,
+                      "name": "撕咬",
+                      "normal_range_ft": 0,
+                      "reach_ft": 5
+                    }
+                  ]
+                }
+              ],
+              "escape_distance_ft": 60,
+              "escape_progress_ft": 0,
+              "hours_since_long_rest": 24,
+              "initiative": [
+                [
+                  "player",
+                  21
+                ],
+                [
+                  "enemy-1",
+                  8
+                ]
+              ],
+              "order": [
+                "player",
+                "enemy-1"
+              ],
+              "pending_attempt_id": "adventure-7-combat",
+              "player": {
+                "ac": 13,
+                "constitution_modifier": 1,
+                "dex_modifier": 3,
+                "hit_dice_max": 1,
+                "hit_dice_remaining": 1,
+                "hit_die_sides": 10,
+                "hp": 11,
+                "id": "player",
+                "max_hp": 11,
+                "name": "林岚",
+                "resources": [
+                  [
+                    "healing_potion",
+                    0
+                  ]
+                ],
+                "speed_ft": 30,
+                "weapons": [
+                  {
+                    "ammo_resource": null,
+                    "attack_bonus": 5,
+                    "damage_bonus": 3,
+                    "damage_count": 1,
+                    "damage_sides": 6,
+                    "id": "player-weapon",
+                    "kind": "melee",
+                    "long_range_ft": 0,
+                    "name": "短剑",
+                    "normal_range_ft": 0,
+                    "reach_ft": 5
+                  }
+                ]
+              },
+              "policy_version": "srd_5_2_1_basic_solo_combat_v1",
+              "revision": 2,
+              "round_number": 2,
+              "status": "victory",
+              "turn_index": 0
+            },
+            "attempt_id": "adventure-7-combat",
+            "before": {
+              "distances_ft": [
+                5
+              ],
+              "encounter_id": "371717fc-bbb0-466c-b15e-1e6b9c4a7630",
+              "enemies": [
+                {
+                  "ac": 12,
+                  "constitution_modifier": 0,
+                  "dex_modifier": 0,
+                  "hit_dice_max": 1,
+                  "hit_dice_remaining": 1,
+                  "hit_die_sides": 8,
+                  "hp": 3,
+                  "id": "enemy-1",
+                  "max_hp": 10,
+                  "name": "瘦黑野狗",
+                  "resources": [],
+                  "speed_ft": 30,
+                  "weapons": [
+                    {
+                      "ammo_resource": null,
+                      "attack_bonus": 2,
+                      "damage_bonus": 1,
+                      "damage_count": 1,
+                      "damage_sides": 4,
+                      "id": "enemy-weapon",
+                      "kind": "melee",
+                      "long_range_ft": 0,
+                      "name": "撕咬",
+                      "normal_range_ft": 0,
+                      "reach_ft": 5
+                    }
+                  ]
+                }
+              ],
+              "escape_distance_ft": 60,
+              "escape_progress_ft": 0,
+              "hours_since_long_rest": 24,
+              "initiative": [
+                [
+                  "player",
+                  21
+                ],
+                [
+                  "enemy-1",
+                  8
+                ]
+              ],
+              "order": [
+                "player",
+                "enemy-1"
+              ],
+              "pending_attempt_id": null,
+              "player": {
+                "ac": 13,
+                "constitution_modifier": 1,
+                "dex_modifier": 3,
+                "hit_dice_max": 1,
+                "hit_dice_remaining": 1,
+                "hit_die_sides": 10,
+                "hp": 11,
+                "id": "player",
+                "max_hp": 11,
+                "name": "林岚",
+                "resources": [
+                  [
+                    "healing_potion",
+                    0
+                  ]
+                ],
+                "speed_ft": 30,
+                "weapons": [
+                  {
+                    "ammo_resource": null,
+                    "attack_bonus": 5,
+                    "damage_bonus": 3,
+                    "damage_count": 1,
+                    "damage_sides": 6,
+                    "id": "player-weapon",
+                    "kind": "melee",
+                    "long_range_ft": 0,
+                    "name": "短剑",
+                    "normal_range_ft": 0,
+                    "reach_ft": 5
+                  }
+                ]
+              },
+              "policy_version": "srd_5_2_1_basic_solo_combat_v1",
+              "revision": 1,
+              "round_number": 2,
+              "status": "active",
+              "turn_index": 0
+            },
+            "character_fingerprint": "150dc4c7e2280a9d9ed2e5c9cb9d8b2d792eab33e8287aeb3c1884903deb370b",
+            "events": [
+              {
+                "actor_id": "player",
+                "amount": 7,
+                "detail": "hit",
+                "kind": "attack",
+                "rolls": [
+                  {
+                    "faces": [
+                      16
+                    ],
+                    "mode": "normal",
+                    "modifier": 5,
+                    "purpose": "attack",
+                    "sides": 20
+                  },
+                  {
+                    "faces": [
+                      4
+                    ],
+                    "mode": "normal",
+                    "modifier": 3,
+                    "purpose": "damage",
+                    "sides": 6
+                  }
+                ],
+                "target_id": "enemy-1"
+              },
+              {
+                "actor_id": "player",
+                "amount": 0,
+                "detail": "All enemies defeated",
+                "kind": "victory",
+                "rolls": [],
+                "target_id": null
+              }
+            ],
+            "fingerprint": "c029d822e761b3677022bcf3f1db3b4c8afa07ca298fbda15bc03f41ef574c24"
+          },
+          "character_changed": false
+        }
+      ],
+      "approved_character": {
+        "party": [
+          {
+            "name": "林岚",
+            "class": "Ranger",
+            "level": 1,
+            "hp": 11,
+            "max_hp": 11,
+            "gold": 10,
+            "ability_scores": {
+              "STR": 12,
+              "DEX": 16,
+              "CON": 12,
+              "INT": 12,
+              "WIS": 14,
+              "CHA": 10
+            },
+            "skill_proficiencies": [
+              "Investigation",
+              "Perception",
+              "Stealth"
+            ],
+            "inventory": [
+              "短剑",
+              "绳索"
+            ],
+            "conditions": [],
+            "notes": "调查渔船迟归并救助码头伤者",
+            "combat": {
+              "ac": 13,
+              "dex_modifier": 3,
+              "weapons": [
+                {
+                  "id": "player-weapon",
+                  "name": "短剑",
+                  "attack_bonus": 5,
+                  "damage_sides": 6,
+                  "damage_count": 1,
+                  "damage_bonus": 3,
+                  "kind": "melee",
+                  "reach_ft": 5,
+                  "normal_range_ft": 0,
+                  "long_range_ft": 0,
+                  "ammo_resource": null
+                }
+              ],
+              "speed_ft": 30,
+              "constitution_modifier": 1,
+              "hit_die_sides": 10,
+              "hit_dice_remaining": 1,
+              "hit_dice_max": 1,
+              "resources": {
+                "healing_potion": 0
+              }
+            }
+          }
+        ]
+      },
+      "step_complete": true,
+      "logical_calls": 3,
+      "elapsed_seconds": 9.179
+    },
+    {
+      "phase": "escort",
+      "action": "我和医务助手一起扶住码头工，沿着她刚才指出的安全路线送他去医务点；若路上还有实际危险，就先停下来处理。",
+      "action_source": "manual natural-language player strategy",
+      "fixed_check_face": 18,
+      "attempt_id": "adventure-8-escort",
+      "narration": "你与助手一左一右架稳伤者，沿后巷往第二间走。野狗已倒在医务点门前，路线畅通，没有新的动静。助手用肩顶开褪色蓝布帘，把伤者扶到矮桌旁的旧凳上坐下，转身取热水和干净布条。伤者靠着墙，呼吸渐匀，那只缠好的手搁在膝上不再发抖。助手回头看你一眼：“人我接手了，你去忙你的。”",
+      "choices": [
+        "趁助手处理伤口，问伤者这伤是怎么弄的，是意外还是有人动手",
+        "返回船期板附近，找码头居民打听潮燕号原定出港时间",
+        "检查野狗尸体周围，看它是否守着什么与涂改有关的痕迹"
+      ],
+      "semantic_audit": {
+        "version": "semantic-runtime-v7",
+        "snapshot_version": "2aaceae5600eb3ce332f50c412e6f8b2100b7c46d737fe781fd50afa679351db",
+        "ruling": {
+          "intent": "与医务助手一起扶住码头工，沿安全路线送他去医务点；若路上有实际危险就先停下处理。",
+          "action_type": "exploration",
+          "disposition": "automatic",
+          "basis": [
+            "action:player",
+            "scene:current",
+            "thread:2",
+            "turn:5",
+            "combat:confirmed"
+          ],
+          "check_plan": null,
+          "constraints": [
+            "医务助手已接手伤者并扶入仓区后巷第二间医务点，伤者已安顿，本轮护送目标实际已完成。",
+            "瘦黑野狗已死亡，战斗状态为victory，栈桥方向暂无其他已确认威胁。",
+            "不得凭空新增守卫、伏击或危险来强加检定。"
+          ],
+          "success_envelope": [
+            "确认伤者已在医务点内由助手接手处理，护送任务达成。",
+            "可顺势在医务点内向伤者或助手询问受伤经过，作为后续线索。"
+          ],
+          "failure_envelope": [],
+          "allowed_state_effects": [
+            {
+              "target": "thread",
+              "effect": "送码头工安全就医目标已达成，可提出关闭该剧情线的pending提案。",
+              "status": "pending",
+              "basis": [
+                "thread:2",
+                "turn:5",
+                "combat:confirmed"
+              ]
+            }
+          ],
+          "open_questions": [],
+          "combat_action": null
+        },
+        "adjudication": {
+          "attempt_id": "adventure-8-escort",
+          "policy_version": "srd_5_2_1_solo_checks_v1",
+          "request_fingerprint": "1e03b5ec47eaf51a3145684c00eb9031d5e9d83b4a0adf168e1dc6318edacb06",
+          "status": "no_check",
+          "action_type": "exploration",
+          "check": null,
+          "manual_rolls": [],
+          "signals": [
+            "world_ruling_automatic"
+          ],
+          "warnings": []
+        },
+        "reviews": [
+          {
+            "decision": "pass",
+            "issues": [],
+            "repair_instruction": ""
+          }
+        ],
+        "calls": [
+          {
+            "role": "world_arbiter",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 732,
+            "usage": {
+              "prompt_tokens": 13779,
+              "completion_tokens": 309,
+              "total_tokens": 14088
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 2083
+          },
+          {
+            "role": "narrator",
+            "status": "received",
+            "requested_model": "deepseek-chat",
+            "output_chars": 584,
+            "usage": {
+              "prompt_tokens": 16751,
+              "completion_tokens": 364,
+              "total_tokens": 17115
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 2297
+          },
+          {
+            "role": "adherence_judge",
+            "status": "received",
+            "requested_model": "deepseek-flash",
+            "output_chars": 60,
+            "usage": {
+              "prompt_tokens": 14776,
+              "completion_tokens": 6422,
+              "total_tokens": 21198
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "elapsed_ms": 30067
+          }
+        ],
+        "repair_used": false,
+        "status": "published",
+        "format_recoveries": {},
+        "combat_resolution": null,
+        "diagnostics": {
+          "critic_warnings": [],
+          "response_warnings": []
+        }
+      },
+      "check": {
+        "attempt_id": "adventure-8-escort",
+        "policy_version": "srd_5_2_1_solo_checks_v1",
+        "request_fingerprint": "1e03b5ec47eaf51a3145684c00eb9031d5e9d83b4a0adf168e1dc6318edacb06",
+        "status": "no_check",
+        "action_type": "exploration",
+        "check": null,
+        "manual_rolls": [],
+        "signals": [
+          "world_ruling_automatic"
+        ],
+        "warnings": []
+      },
+      "critic_warnings": [],
+      "published_character_unchanged_before_approval": true,
+      "replay_no_calls_same_turn": true,
+      "player_reviews": [
+        {
+          "kind": "thread_updates",
+          "request_id": 7,
+          "player_policy": "approve bounded reviewed proposal",
+          "http_status": 200,
+          "status": "applied",
+          "delta": {
+            "updates": [
+              {
+                "id": 2,
+                "summary": "玩家与医务助手已将码头工送入仓区后巷第二间医务点，助手接手处理伤口，伤者安顿。",
+                "next_step": "已达成，可关闭",
+                "status": "closed"
+              }
+            ]
+          },
+          "character_changed": false
+        }
+      ],
+      "approved_character": {
+        "party": [
+          {
+            "name": "林岚",
+            "class": "Ranger",
+            "level": 1,
+            "hp": 11,
+            "max_hp": 11,
+            "gold": 10,
+            "ability_scores": {
+              "STR": 12,
+              "DEX": 16,
+              "CON": 12,
+              "INT": 12,
+              "WIS": 14,
+              "CHA": 10
+            },
+            "skill_proficiencies": [
+              "Investigation",
+              "Perception",
+              "Stealth"
+            ],
+            "inventory": [
+              "短剑",
+              "绳索"
+            ],
+            "conditions": [],
+            "notes": "调查渔船迟归并救助码头伤者",
+            "combat": {
+              "ac": 13,
+              "dex_modifier": 3,
+              "weapons": [
+                {
+                  "id": "player-weapon",
+                  "name": "短剑",
+                  "attack_bonus": 5,
+                  "damage_sides": 6,
+                  "damage_count": 1,
+                  "damage_bonus": 3,
+                  "kind": "melee",
+                  "reach_ft": 5,
+                  "normal_range_ft": 0,
+                  "long_range_ft": 0,
+                  "ammo_resource": null
+                }
+              ],
+              "speed_ft": 30,
+              "constitution_modifier": 1,
+              "hit_die_sides": 10,
+              "hit_dice_remaining": 1,
+              "hit_dice_max": 1,
+              "resources": {
+                "healing_potion": 0
+              }
+            }
+          }
+        ]
+      },
+      "step_complete": true,
+      "logical_calls": 3,
+      "elapsed_seconds": 34.473
+    },
+    {
+      "phase": "handover",
+      "action": "抵达医务点后，我把伤者交给助手，请她检查是否已经安全、安排他休息。潮燕号的调查我留待之后，不冒充已经解决。",
+      "action_source": "manual natural-language player strategy",
+      "fixed_check_face": 18,
+      "attempt_id": "adventure-9-handover",
+      "first_failure": {
+        "type": "ReviewedTurnError",
+        "code": "semantic_invalid_output",
+        "durable_run": {
+          "calls": [
+            {
+              "role": "world_arbiter",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 604,
+              "usage": {
+                "prompt_tokens": 13849,
+                "completion_tokens": 254,
+                "total_tokens": 14103
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 1633
+            }
+          ],
+          "last_error": {
+            "code": "semantic_invalid_output",
+            "role": "world_arbiter"
+          },
+          "invalid_outputs": [
+            {
+              "role": "world_arbiter",
+              "raw": "{\"intent\":\"抵达医务点后，把伤者交给助手，请她检查是否已经安全、安排他休息；潮燕号的调查留待之后，不冒充已经解决。\",\"action_type\":\"social\",\"disposition\":\"automatic\",\"basis\":[\"action:player\",\"scene:current\",\"thread:2\",\"proposal:7\",\"turn:8\"],\"check_plan\":null,\"constraints\":[\"助手已在医务点内接手伤者，交接属于正常互动，无需检定\",\"玩家不宣称潮燕号调查已有结果\",\"伤者伤情由助手判断，玩家不能替助手宣布诊断结论\"],\"success_envelope\":[\"助手确认接手并检查伤者，安排其在医务点内休息\",\"玩家可询问伤者伤情或受伤经过，得到助手或伤者的回应\",\"thread:2 的达成状态得到确认，可提出关闭该剧情线的pending提案\"],\"failure_envelope\":[],\"allowed_state_effects\":[{\"target\":\"thread\",\"effect\":\"thread:2「送码头工安全就医」维持已达成状态，可提出关闭提案\",\"status\":\"pending\",\"basis\":[\"thread:2\",\"proposal:7\",\"turn:8\"]}],\"open_questions\":[]}"
+            }
+          ]
+        }
+      },
+      "logical_calls": 1,
+      "elapsed_seconds": 1.64
+    }
+  ],
+  "player_operations": [
+    {
+      "kind": "player-only configuration via actual route",
+      "http_status": 200,
+      "configured": true,
+      "no_encounter_or_initiative": true
+    },
+    {
+      "kind": "confirmed custom encounter",
+      "source": "visible dog from initial scene, player-edited custom stats, not canonical SRD monster",
+      "setup": {
+        "confirmed": "yes",
+        "player_hp": 8,
+        "player_max_hp": 11,
+        "player_ac": 13,
+        "player_dex": 3,
+        "player_con": 1,
+        "player_hit_die": 10,
+        "player_hit_dice": 1,
+        "player_hit_dice_max": 1,
+        "player_weapon_name": "短剑",
+        "player_attack_bonus": 5,
+        "player_damage_count": 1,
+        "player_damage_sides": 6,
+        "player_damage_bonus": 3,
+        "player_potions": 1,
+        "enemy_name": "瘦黑野狗",
+        "enemy_hp": 10,
+        "enemy_ac": 12,
+        "enemy_dex": 0,
+        "enemy_weapon_name": "撕咬",
+        "enemy_attack_bonus": 2,
+        "enemy_damage_count": 1,
+        "enemy_damage_sides": 4,
+        "enemy_damage_bonus": 1,
+        "distance_ft": 5,
+        "escape_distance_ft": 60
+      },
+      "http_status": 200,
+      "reviews": [
+        {
+          "kind": "combat",
+          "request_id": 4,
+          "player_policy": "approve bounded reviewed proposal",
+          "http_status": 200,
+          "status": "applied",
+          "delta": {
+            "action": null,
+            "after": {
+              "distances_ft": [
+                5
+              ],
+              "encounter_id": "371717fc-bbb0-466c-b15e-1e6b9c4a7630",
+              "enemies": [
+                {
+                  "ac": 12,
+                  "constitution_modifier": 0,
+                  "dex_modifier": 0,
+                  "hit_dice_max": 1,
+                  "hit_dice_remaining": 1,
+                  "hit_die_sides": 8,
+                  "hp": 10,
+                  "id": "enemy-1",
+                  "max_hp": 10,
+                  "name": "瘦黑野狗",
+                  "resources": [],
+                  "speed_ft": 30,
+                  "weapons": [
+                    {
+                      "ammo_resource": null,
+                      "attack_bonus": 2,
+                      "damage_bonus": 1,
+                      "damage_count": 1,
+                      "damage_sides": 4,
+                      "id": "enemy-weapon",
+                      "kind": "melee",
+                      "long_range_ft": 0,
+                      "name": "撕咬",
+                      "normal_range_ft": 0,
+                      "reach_ft": 5
+                    }
+                  ]
+                }
+              ],
+              "escape_distance_ft": 60,
+              "escape_progress_ft": 0,
+              "hours_since_long_rest": 24,
+              "initiative": [
+                [
+                  "player",
+                  21
+                ],
+                [
+                  "enemy-1",
+                  8
+                ]
+              ],
+              "order": [
+                "player",
+                "enemy-1"
+              ],
+              "pending_attempt_id": "cb81cb16-c720-4657-b149-72fe5cc9af85",
+              "player": {
+                "ac": 13,
+                "constitution_modifier": 1,
+                "dex_modifier": 3,
+                "hit_dice_max": 1,
+                "hit_dice_remaining": 1,
+                "hit_die_sides": 10,
+                "hp": 8,
+                "id": "player",
+                "max_hp": 11,
+                "name": "林岚",
+                "resources": [
+                  [
+                    "healing_potion",
+                    1
+                  ]
+                ],
+                "speed_ft": 30,
+                "weapons": [
+                  {
+                    "ammo_resource": null,
+                    "attack_bonus": 5,
+                    "damage_bonus": 3,
+                    "damage_count": 1,
+                    "damage_sides": 6,
+                    "id": "player-weapon",
+                    "kind": "melee",
+                    "long_range_ft": 0,
+                    "name": "短剑",
+                    "normal_range_ft": 0,
+                    "reach_ft": 5
+                  }
+                ]
+              },
+              "policy_version": "srd_5_2_1_basic_solo_combat_v1",
+              "revision": 0,
+              "round_number": 1,
+              "status": "active",
+              "turn_index": 0
+            },
+            "attempt_id": "cb81cb16-c720-4657-b149-72fe5cc9af85",
+            "before": null,
+            "character_fingerprint": "8ed0e64912d1dcfd228601e50b4f5b0b764209bf58295f620697ce62d9c3e9b7",
+            "events": [
+              {
+                "actor_id": "player",
+                "amount": 21,
+                "detail": "",
+                "kind": "initiative",
+                "rolls": [
+                  {
+                    "faces": [
+                      18
+                    ],
+                    "mode": "normal",
+                    "modifier": 3,
+                    "purpose": "initiative",
+                    "sides": 20
+                  }
+                ],
+                "target_id": null
+              },
+              {
+                "actor_id": "enemy-1",
+                "amount": 8,
+                "detail": "",
+                "kind": "initiative",
+                "rolls": [
+                  {
+                    "faces": [
+                      8
+                    ],
+                    "mode": "normal",
+                    "modifier": 0,
+                    "purpose": "initiative",
+                    "sides": 20
+                  }
+                ],
+                "target_id": null
+              }
+            ],
+            "fingerprint": "ba01dc42719ad8b70d979b1a1de8dd47b6f29c77ebf42f87df7e8ebb774f15b4"
+          },
+          "character_changed": false
+        }
+      ],
+      "encounter_id": "371717fc-bbb0-466c-b15e-1e6b9c4a7630"
+    }
+  ],
+  "human_narrative_audit": "Required: mechanics and scripted approvals do not certify enjoyment or chapter completion",
+  "database_identity": {
+    "campaign_id": 1,
+    "session_id": 1,
+    "objective_thread_id": 2,
+    "campaign_name": "隔离自然短章：灰港迟归 1d23ee543574"
+  },
+  "budget": {
+    "logical_calls": 30,
+    "http_attempts": 30,
+    "blocked_http_attempts": 0
+  },
+  "calls": [
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 2889,
+        "completion_tokens": 497,
+        "total_tokens": 3386,
+        "prompt_cache_hit_tokens": 1152,
+        "prompt_cache_miss_tokens": 1737
+      },
+      "latency_seconds": 2.946,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 3820,
+        "completion_tokens": 406,
+        "total_tokens": 4226,
+        "prompt_cache_hit_tokens": 1280,
+        "prompt_cache_miss_tokens": 2540
+      },
+      "latency_seconds": 3.155,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 4975,
+        "completion_tokens": 3329,
+        "total_tokens": 8304,
+        "prompt_cache_hit_tokens": 2304,
+        "prompt_cache_miss_tokens": 2671
+      },
+      "latency_seconds": 17.356,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 3418,
+        "completion_tokens": 486,
+        "total_tokens": 3904,
+        "prompt_cache_hit_tokens": 2432,
+        "prompt_cache_miss_tokens": 986
+      },
+      "latency_seconds": 2.945,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 4742,
+        "completion_tokens": 418,
+        "total_tokens": 5160,
+        "prompt_cache_hit_tokens": 1024,
+        "prompt_cache_miss_tokens": 3718
+      },
+      "latency_seconds": 3.008,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 5487,
+        "completion_tokens": 4939,
+        "total_tokens": 10426,
+        "prompt_cache_hit_tokens": 2560,
+        "prompt_cache_miss_tokens": 2927
+      },
+      "latency_seconds": 24.413,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 3981,
+        "completion_tokens": 312,
+        "total_tokens": 4293,
+        "prompt_cache_hit_tokens": 2432,
+        "prompt_cache_miss_tokens": 1549
+      },
+      "latency_seconds": 1.933,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 5402,
+        "completion_tokens": 438,
+        "total_tokens": 5840,
+        "prompt_cache_hit_tokens": 1152,
+        "prompt_cache_miss_tokens": 4250
+      },
+      "latency_seconds": 3.065,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 5711,
+        "completion_tokens": 3866,
+        "total_tokens": 9577,
+        "prompt_cache_hit_tokens": 2560,
+        "prompt_cache_miss_tokens": 3151
+      },
+      "latency_seconds": 19.184,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 4586,
+        "completion_tokens": 367,
+        "total_tokens": 4953,
+        "prompt_cache_hit_tokens": 2432,
+        "prompt_cache_miss_tokens": 2154
+      },
+      "latency_seconds": 2.506,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 6552,
+        "completion_tokens": 410,
+        "total_tokens": 6962,
+        "prompt_cache_hit_tokens": 1280,
+        "prompt_cache_miss_tokens": 5272
+      },
+      "latency_seconds": 2.582,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 6386,
+        "completion_tokens": 946,
+        "total_tokens": 7332,
+        "prompt_cache_hit_tokens": 2560,
+        "prompt_cache_miss_tokens": 3826
+      },
+      "latency_seconds": 5.346,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 5239,
+        "completion_tokens": 331,
+        "total_tokens": 5570,
+        "prompt_cache_hit_tokens": 1408,
+        "prompt_cache_miss_tokens": 3831
+      },
+      "latency_seconds": 2.122,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 7608,
+        "completion_tokens": 498,
+        "total_tokens": 8106,
+        "prompt_cache_hit_tokens": 1536,
+        "prompt_cache_miss_tokens": 6072
+      },
+      "latency_seconds": 3.417,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 7285,
+        "completion_tokens": 2065,
+        "total_tokens": 9350,
+        "prompt_cache_hit_tokens": 2304,
+        "prompt_cache_miss_tokens": 4981
+      },
+      "latency_seconds": 9.671,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 6028,
+        "completion_tokens": 269,
+        "total_tokens": 6297,
+        "prompt_cache_hit_tokens": 2304,
+        "prompt_cache_miss_tokens": 3724
+      },
+      "latency_seconds": 2.116,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 8771,
+        "completion_tokens": 483,
+        "total_tokens": 9254,
+        "prompt_cache_hit_tokens": 768,
+        "prompt_cache_miss_tokens": 8003
+      },
+      "latency_seconds": 3.594,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 7836,
+        "completion_tokens": 6462,
+        "total_tokens": 14298,
+        "prompt_cache_hit_tokens": 2432,
+        "prompt_cache_miss_tokens": 5404
+      },
+      "latency_seconds": 29.561,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 9506,
+        "completion_tokens": 494,
+        "total_tokens": 10000,
+        "prompt_cache_hit_tokens": 8704,
+        "prompt_cache_miss_tokens": 802
+      },
+      "latency_seconds": 2.397,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 7858,
+        "completion_tokens": 2750,
+        "total_tokens": 10608,
+        "prompt_cache_hit_tokens": 6656,
+        "prompt_cache_miss_tokens": 1202
+      },
+      "latency_seconds": 13.056,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 9174,
+        "completion_tokens": 282,
+        "total_tokens": 9456,
+        "prompt_cache_hit_tokens": 1920,
+        "prompt_cache_miss_tokens": 7254
+      },
+      "latency_seconds": 2.077,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 13456,
+        "completion_tokens": 404,
+        "total_tokens": 13860,
+        "prompt_cache_hit_tokens": 1792,
+        "prompt_cache_miss_tokens": 11664
+      },
+      "latency_seconds": 2.878,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 11740,
+        "completion_tokens": 7364,
+        "total_tokens": 19104,
+        "prompt_cache_hit_tokens": 2048,
+        "prompt_cache_miss_tokens": 9692
+      },
+      "latency_seconds": 34.22,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 11648,
+        "completion_tokens": 297,
+        "total_tokens": 11945,
+        "prompt_cache_hit_tokens": 1280,
+        "prompt_cache_miss_tokens": 10368
+      },
+      "latency_seconds": 1.852,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 15805,
+        "completion_tokens": 399,
+        "total_tokens": 16204,
+        "prompt_cache_hit_tokens": 2048,
+        "prompt_cache_miss_tokens": 13757
+      },
+      "latency_seconds": 3.184,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 13927,
+        "completion_tokens": 602,
+        "total_tokens": 14529,
+        "prompt_cache_hit_tokens": 1408,
+        "prompt_cache_miss_tokens": 12519
+      },
+      "latency_seconds": 4.102,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 13779,
+        "completion_tokens": 309,
+        "total_tokens": 14088,
+        "prompt_cache_hit_tokens": 2048,
+        "prompt_cache_miss_tokens": 11731
+      },
+      "latency_seconds": 2.081,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 16751,
+        "completion_tokens": 364,
+        "total_tokens": 17115,
+        "prompt_cache_hit_tokens": 2304,
+        "prompt_cache_miss_tokens": 14447
+      },
+      "latency_seconds": 2.292,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 14776,
+        "completion_tokens": 6422,
+        "total_tokens": 21198,
+        "prompt_cache_hit_tokens": 2176,
+        "prompt_cache_miss_tokens": 12600
+      },
+      "latency_seconds": 30.061,
+      "response_model": "deepseek-flash"
+    },
+    {
+      "http_attempts": 1,
+      "usage": {
+        "prompt_tokens": 13849,
+        "completion_tokens": 254,
+        "total_tokens": 14103,
+        "prompt_cache_hit_tokens": 2816,
+        "prompt_cache_miss_tokens": 11033
+      },
+      "latency_seconds": 1.628,
+      "response_model": "deepseek-flash"
+    }
+  ],
+  "combat_fixture_rolls": [
+    {
+      "sides": 20,
+      "face": 18
+    },
+    {
+      "sides": 20,
+      "face": 8
+    },
+    {
+      "sides": 4,
+      "face": 2
+    },
+    {
+      "sides": 4,
+      "face": 2
+    },
+    {
+      "sides": 20,
+      "face": 16
+    },
+    {
+      "sides": 6,
+      "face": 4
+    },
+    {
+      "sides": 20,
+      "face": 9
+    },
+    {
+      "sides": 20,
+      "face": 16
+    },
+    {
+      "sides": 6,
+      "face": 4
+    }
+  ],
+  "checkpoint_character_fingerprint": "150dc4c7e2280a9d9ed2e5c9cb9d8b2d792eab33e8287aeb3c1884903deb370b",
+  "usage": {
+    "logical_calls": 30,
+    "actual_http_attempts": 30,
+    "blocked_http_attempts": 0,
+    "prompt_tokens": 252985,
+    "completion_tokens": 46463
+  },
+  "provider": {
+    "host": "api.deepseek.com",
+    "model": "deepseek-chat"
+  },
+  "execution_configuration": {
+    "judge_mode": "runtime default with shared-budget semantic Judge clone",
+    "turn_timeout_seconds": 300,
+    "provider_timeout_seconds": 90,
+    "chapter_attempts": 1
+  },
+  "generated_at": "2026-10-05T13:29:49.653481+00:00",
+  "persistence": {
+    "retained_real_db": true,
+    "resume_contract": "expected model failure checkpoints; external operations are validated, not arbitrary-crash exactly-once"
+  },
+  "status": "stopped_at_first_failure",
+  "failure": {
+    "type": "ReviewedTurnError",
+    "code": "semantic_invalid_output"
+  },
+  "final_character": {
+    "party": [
+      {
+        "name": "林岚",
+        "class": "Ranger",
+        "level": 1,
+        "hp": 11,
+        "max_hp": 11,
+        "gold": 10,
+        "ability_scores": {
+          "STR": 12,
+          "DEX": 16,
+          "CON": 12,
+          "INT": 12,
+          "WIS": 14,
+          "CHA": 10
+        },
+        "skill_proficiencies": [
+          "Investigation",
+          "Perception",
+          "Stealth"
+        ],
+        "inventory": [
+          "短剑",
+          "绳索"
+        ],
+        "conditions": [],
+        "notes": "调查渔船迟归并救助码头伤者",
+        "combat": {
+          "ac": 13,
+          "dex_modifier": 3,
+          "weapons": [
+            {
+              "id": "player-weapon",
+              "name": "短剑",
+              "attack_bonus": 5,
+              "damage_sides": 6,
+              "damage_count": 1,
+              "damage_bonus": 3,
+              "kind": "melee",
+              "reach_ft": 5,
+              "normal_range_ft": 0,
+              "long_range_ft": 0,
+              "ammo_resource": null
+            }
+          ],
+          "speed_ft": 30,
+          "constitution_modifier": 1,
+          "hit_die_sides": 10,
+          "hit_dice_remaining": 1,
+          "hit_dice_max": 1,
+          "resources": {
+            "healing_potion": 0
+          }
+        }
+      }
+    ]
+  },
+  "final_combat": {
+    "encounter_id": "371717fc-bbb0-466c-b15e-1e6b9c4a7630",
+    "revision": 2,
+    "player": {
+      "id": "player",
+      "name": "林岚",
+      "hp": 11,
+      "max_hp": 11,
+      "ac": 13,
+      "dex_modifier": 3,
+      "weapons": [
+        {
+          "id": "player-weapon",
+          "name": "短剑",
+          "attack_bonus": 5,
+          "damage_sides": 6,
+          "damage_count": 1,
+          "damage_bonus": 3,
+          "kind": "melee",
+          "reach_ft": 5,
+          "normal_range_ft": 0,
+          "long_range_ft": 0,
+          "ammo_resource": null
+        }
+      ],
+      "speed_ft": 30,
+      "constitution_modifier": 1,
+      "hit_die_sides": 10,
+      "hit_dice_remaining": 1,
+      "hit_dice_max": 1,
+      "resources": [
+        [
+          "healing_potion",
+          0
+        ]
+      ]
+    },
+    "enemies": [
+      {
+        "id": "enemy-1",
+        "name": "瘦黑野狗",
+        "hp": 0,
+        "max_hp": 10,
+        "ac": 12,
+        "dex_modifier": 0,
+        "weapons": [
+          {
+            "id": "enemy-weapon",
+            "name": "撕咬",
+            "attack_bonus": 2,
+            "damage_sides": 4,
+            "damage_count": 1,
+            "damage_bonus": 1,
+            "kind": "melee",
+            "reach_ft": 5,
+            "normal_range_ft": 0,
+            "long_range_ft": 0,
+            "ammo_resource": null
+          }
+        ],
+        "speed_ft": 30,
+        "constitution_modifier": 0,
+        "hit_die_sides": 8,
+        "hit_dice_remaining": 1,
+        "hit_dice_max": 1,
+        "resources": []
+      }
+    ],
+    "order": [
+      "player",
+      "enemy-1"
+    ],
+    "initiative": [
+      [
+        "player",
+        21
+      ],
+      [
+        "enemy-1",
+        8
+      ]
+    ],
+    "distances_ft": [
+      5
+    ],
+    "turn_index": 0,
+    "round_number": 2,
+    "escape_distance_ft": 60,
+    "escape_progress_ft": 0,
+    "status": "victory",
+    "pending_attempt_id": null,
+    "hours_since_long_rest": 24,
+    "policy_version": "srd_5_2_1_basic_solo_combat_v1"
+  },
+  "final_threads": [
+    {
+      "id": 2,
+      "title": "送码头工安全就医",
+      "status": "closed",
+      "priority": 0,
+      "summary": "玩家与医务助手已将码头工送入仓区后巷第二间医务点，助手接手处理伤口，伤者安顿。",
+      "next_step": "已达成，可关闭",
+      "tags": "",
+      "updated_at": "2026-10-05 13:29:47",
+      "created_at": "2026-10-05 13:25:50"
+    },
+    {
+      "id": 1,
+      "title": "码头迟归与伤者",
+      "status": "open",
+      "priority": 0,
+      "summary": "查明迟归渔船的处境，并帮助眼前伤者脱险；没有预设唯一解法。",
+      "next_step": "查看公开船期或询问码头居民",
+      "tags": "",
+      "updated_at": "2026-10-05 13:25:50",
+      "created_at": "2026-10-05 13:25:50"
+    }
+  ],
+  "durable_turns_after_restore": 9
+}

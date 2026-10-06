@@ -6,7 +6,7 @@ from pathlib import Path
 from one_person_dnd.db.conn import get_connection
 
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 15
 
 
 def _apply_schema_v1(conn: sqlite3.Connection) -> None:
@@ -323,6 +323,55 @@ def _apply_schema_v11(conn: sqlite3.Connection) -> None:
         )
 
 
+def _apply_schema_v12(conn: sqlite3.Connection) -> None:
+    """Keep proposal-guard decisions frozen with the raw turn and its snapshots."""
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(turn_logs);").fetchall()}
+    if "review_guard_json" not in cols:
+        conn.execute("ALTER TABLE turn_logs ADD COLUMN review_guard_json TEXT;")
+
+
+def _apply_schema_v13(conn: sqlite3.Connection) -> None:
+    """Checkpoint semantic roles before publishing a reviewed turn."""
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(turn_logs)").fetchall()}
+    if "semantic_audit_json" not in cols:
+        conn.execute("ALTER TABLE turn_logs ADD COLUMN semantic_audit_json TEXT")
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS turn_runs (
+          session_id INTEGER NOT NULL,
+          attempt_id TEXT NOT NULL,
+          fingerprint TEXT NOT NULL,
+          snapshot_json TEXT NOT NULL,
+          state_json TEXT NOT NULL DEFAULT '{}',
+          phase TEXT NOT NULL DEFAULT 'reserved',
+          claim_token TEXT,
+          claim_expires_at INTEGER,
+          turn_index INTEGER,
+          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          PRIMARY KEY (session_id, attempt_id),
+          FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
+        );
+        """
+    )
+
+
+def _apply_schema_v14(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS combat_encounters (
+          session_id INTEGER PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE,
+          state_json TEXT NOT NULL,
+          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )"""
+    )
+
+
+def _apply_schema_v15(conn: sqlite3.Connection) -> None:
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(state_change_requests)").fetchall()}
+    if "context_active" not in cols:
+        conn.execute("ALTER TABLE state_change_requests ADD COLUMN context_active INTEGER NOT NULL DEFAULT 1")
+
+
 def init_db(db_path: Path) -> None:
     """
     Initialize (and lightly migrate) the SQLite database using PRAGMA user_version.
@@ -366,6 +415,18 @@ def init_db(db_path: Path) -> None:
         if current_version < 11:
             _apply_schema_v11(conn)
             current_version = 11
+        if current_version < 12:
+            _apply_schema_v12(conn)
+            current_version = 12
+        if current_version < 13:
+            _apply_schema_v13(conn)
+            current_version = 13
+        if current_version < 14:
+            _apply_schema_v14(conn)
+            current_version = 14
+        if current_version < 15:
+            _apply_schema_v15(conn)
+            current_version = 15
 
         conn.execute(f"PRAGMA user_version = {current_version};")
         conn.commit()

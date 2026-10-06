@@ -36,7 +36,7 @@ The launcher rejects non-loopback listeners by default. To expose the app delibe
 python -m one_person_dnd --host 0.0.0.0 --allow-non-loopback --no-browser
 ```
 
-This exposes saves and model configuration to the network. The app rejects cross-site browser writes using `Origin` and `Sec-Fetch-Site`, but it has no login boundary; use separate access control for any untrusted network.
+This exposes saves and model configuration to the network. Same-origin write checks are not authentication. Owner access protection is off by default; opt-in settings, loopback HTTP limitations, isolated preview paths and recovery instructions are in [Local Runtime](LOCAL_RUNTIME.md). Non-loopback access requires a trusted network or an explicitly configured HTTPS access boundary; this local preview does not set one up.
 
 ## Configure LLM
 
@@ -86,6 +86,7 @@ Then check:
 - `/saves` lists existing adventures and chapters before folded creation forms, loads the latest 50 snapshots per chapter, and shows the total count/empty state. Restoring a snapshot must show a destructive confirmation and create an automatic safety snapshot before changing current state.
 - `/memory/world` loads.
 - `/game` loads with a story-first desktop layout. Empty chapters show the composer before empty history; chapters with turns show history first. The latest DM choices form a compact action deck beside the composer and only fill the textarea, while historical choices are collapsed. A meaningful exploration/social check shows ability/skill, DC, dice, modifiers, and outcome under the player action; a raw manual roll stays separate. Recalled context stays in World; critic/response diagnostics stay in System. At 1280×720, 1920×1080, and 2560×1440 there must be no horizontal page overflow, the sidebar should remain about 400px within its draggable limits, story and sidebar should scroll independently inside the remaining viewport, and the composer must remain reachable. The maximum page content width is about 2160px. The pending-review callout remains hidden at zero, Cmd/Ctrl+Enter obeys the visible send-button state, and character mutation forms keep visible polite submission feedback.
+- Check 320×740, 390×844, 430×932 and 768×1024 narrow screens in both languages: no horizontal page overflow, input/send remain reachable, adventure drawer contains its own scroll, Escape closes it and returns focus. Repeat with a short viewport to simulate keyboard space. Browser emulation does not prove behavior on a physical iOS/Android keyboard.
 
 With a working LLM profile:
 
@@ -170,6 +171,10 @@ Check that the active profile uses `provider = deepseek`, `base_url = https://ap
 
 ### Streaming response appears stuck
 
+Default Web turns use `[harness] enabled=true`. Reviewed SSE intentionally shows phase progress, not narration tokens; the final story appears only after AdherenceJudge accepts it. Inspect System diagnostics and `turn_runs` for the failed role. Retry the unchanged draft to resume that stage without rerolling. Do not reset the durable call/repair budget or publish an unreviewed draft to hide a timeout. `[harness].turn_timeout_seconds` defaults to 180 and is clamped to 30-600; active transport timeouts are inactivity bounds, not hard end-to-end cancellation.
+
+The following token-stream note only applies with `[harness] enabled=false`:
+
 Some OpenAI-compatible providers do not reliably send `[DONE]` or close the stream. The client treats read inactivity as end-of-stream only after receiving tokens. Increase `timeout_seconds` in the active profile if long pauses are expected.
 
 Do not add a second non-streaming repair request to the streaming route; see `AGENTS.md`.
@@ -185,18 +190,26 @@ The parser expects exact delimiter lines:
 ===MEMORY===
 ```
 
-Non-streaming turns can attempt one delimiter repair call and, after `ContinuityCriticAgent` plus `ResponseEvaluatorAgent` review, one additional playability repair call for empty narration, out-of-range choice counts, duplicate choices, vague choices, or choices that announce player success/results. Streaming turns parse and evaluate best-effort after the stream ends and must not make the Critic/ResponseEvaluator repair call.
+Reviewed turns share one narrative repair-and-rejudge cycle across protocol, semantic and choice problems (3 calls normally, 5 with that repair). World/Judge each have one additional durable output-format recovery; Judge/recheck share their allowance, so an uninterrupted turn can reach 7 calls. All calls and persistent provider retries remain under the same total ceiling of 10 for that attempt. Only typed JSON/field-shape errors and explicitly reported truncation can trigger format recovery, not semantic disagreement, unknown source IDs or fabricated quotations. Legacy non-streaming can use one delimiter repair and one playability repair; legacy token-stream parses best-effort without a post-stream model repair.
+
+For an explicit private official DeepSeek profile, `[harness] deepseek_judge_thinking=true` selects a separate thinking/high review client with at least 16384 output tokens, preserving larger configured values. Legacy chat/reasoner aliases map to flash; native flash/v4-pro choices are preserved, and unknown models are unchanged. World/narration keep the selected profile, the same API endpoint/key is used, and no stored profile is rewritten. Set this flag to `false` to keep all roles on the selected model/mode. Other providers and custom/router endpoints are unchanged. The reasoning token budget increases costs and waiting time; the earlier 8192-cap two-case calibration took about 12 and 17 seconds, not a measurement of the current 16384 setting. Role audit records requested/response model, aggregate usage, output length and a whitelisted finish reason, not hidden reasoning. Missing metadata in older reports means unknown.
+
+If a semantic role returns empty or invalid output, inspect the durable call's `finish_reason` before attribution. `length` confirms provider truncation; completion_tokens equal to the cap without a finish reason only suggests it. Format recovery retries that same role against the original snapshot and frozen draft, not the whole turn. A consumed `format_recoveries` allowance survives browser retries, and exhausted recovery or call budgets stop safely without publishing. Preserve the synthetic DB and resume its original attempt for acceptance testing instead of discarding it and restarting a chapter; the chapter script's persistent workspace keeps already completed approval/snapshot steps from being repeated.
+
+For a citation failure, compare `basis` with the saved snapshot IDs, not just authoritative IDs. A real `approval_audit` reference is allowed as low-trust context; it is not proof of current ownership and must not be relabeled confirmed. Only missing IDs remain unknown-source failures. A check still needs a confirmed current scene/world/character anchor. If a story turns a pending player-save proposal into a new NPC/organization approval task, preserve that candidate as a world-creation counterexample, not a style preference; explicit world-defined NPC procedures remain valid.
+
+For rewards, compare the stated denomination against `STATE_DELTA`: `gold` is whole GP, so one copper/silver coin is not one gold. The shared character contract directs small change into an inventory entry with quantity and denomination, or no gold mutation. Do not fix this with a new currency schema, silently convert old balances or accept a schema-valid gold increase as proof that the reward was correct.
 
 ### DM choices are repetitive or declare outcomes
 
-Check `src/one_person_dnd/agents/response_evaluator.py`. It should warn with `duplicate_choices`, `non_actionable_choice`, or `choice_declares_outcome`, and `TurnPipeline.run_non_streaming()` may use those warnings for the single playability repair call. Streaming output should only surface `TurnResult.response_warnings` as “反应评估”; it must not issue a second LLM request after the stream ends.
+For default reviewed turns, inspect `agents/semantic.py` and the saved review evidence. The legacy `agents/response_evaluator.py` keyword rules do not veto reviewed output. Offered choices are not executed actions: a multi-action suggestion alone is not a player-agency violation. Reviewed POST/SSE share their one repair budget; legacy token-stream only reports warnings. Preserve the actual prompt/output counterexample when calibrating a judge, rather than adding keyword blockers. Terminal review errors show bounded reasons immediately; unchanged retries retain the same rejection, while editing action/context starts a new attempt.
 
 ### An ability check changes after retry or creates a duplicate turn
 
 Inspect the whole attempt chain before looking at the LLM:
 
 1. The browser form must send a stable `attempt_id`; editing action text, tags, or turn context intentionally creates a new id.
-2. `TurnPipeline.prepare_turn()` must commit `adjudication_records` before the provider call.
+2. Reviewed turns must checkpoint WorldArbiter's ruling and commit `adjudication_records` before Narrator. Legacy `prepare_turn()` freezes before its sole DM role.
 3. The first raw turn write must store the same `attempt_id` and `adjudication_json`, then bind the ledger row to that turn in the same transaction.
 4. A completed retry must emit the stored final turn without a new LLM call. An incomplete provider retry must reuse the stored record and dice.
 
@@ -204,13 +217,29 @@ Do not fix this with a deterministic RNG seed or by rerolling after a timeout. R
 
 ### A check does not use the expected character modifier
 
-Inspect `character_sheets.json_text` through the character panel's advanced view. Rules-ready sheets use `level`, six `abilities`/`ability_scores` keys (`STR`, `DEX`, `CON`, `INT`, `WIS`, `CHA`), and `skill_proficiencies`. Missing legacy scores temporarily use 10 and show a warning; malformed scores or an invalid level needed for proficiency produce `needs_input` without rolling. Attacks, saves, initiative, damage, and full combat are intentionally unsupported in this slice.
+Inspect `character_sheets.json_text` through the character panel's advanced view. Rules-ready sheets use `level`, six `abilities`/`ability_scores` keys (`STR`, `DEX`, `CON`, `INT`, `WIS`, `CHA`), and `skill_proficiencies`. Missing legacy scores temporarily use 10 and show a warning; malformed scores or an invalid level needed for proficiency produce `needs_input` without rolling. Manual dice remain separate from semantic canonical checks. Attacks/initiative/damage belong to the confirmed `combat/` engine, not this ability-check module; full 5E and saving throws remain unsupported.
+
+### Combat waits for confirmation
+
+Open Character's combat panel, confirm editable player/enemy/weapon statistics, then approve the start proposal. Attack/dodge/disengage/retreat/heal buttons fill the normal action input. Each frozen round is a pending combat proposal; apply or reject it before another round. Rest requires explicit safe-location and elapsed-hours input. If a character edit makes a pending round stale, do not overwrite it with old HP: reject it and start from current state. Snapshot restore discards future encounters and preserves only confirmed state, not an unapproved result.
+
+For exploration-only play, choose the configuration form's player-only save command. It neither creates an opponent nor rolls initiative; growth and rest become available without staging a battle. Use the separate rest form to confirm safety and hours. Rest first creates a pending preview, and only approval updates HP/Hit Dice and the rest clock. Natural-language requests cannot silently assert a safe long rest.
 
 ### State changes do not apply automatically
 
+Advancement is a separate player-selected milestone action in Character: choose a confirmed closed thread, inspect the level/max-HP/Hit-Die preview, and approve it once. Current HP does not refill. Confirm the character's Constitution and Hit Die configuration first; resolve pending character/combat changes and finish active combat. If the thread or character changed after preparation, reject the stale request and prepare it again. Repeated claims are blocked by the character's milestone ledger, which is rewound with snapshots; this is not an XP/class-feature automation system.
+
 This is expected. DM `===STATE_DELTA===` creates a pending request. The player applies or rejects it from the character panel. The panel uses `domain.state_changes.preview_state_delta()` to show HP/gold/inventory-style previews where possible, then `/character/change/apply` uses `guardrails.validate_state_delta_json()` and `domain.state_changes.merge_state_delta()` before writing the character sheet.
 
-Malformed `STATE_DELTA` or `THREAD_UPDATES` JSON should not create a pending request on either non-streaming or streaming turns. `ContinuityCriticAgent` emits `malformed_state_delta` / `malformed_thread_updates`, and `TurnPipeline.persist_dm_output()` suppresses that structured section before persistence while keeping raw DM output in `turn_logs`. Do not add either malformed structured payload to automatic rewriting. Critic warnings are carried in `TurnResult.critic_warnings`; streaming still must not make a second LLM repair call.
+Already applied or rejected request IDs are no-ops, including ordinary character and thread proposals. Replaying an old approval cannot restore a consumed item or create the same thread again. If a saved item differs from a report's expected label, inspect the actual delta and narrative before treating a strict string assertion as a gameplay failure.
+
+Malformed `STATE_DELTA` or `THREAD_UPDATES` JSON should not create a pending request. Both paths suppress those optional sections while keeping the published raw output and audit. Do not automatically rewrite malformed optional JSON or block an otherwise semantically accepted story solely for it. This is distinct from granting an item in narration without player intent, which the semantic judge should request to repair. Legacy token-stream still must not make a post-stream LLM repair call.
+
+Schema v12 adds `turn_logs.review_guard_json`. `ProposalGuardAgent` also suppresses well-formed but invalid proposals (numeric/state scope errors and unknown/session-mismatched threads), and ignores empty proposals. Inspect System diagnostics and the saved guard audit. History/replay must retain the original suppression decision after refresh or snapshot restore; do not recheck old output using current character state. Valid proposals still require player approval. World facts in prose and reward balance are not guaranteed by these structural checks.
+
+Schema v13 adds durable `turn_runs` and `turn_logs.semantic_audit_json`; v14 adds `combat_encounters`; v15 adds `state_change_requests.context_active`. On narrative restore, future applied/rejected audit remains stored but inactive, and cannot reenter context even if a new branch reuses a turn index. Inspect `context_active` and snapshot `proposal_context_ids` for apparent future-item contamination.
+
+Old state-only snapshots (`narrative_json IS NULL`) preserve historical story text but clear future turn checkpoints, pending requests and encounters. This prevents a frozen future combat result from overwriting the restored character. Their historical story is deliberately not a full narrative rewind.
 
 The character panel and turn prompt share the same parser: `domain.characters.summarize_character_sheet()`. If HP/gold/inventory/conditions/notes appear wrong, inspect the active session's `character_sheets.json_text` and make sure the first `party` entry or top-level legacy fields contain those values.
 
@@ -222,7 +251,7 @@ If an approved partial party delta unexpectedly removes fields, check that the a
 
 Check `src/one_person_dnd/context/builder.py` first. Web turn routes should pass only the optional per-turn extra context field and enabled cheat directive into `TurnPipeline`; current scene, session state, pinned world notes, character sheet summary, dice, and action assessment are owned by ContextPack assembly.
 
-Legacy callers that import `engine.run_turn()` should still follow the same path, because `run_turn()` is a compatibility wrapper over `TurnPipeline.run_non_streaming()`. If prompt behavior diverges between old and new entrypoints, check for a reintroduced prompt builder in `engine/orchestrator.py`.
+`engine.run_turn()` remains a legacy wrapper over `TurnPipeline.run_non_streaming()` without semantic configuration. New integrations should construct `TurnPipeline` with `HarnessConfig` explicitly; Web routes use `load_harness_config()`. Both reuse ContextPack rather than route-local prompt assembly. Do not mistake legacy test coverage for reviewed-runtime coverage.
 
 ### Recalled context is missing from the game page
 
@@ -237,6 +266,17 @@ This means the block was recalled but not injected into the prompt because `[mem
 This is expected. DM `===THREAD_UPDATES===` is persisted as a pending request. The character/adventure review panel shows a readable preview and lets the player apply or reject it. Applying uses `domain.thread_updates.apply_thread_updates_json()` and updates `plot_threads`; malformed JSON or unsupported status values are rejected with an error on the request.
 
 ## CI Parity
+
+### Optional Private DeepSeek Playtest
+
+```bash
+PYTHONPATH=src python scripts/playtest_deepseek.py --preflight
+PYTHONPATH=src python scripts/playtest_deepseek.py --scenario all --output /tmp/deepseek-playtest.json
+```
+
+Preflight makes no model call. The second command uses a private official `api.deepseek.com` profile and incurs model usage; never run it implicitly as part of CI. The script rejects router endpoints, reads existing credentials without changing active configuration, and uses synthetic adventures in a temporary database. It checks six bounded mechanics scenarios and a three-turn acquire/approve/reuse inventory flow. Reports contain synthetic content and usage counts, never keys or real saved stories. See [the measured results and limitations](research/2026-10-04-deepseek-playtest.md).
+
+### Unit Suite
 
 GitHub Actions runs:
 

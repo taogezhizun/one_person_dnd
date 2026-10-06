@@ -36,8 +36,10 @@ def _origin_parts(value: str) -> tuple[str, str, int] | None:
 class UnsafeWriteProtectionMiddleware:
     """Reject browser writes whose Origin does not match the request origin."""
 
-    def __init__(self, app) -> None:
+    def __init__(self, app, *, require_origin: bool = False, public_origin: str | None = None) -> None:
         self.app = app
+        self.require_origin = require_origin
+        self.public_origin = _origin_parts(public_origin) if public_origin else None
 
     async def __call__(self, scope, receive, send) -> None:
         if scope["type"] != "http" or scope["method"].upper() in _SAFE_METHODS:
@@ -53,9 +55,12 @@ class UnsafeWriteProtectionMiddleware:
 
         raw_origin = headers.get(b"origin")
         raw_host = headers.get(b"host")
+        if self.require_origin and raw_origin is None:
+            await _rejected_response(scope)(scope, receive, send)
+            return
         if raw_origin is not None:
             origin = _origin_parts(raw_origin.decode("latin-1"))
-            request_origin = _origin_parts(
+            request_origin = self.public_origin or _origin_parts(
                 f"{scope.get('scheme', 'http')}://{raw_host.decode('latin-1') if raw_host else ''}"
             )
             if origin is None or origin != request_origin:

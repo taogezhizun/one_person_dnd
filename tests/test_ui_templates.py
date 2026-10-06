@@ -50,7 +50,7 @@ class TestUITemplates(unittest.TestCase):
 
         english = _template_environment("en").get_template("base.html").render()
         self.assertIn('<html lang="en">', english)
-        for label in ("Play", "New Adventure", "Adventures", "World", "Plot Threads", "Models"):
+        for label in ("Play", "New", "Adventures", "World", "Plot Threads", "Models"):
             self.assertIn(f">{label}</a>", english)
 
     def test_header_distributes_brand_navigation_and_locale_across_viewport(self) -> None:
@@ -100,7 +100,7 @@ class TestUITemplates(unittest.TestCase):
         compact_nav = declarations(".nav", transition_header)
         self.assertIn("grid-column: 1 / -1;", compact_nav)
         self.assertIn("width: 100%;", compact_nav)
-        self.assertIn("overflow-x: auto;", compact_nav)
+        self.assertIn("overflow: visible;", compact_nav)
 
     def test_base_uses_local_vendored_scripts(self) -> None:
         base = Path("src/one_person_dnd/web/templates/base.html").read_text(encoding="utf-8")
@@ -108,7 +108,7 @@ class TestUITemplates(unittest.TestCase):
         for src in (
             '<script src="/static/vendor/htmx.min.js"></script>',
             '<script src="/static/vendor/marked.min.js"></script>',
-            '<script src="/static/vendor/purify.min.js"></script>',
+            '<script src="/static/vendor/purify-3.4.16.min.js"></script>',
         ):
             self.assertIn(src, base)
         self.assertNotIn("unpkg.com", base)
@@ -321,7 +321,7 @@ class TestUITemplates(unittest.TestCase):
         game = Path("src/one_person_dnd/web/templates/game.html").read_text(encoding="utf-8")
 
         self.assertIn("game.sidebar.title", game)
-        self.assertIn("game-status-strip", game)
+        self.assertIn("adventure-heading", game)
         self.assertIn("panel-section", game)
         self.assertIn("game.character.title", game)
         self.assertIn("game.world.section", game)
@@ -703,23 +703,14 @@ class TestUITemplates(unittest.TestCase):
 
     def test_mobile_game_chrome_prioritizes_action_loop_first_viewport(self) -> None:
         css = Path("src/one_person_dnd/web/static/style.css").read_text(encoding="utf-8")
-
-        self.assertIn("@media (max-width: 520px)", css)
-        self.assertIn("grid-template-columns: repeat(3, minmax(0, 1fr));", css)
-        self.assertIn(".status-tile__label {\n    display: none;", css)
-        self.assertIn(".status-tile__value {\n    font-size: 0.86rem;", css)
-        self.assertIn("text-overflow: ellipsis", css)
-        self.assertIn(".page-actions [data-sidebar-toggle] {\n    display: none;", css)
-        self.assertIn(".action-composer .textarea {\n    min-height: 64px;", css)
-        self.assertIn(".quick-roll-panel {\n    margin-top: 8px;", css)
-        self.assertIn(".chat-card--story-first .chat-history {\n    min-height: clamp(130px, 18vh, 170px);\n    max-height: min(20vh, 180px);", css)
-        self.assertIn(".chat-card--story-first .play-tools {\n    position: static;", css)
-        self.assertIn(".chat-card--story-first {\n    padding-bottom: 12px;", css)
-        self.assertIn(".chat-card--story-first .action-composer__kicker {\n    display: none;", css)
-        self.assertIn(".chat-card--story-first .action-composer__header {\n    margin-bottom: 2px;", css)
-        self.assertIn(".chat-card--story-first .action-composer .textarea {\n    min-height: 48px;", css)
-        self.assertIn(".mobile-action-jump {\n    align-items: center;", css)
-        self.assertIn(".mobile-action-jump__meta {\n    display: inline;", css)
+        base = Path("src/one_person_dnd/web/templates/base.html").read_text(encoding="utf-8")
+        self.assertIn("viewport-fit=cover", base)
+        self.assertIn("interactive-widget=resizes-content", base)
+        self.assertIn("height: var(--app-height, 100dvh)", css)
+        self.assertIn("env(safe-area-inset-bottom)", css)
+        self.assertIn(".page-game .page-actions [data-sidebar-toggle] { display: inline-flex;", css)
+        self.assertIn(".page-game .play-tools { flex: 0 0 auto;", css)
+        self.assertIn("min-height: 44px", css)
 
     def test_mobile_action_jump_is_hidden_on_desktop(self) -> None:
         css = Path("src/one_person_dnd/web/static/style.css").read_text(encoding="utf-8")
@@ -827,18 +818,8 @@ class TestUITemplates(unittest.TestCase):
 
     def test_story_first_bounds_open_advanced_inputs_in_compact_action_rail(self) -> None:
         css = Path("src/one_person_dnd/web/static/style.css").read_text(encoding="utf-8")
-
-        self.assertIn(
-            ".chat-card--story-first .play-tools .action-composer details.advanced[open] {\n"
-            "    max-height: min(24vh, 190px);\n"
-            "    overflow: auto;",
-            css,
-        )
-        self.assertIn(
-            ".chat-card--story-first .play-tools .action-composer details.advanced .textarea {\n"
-            "    min-height: 54px;",
-            css,
-        )
+        self.assertIn(".page-game .action-composer details.advanced[open] { max-height: 170px; overflow-y: auto; }", css)
+        self.assertIn(".page-game .action-composer details.advanced[open] { max-height: 120px; }", css)
 
     def test_unsaved_turn_draft_warns_before_leaving(self) -> None:
         app_js = Path("src/one_person_dnd/web/static/js/app.js").read_text(encoding="utf-8")
@@ -867,7 +848,8 @@ class TestUITemplates(unittest.TestCase):
         self.assertIn("function updateTurnSubmitState(form)", app_js)
         self.assertIn("function initTurnSubmitState()", app_js)
         self.assertIn("form.dataset.turnInFlight", app_js)
-        self.assertIn("submitBtn.textContent = loading ? loadingLabel : defaultLabel", app_js)
+        self.assertIn("label.textContent = loading ? loadingLabel : defaultLabel", app_js)
+        self.assertIn('submitBtn.querySelector("[data-button-label]")', app_js)
         self.assertIn("submitBtn.disabled = loading || !hasText || !llmReady;", app_js)
         self.assertIn("ta.addEventListener(\"input\"", app_js)
         self.assertIn("initTurnSubmitState();", app_js)
@@ -1082,106 +1064,35 @@ class TestUITemplates(unittest.TestCase):
     def test_short_desktop_story_first_does_not_clip_action_loop(self) -> None:
         game = Path("src/one_person_dnd/web/templates/game.html").read_text(encoding="utf-8")
         css = Path("src/one_person_dnd/web/static/style.css").read_text(encoding="utf-8")
-
         self.assertIn('data-autogrow rows="1"', game)
-        self.assertIn("@media (min-width: 981px) and (max-height: 760px) {", css)
-        self.assertIn(
-            ".page-game .app-main {\n"
-            "    padding-top: 10px;\n"
-            "  }",
-            css,
-        )
-        self.assertIn(
-            ".chat-card--story-first .chat-history-shell {\n"
-            "    min-height: 150px;\n"
-            "  }",
-            css,
-        )
-        self.assertIn(".latest-choice-tray__heading {\n    display: none;", css)
-        self.assertIn(".chat-card--story-first .action-composer__notice {\n    align-items: center;", css)
-        self.assertIn("grid-template-columns: auto minmax(0, 1fr) auto;", css)
-        self.assertIn(
-            ".chat-card--story-first .play-tools {\n"
-            "    max-height: calc(100% - 200px);\n"
-            "    overflow-y: auto;",
-            css,
-        )
-        self.assertNotIn("height: clamp(180px, 26vh, 190px);", css)
-        self.assertIn(".page-game .page-title-row {", css)
-        self.assertIn("margin-top: 0;", css)
-        self.assertIn(".page-game .status-tile__label {", css)
-        self.assertIn("display: none;", css)
+        self.assertIn(".page-game .play-tools {", css)
+        self.assertIn("max-height: 54%; overflow-y: auto", css)
+        self.assertIn(".page-game .chat-history-shell { display: flex; flex: 1 1 auto; min-height: 0;", css)
+        self.assertNotIn('class="game-status-strip"', game)
 
     def test_desktop_story_first_allows_resizing_before_wide_desktop(self) -> None:
         css = Path("src/one_person_dnd/web/static/style.css").read_text(encoding="utf-8")
-
-        self.assertIn("@media (min-width: 981px) {", css)
-        self.assertIn(
-            ".chat-card--story-first {\n"
-            "  display: flex;\n"
-            "  flex-direction: column;",
-            css,
-        )
-        self.assertNotIn("grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);", css)
-        self.assertNotIn("    grid-column: 2;\n    grid-row: 2;", css)
-        self.assertIn("    width: 100%;", css)
-        self.assertIn("    min-height: 0;", css)
-        self.assertIn("    overflow-y: auto;", css)
-        self.assertIn(".chat-card--story-first .play-tools {\n    align-content: start;", css)
-        self.assertIn("    flex: 0 0 auto;", css)
-        self.assertIn("    grid-template-columns: minmax(0, 1fr);", css)
-        self.assertIn(".chat-card--story-first .play-tools .action-composer {\n    padding: 6px;", css)
-        self.assertIn(".chat-card--story-first .play-tools .action-composer .textarea {\n    min-height: 48px;", css)
-        self.assertIn(".chat-card--story-first .play-tools .quick-roll-panel {\n    padding: 5px 7px;", css)
-        self.assertIn("@media (max-width: 900px) {\n  .grid--game { grid-template-columns: 1fr; }", css)
-        self.assertIn(".grid:not(.grid--game) {\n    grid-template-columns: 1fr;", css)
-        self.assertNotIn("  .grid {\n    grid-template-columns: 1fr;\n  }", css)
-        self.assertNotIn("@media (max-width: 1440px) {\n  .grid--game-story-first", css)
+        self.assertIn("grid-template-columns: minmax(560px, 1fr) 10px minmax(340px, var(--game-sidebar-width))", css)
+        self.assertIn(".game-layout-resizer {", css)
+        self.assertIn("cursor: col-resize;", css)
+        self.assertIn(".grid:not(.grid--game)", css)
+        self.assertIn(".page-game .grid--game { display: flex;", css)
 
     def test_mobile_story_first_keeps_story_history_readable(self) -> None:
         css = Path("src/one_person_dnd/web/static/style.css").read_text(encoding="utf-8")
-
-        self.assertIn("@media (max-width: 520px)", css)
-        self.assertIn(
-            ".chat-card--story-first .chat-history {\n"
-            "    min-height: clamp(130px, 18vh, 170px);\n"
-            "    max-height: min(20vh, 180px);",
-            css,
-        )
-        self.assertNotIn("max-height: 9vh;", css)
-        self.assertNotIn("max-height: min(32vh, 260px);", css)
-        self.assertNotIn("min-height: 80px;", css)
+        self.assertIn(".page-game .chat-history-shell { flex: 1 1 auto; min-height: 0;", css)
+        self.assertIn("max-height: none !important", css)
+        self.assertNotIn("max-height: min(20vh, 180px)", css)
+        self.assertIn(".chat-history-resizer { display: none; }", css)
 
     def test_story_dialogue_prioritizes_readable_width(self) -> None:
-        game = Path("src/one_person_dnd/web/templates/game.html").read_text(encoding="utf-8")
         css = Path("src/one_person_dnd/web/static/style.css").read_text(encoding="utf-8")
-
-        self.assertIn("grid--game-story-first", game)
         self.assertIn(".app-main {\n  max-width: 2160px;", css)
-        self.assertIn(
-            ".grid--game-story-first {\n"
-            "  --game-sidebar-width: 400px;\n"
-            "  grid-template-columns: minmax(560px, 1fr) 10px minmax(340px, var(--game-sidebar-width));",
-            css,
-        )
-        self.assertIn("  gap: 10px;", css)
-        self.assertIn(
-            "@media (max-width: 900px) {\n"
-            "  .grid--game { grid-template-columns: 1fr; }",
-            css,
-        )
-        self.assertNotIn("@media (max-width: 1680px) {\n  .grid--game-story-first", css)
-        self.assertIn(
-            ".sidebar-card { max-height: none; overflow: visible; position: static; }",
-            css,
-        )
-        self.assertNotIn("@media (max-width: 1320px) {\n  .grid--game { grid-template-columns: 1fr; }", css)
-        self.assertIn(".chat__msg {\n  border: 1px solid var(--ledger-line);", css)
-        self.assertIn("max-width: 100%;", css)
-        self.assertIn(".chat__msg--user {\n  align-self: flex-end;\n  max-width: min(96%, 1280px);", css)
-        self.assertIn(".chat__msg--assistant {\n  align-self: stretch;\n  width: 100%;", css)
-        self.assertIn(".chat__content {\n  line-height: 1.65;", css)
-        self.assertNotIn("max-height: 26vh;", css)
+        self.assertIn("max-width: 1140px; margin: 0 auto;", css)
+        self.assertIn("font-family: var(--reading-font)", css)
+        self.assertIn("line-height: 1.95;", css)
+        self.assertIn(".chat__msg {\n  border: 0;", css)
+        self.assertIn("overflow-wrap: anywhere;", css)
 
     def test_game_page_uses_remaining_viewport_without_sidebar_page_overflow(self) -> None:
         base = Path("src/one_person_dnd/web/templates/base.html").read_text(encoding="utf-8")
@@ -1233,8 +1144,8 @@ class TestUITemplates(unittest.TestCase):
         self.assertIn(".game-layout-resizer", css)
         self.assertIn("cursor: col-resize;", css)
         self.assertIn("body.sidebar-collapsed .game-layout-resizer", css)
-        self.assertIn("@media (max-width: 900px)", css)
-        self.assertIn(".grid--game { grid-template-columns: 1fr; }", css)
+        self.assertIn("@media (max-width: 980px)", css)
+        self.assertIn(".page-game .grid--game { display: flex;", css)
 
     def test_game_layout_resizer_script_persists_and_resets_width(self) -> None:
         app_js = Path("src/one_person_dnd/web/static/js/app.js").read_text(encoding="utf-8")
@@ -1273,7 +1184,7 @@ class TestUITemplates(unittest.TestCase):
         self.assertIn(".chat-card--history-resized .chat-history", css)
         self.assertIn(".chat-card--story-first.chat-card--history-resized .chat-history", css)
         self.assertIn("height: var(--chat-history-height);", css)
-        self.assertIn("@media (max-width: 520px)", css)
+        self.assertIn("@media (max-width: 980px)", css)
 
     def test_chat_history_resizer_script_persists_keyboard_and_resets_height(self) -> None:
         app_js = Path("src/one_person_dnd/web/static/js/app.js").read_text(encoding="utf-8")
@@ -1296,13 +1207,25 @@ class TestUITemplates(unittest.TestCase):
         game = Path("src/one_person_dnd/web/templates/game.html").read_text(encoding="utf-8")
         css = Path("src/one_person_dnd/web/static/style.css").read_text(encoding="utf-8")
 
-        self.assertIn("review-callout", game)
-        self.assertIn("game.review.title", game)
+        self.assertIn("pending-review-link", game)
+        self.assertIn("game.review.view", game)
         self.assertIn('href="#character-panel"', game)
-        self.assertLess(game.index("game-status-strip"), game.index("review-callout"))
+        self.assertLess(game.index("adventure-heading"), game.index("review-callout"))
         self.assertLess(game.index("review-callout"), game.index("grid grid--game"))
-        self.assertIn(".review-callout", css)
-        self.assertIn(".review-callout__actions", css)
+        self.assertIn(".pending-review-link", css)
+        self.assertEqual(game.count('data-review-callout '), 1)
+
+    def test_mobile_drawer_keeps_focus_and_background_isolated(self) -> None:
+        game = Path("src/one_person_dnd/web/templates/game.html").read_text(encoding="utf-8")
+        app_js = Path("src/one_person_dnd/web/static/js/app.js").read_text(encoding="utf-8")
+        self.assertIn('data-sidebar-close', game)
+        self.assertIn('data-sidebar-backdrop hidden', game)
+        self.assertIn('aria-controls="game-sidebar"', game)
+        self.assertIn('element.inert = open', app_js)
+        self.assertIn('sidebar.setAttribute("aria-modal", "true")', app_js)
+        self.assertIn('returnFocus.focus({ preventScroll: true })', app_js)
+        self.assertIn('evt.key === "Tab"', app_js)
+        self.assertIn('mobile.addEventListener("change", syncMode)', app_js)
 
     def test_game_page_surfaces_world_setup_prompt(self) -> None:
         game = Path("src/one_person_dnd/web/templates/game.html").read_text(encoding="utf-8")
@@ -1315,7 +1238,7 @@ class TestUITemplates(unittest.TestCase):
         self.assertIn('href="/memory/world/new"', game)
         self.assertIn('action="/game/world-setup/skip"', game)
         self.assertIn("game.world_setup.skip", game)
-        self.assertLess(game.index("game-status-strip"), game.index("world-setup-callout"))
+        self.assertLess(game.index("adventure-heading"), game.index("world-setup-callout"))
         self.assertLess(game.index("world-setup-callout"), game.index("grid grid--game"))
         self.assertIn(".world-setup-callout", css)
 
@@ -1428,17 +1351,10 @@ class TestUITemplates(unittest.TestCase):
     def test_medium_viewport_keeps_review_chrome_compact(self) -> None:
         game = Path("src/one_person_dnd/web/templates/game.html").read_text(encoding="utf-8")
         css = Path("src/one_person_dnd/web/static/style.css").read_text(encoding="utf-8")
-
         self.assertIn("game.review.body", game)
-        self.assertIn("@media (max-width: 900px) {", css)
-        self.assertIn("  .grid--game { grid-template-columns: 1fr; }", css)
-        self.assertIn("  .page-game .app-main { display: block; height: auto; overflow: visible; }", css)
-        self.assertIn("@media (max-width: 1320px) {", css)
-        self.assertIn(
-            "  .game-status-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }",
-            css,
-        )
-        self.assertIn("  .review-callout { gap: 10px; margin-top: 8px; padding: 8px 10px; }", css)
+        self.assertIn(".review-callout__text { display: none; }", css)
+        self.assertIn(".world-setup-callout .btn", css)
+        self.assertIn(".page-game .page-actions [data-sidebar-toggle] { display: inline-flex;", css)
 
     def test_character_panel_shows_summary_before_advanced_json(self) -> None:
         panel = Path("src/one_person_dnd/web/templates/partials/character_panel.html").read_text(encoding="utf-8")
@@ -1540,7 +1456,8 @@ class TestUITemplates(unittest.TestCase):
             ),
         )
 
-        self.assertIn("属性：DEX 14，WIS 13", html)
+        self.assertIn('<dt>DEX</dt><dd>14</dd>', html)
+        self.assertIn('<dt>WIS</dt><dd>13</dd>', html)
         self.assertIn("状态：中毒、隐匿", html)
         self.assertIn("物品：短弓", html)
         self.assertIn("备注：害怕深水。", html)
@@ -1973,18 +1890,12 @@ class TestUITemplates(unittest.TestCase):
     def test_css_declares_adventure_ledger_visual_system(self) -> None:
         base = Path("src/one_person_dnd/web/templates/base.html").read_text(encoding="utf-8")
         css = Path("src/one_person_dnd/web/static/style.css").read_text(encoding="utf-8")
-
-        self.assertIn('<meta name="theme-color" content="#080b10" />', base)
-        self.assertIn("html {\n  color-scheme: dark;", css)
-        self.assertIn("--bg: #080b10;", css)
-        self.assertIn("--parchment: #e4d3b0;", css)
-        self.assertIn("--ember: #c07643;", css)
-        self.assertIn("--ledger-line", css)
-        self.assertIn(".ledger-rail", css)
+        self.assertIn('<meta name="theme-color" content="#101716" />', base)
+        for token in ("--bg: #101716", "--text: #e5eae4", "--accent: #80c9bd", "--ember: #dd937d", "--warn: #d1bd83"):
+            self.assertIn(token, css)
         self.assertIn(":focus-visible", css)
-        self.assertIn("touch-action: manipulation;", css)
-        self.assertIn("-webkit-tap-highlight-color: rgba(228, 211, 176, 0.18);", css)
         self.assertIn("@media (prefers-reduced-motion: reduce)", css)
+        self.assertIn("touch-action: manipulation;", css)
 
     def test_css_has_responsive_grid_nav_and_table_rules(self) -> None:
         css = Path("src/one_person_dnd/web/static/style.css").read_text(encoding="utf-8")
@@ -1997,5 +1908,5 @@ class TestUITemplates(unittest.TestCase):
         self.assertIn(".nav", css)
         self.assertIn("flex-wrap: wrap", css)
         self.assertIn(".grid:not(.grid--game) {\n    grid-template-columns: 1fr;", css)
-        self.assertIn("@media (max-width: 900px) {\n  .grid--game { grid-template-columns: 1fr; }", css)
+        self.assertIn(".page-game .grid--game { display: flex;", css)
         self.assertIn("overflow-x: auto", css)

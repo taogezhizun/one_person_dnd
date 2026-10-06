@@ -353,7 +353,7 @@ class TestAdjudicationRepo(unittest.TestCase):
 
 
 class TestAdjudicationSchemaMigration(unittest.TestCase):
-    def test_v9_migrates_sequentially_to_v11(self) -> None:
+    def test_v9_migrates_sequentially_to_current_schema(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             db_path = Path(tmp) / "v9.sqlite3"
             conn = get_connection(db_path)
@@ -368,12 +368,14 @@ class TestAdjudicationSchemaMigration(unittest.TestCase):
             schema.init_db(db_path)
             conn = get_connection(db_path)
             try:
-                self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 11)
+                self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], schema.SCHEMA_VERSION)
                 turn_columns = {
                     row["name"] for row in conn.execute("PRAGMA table_info(turn_logs)").fetchall()
                 }
                 self.assertIn("attempt_id", turn_columns)
                 self.assertIn("adjudication_json", turn_columns)
+                self.assertIn("review_guard_json", turn_columns)
+                self.assertIn("semantic_audit_json", turn_columns)
                 table = conn.execute(
                     "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'adjudication_records'"
                 ).fetchone()

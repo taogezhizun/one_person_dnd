@@ -4,6 +4,7 @@
         const CHAT_HISTORY_HEIGHT_STORAGE_PREFIX = "one_person_dnd.chatHistoryHeight.";
         const ADVANCED_STORAGE_KEY = "one_person_dnd.advancedInputsOpen";
         const TURN_DRAFT_STORAGE_PREFIX = "one_person_dnd.turnDraft.";
+        const TURN_TAGS_STORAGE_PREFIX = "one_person_dnd.turnTags.";
         const STATE_BLOCK_DRAFT_STORAGE_PREFIX = "one_person_dnd.stateBlockDraft.";
         const TURN_ATTEMPT_STORAGE_PREFIX = "one_person_dnd.turnAttempt.";
         const SCROLL_BTN_ID = "scroll-to-bottom-btn";
@@ -101,7 +102,9 @@
           btn.id = SCROLL_BTN_ID;
           btn.className = "scroll-bottom-btn";
           btn.style.display = "none";
-          btn.textContent = window.DndI18n.t("game.js.scroll_bottom");
+          btn.innerHTML = '<svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/static/icons.svg#arrow-down"></use></svg>';
+          btn.title = window.DndI18n.t("game.js.scroll_bottom");
+          btn.setAttribute("aria-label", btn.title);
           btn.addEventListener("click", function () {
             const chat = document.getElementById("chat-history");
             if (!chat) return;
@@ -110,7 +113,8 @@
             updateScrollButton();
             chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
           });
-          document.body.appendChild(btn);
+          const shell = document.querySelector("[data-chat-history-shell]");
+          (shell || document.body).appendChild(btn);
           scrollBtnEl = btn;
           return btn;
         }
@@ -129,9 +133,10 @@
             return;
           }
           btn.style.display = "inline-flex";
-          btn.textContent = window.DndI18n.t(
+          btn.title = window.DndI18n.t(
             hasUnreadNewContent ? "game.js.scroll_unread" : "game.js.scroll_bottom"
           );
+          btn.setAttribute("aria-label", btn.title);
         }
 
         function scheduleAutoScroll() {
@@ -158,22 +163,118 @@
 
           const btn = document.querySelector("[data-sidebar-toggle]");
           if (btn) {
-            btn.textContent = window.DndI18n.t(
+            const label = window.DndI18n.t(
               collapsed ? "game.sidebar.expand" : "game.sidebar.collapse"
             );
+            btn.setAttribute("aria-label", label);
+            btn.title = label;
+            btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
           }
         }
 
         function initSidebarToggle() {
           const btn = document.querySelector("[data-sidebar-toggle]");
           if (!btn) return;
+          const sidebar = document.getElementById("game-sidebar");
+          const backdrop = document.querySelector("[data-sidebar-backdrop]");
+          const mobile = window.matchMedia("(max-width: 980px)");
+          let returnFocus = null;
+          const background = Array.from(document.querySelectorAll(".header, .app-main > :not([data-game-layout]):not([data-sidebar-backdrop]), [data-game-layout] > :not(#game-sidebar)"));
+          function setDrawer(open, trigger) {
+            if (!sidebar || !backdrop) return;
+            if (open) returnFocus = trigger || document.activeElement;
+            document.body.classList.toggle("sidebar-open", open);
+            backdrop.hidden = !open;
+            background.forEach((element) => { element.inert = open; });
+            sidebar.inert = !open;
+            if (open) sidebar.setAttribute("aria-modal", "true");
+            else sidebar.removeAttribute("aria-modal");
+            if (open) sidebar.setAttribute("role", "dialog");
+            else sidebar.removeAttribute("role");
+            btn.setAttribute("aria-expanded", open ? "true" : "false");
+            if (open) {
+              const close = sidebar.querySelector("[data-sidebar-close]");
+              if (close) close.focus({ preventScroll: true });
+            } else if (returnFocus && returnFocus.isConnected) {
+              returnFocus.focus({ preventScroll: true });
+            }
+          }
+          function syncMode() {
+            setDrawer(false);
+            if (mobile.matches) {
+              btn.title = window.DndI18n.t("game.sidebar.expand");
+              btn.setAttribute("aria-label", btn.title);
+            } else {
+              sidebar.inert = false;
+              setSidebarCollapsed(document.body.classList.contains("sidebar-collapsed"));
+            }
+          }
           try {
             const saved = localStorage.getItem(SIDEBAR_STORAGE_KEY);
             if (saved === "1") setSidebarCollapsed(true);
           } catch (e) {}
           btn.addEventListener("click", function () {
+            if (mobile.matches) {
+              setDrawer(!document.body.classList.contains("sidebar-open"), btn);
+              return;
+            }
             const collapsed = document.body.classList.contains("sidebar-collapsed");
             setSidebarCollapsed(!collapsed);
+          });
+          if (backdrop) backdrop.addEventListener("click", () => setDrawer(false));
+          const close = sidebar ? sidebar.querySelector("[data-sidebar-close]") : null;
+          if (close) close.addEventListener("click", () => setDrawer(false));
+          document.addEventListener("keydown", function (evt) {
+            if (!mobile.matches || !document.body.classList.contains("sidebar-open")) return;
+            if (evt.key === "Escape") {
+              evt.preventDefault();
+              setDrawer(false);
+            } else if (evt.key === "Tab") {
+              const focusable = Array.from(sidebar.querySelectorAll("a[href], button:not([disabled]), input:not([disabled]), select, textarea, summary, [tabindex='0']"))
+                .filter((element) => element.getClientRects().length && element.tabIndex >= 0);
+              const first = focusable[0];
+              const last = focusable[focusable.length - 1];
+              if (evt.shiftKey && (document.activeElement === first || document.activeElement === sidebar)) {
+                evt.preventDefault();
+                if (last) last.focus();
+              } else if (!evt.shiftKey && document.activeElement === last) {
+                evt.preventDefault();
+                if (first) first.focus();
+              }
+            }
+          });
+          document.addEventListener("click", function (evt) {
+            const link = evt.target instanceof Element ? evt.target.closest("a[href='#character-panel']") : null;
+            if (!link || !sidebar) return;
+            const tab = sidebar.querySelector("[data-panel-tab='panel-tab-character']");
+            if (tab) activateAdventurePanelTab(tab, false);
+            if (mobile.matches) {
+              evt.preventDefault();
+              setDrawer(true, link);
+            } else setSidebarCollapsed(false);
+          });
+          mobile.addEventListener("change", syncMode);
+          syncMode();
+        }
+
+        function initViewportAndNavigation() {
+          const viewport = window.visualViewport;
+          function syncViewport() {
+            if (viewport) document.documentElement.style.setProperty("--app-height", viewport.height + "px");
+          }
+          if (viewport) viewport.addEventListener("resize", syncViewport);
+          syncViewport();
+          document.addEventListener("click", function (evt) {
+            document.querySelectorAll("[data-nav-menu][open]").forEach((menu) => {
+              if (!menu.contains(evt.target)) menu.open = false;
+            });
+          });
+          document.addEventListener("keydown", function (evt) {
+            if (evt.key !== "Escape") return;
+            document.querySelectorAll("[data-nav-menu][open]").forEach((menu) => {
+              menu.open = false;
+              menu.querySelector("summary").focus();
+            });
           });
         }
 
@@ -446,6 +547,10 @@
           return sessionScopedDraftKey(form, STATE_BLOCK_DRAFT_STORAGE_PREFIX);
         }
 
+        function turnTagsDraftKey(form) {
+          return sessionScopedDraftKey(form, TURN_TAGS_STORAGE_PREFIX);
+        }
+
         function turnAttemptKey(form) {
           return sessionScopedDraftKey(form, TURN_ATTEMPT_STORAGE_PREFIX);
         }
@@ -516,9 +621,9 @@
           }
 
           form.querySelectorAll("textarea[name=player_text], input[name=tags], textarea[name=state_block]").forEach((field) => {
-            field.addEventListener("input", function () {
-              resetTurnAttempt(form);
-            });
+            const reset = function () { resetTurnAttempt(form); };
+            field.addEventListener("input", reset);
+            field.addEventListener("change", reset);
           });
         }
 
@@ -606,6 +711,34 @@
           });
         }
 
+        function initTurnTagsPersistence() {
+          const form = document.getElementById("turn-form");
+          const tags = form ? form.querySelector("input[name=tags]") : null;
+          if (!tags) return;
+          try {
+            let saved = localStorage.getItem(turnTagsDraftKey(form));
+            if (saved === null) {
+              // Older failed attempts stored tags only with their request identity.
+              const attempt = JSON.parse(localStorage.getItem(turnAttemptKey(form)) || "null");
+              const current = turnAttemptPayload(form);
+              if (attempt && typeof attempt.tags === "string" && attempt.player_text === current.player_text && attempt.state_block === current.state_block) {
+                saved = attempt.tags;
+              }
+            }
+            if (saved !== null && !tags.value.trim()) {
+              tags.value = saved;
+              localStorage.setItem(turnTagsDraftKey(form), saved);
+            }
+          } catch (e) {}
+          const persist = function () {
+            try {
+              localStorage.setItem(turnTagsDraftKey(form), tags.value);
+            } catch (e) {}
+          };
+          tags.addEventListener("input", persist);
+          tags.addEventListener("change", persist);
+        }
+
         function hasUnsavedTurnDraft(form) {
           if (!form) return false;
           if (form.dataset.turnInFlight === "1") return false;
@@ -648,7 +781,9 @@
           const loading = form.dataset.turnInFlight === "1";
           const defaultLabel = submitBtn.dataset.defaultLabel || window.DndI18n.t("game.composer.send");
           const loadingLabel = submitBtn.dataset.loadingLabel || defaultLabel;
-          submitBtn.textContent = loading ? loadingLabel : defaultLabel;
+          const label = submitBtn.querySelector("[data-button-label]") || submitBtn;
+          label.textContent = loading ? loadingLabel : defaultLabel;
+          submitBtn.setAttribute("aria-label", label.textContent);
           submitBtn.disabled = loading || !hasText || !llmReady;
         }
 
@@ -1025,7 +1160,8 @@
           const responseWarnings = Array.isArray(turn.response_warnings) ? turn.response_warnings : [];
           const dmNotes = (turn.dm && turn.dm.dm_notes) || "";
           const memorySuggestions = (turn.dm && turn.dm.memory_suggestions) || "";
-          if (!criticWarnings.length && !responseWarnings.length && !dmNotes.trim() && !memorySuggestions.trim()) return;
+          const semantic = turn.semantic_audit || {};
+          if (!criticWarnings.length && !responseWarnings.length && !dmNotes.trim() && !memorySuggestions.trim() && !semantic.ruling) return;
 
           const turnIndex = String(turn.turn_index ?? window.DndI18n.t("game.turn.latest"));
           const previous = root.querySelector(`[data-turn-diagnostic="${CSS.escape(turnIndex)}"]`);
@@ -1063,6 +1199,15 @@
           };
           addDetails(window.DndI18n.t("game.turn.dm_notes"), dmNotes);
           addDetails(window.DndI18n.t("game.turn.memory_suggestions"), memorySuggestions);
+          if (semantic.ruling) {
+            const ruling = semantic.ruling;
+            const lines = [ruling.intent, ruling.check_plan && ruling.check_plan.reason, ...(ruling.constraints || [])].filter(Boolean);
+            lines.push(window.DndI18n.t("game.turn.agent_calls", { count: (semantic.calls || []).length }));
+            for (const review of semantic.reviews || []) {
+              for (const issue of review.issues || []) lines.push(issue.reason);
+            }
+            addDetails(window.DndI18n.t("game.turn.semantic_review"), lines.join("\n"));
+          }
           root.prepend(article);
         }
 
@@ -1536,7 +1681,11 @@
                     }
                     terminalTracker.observe(event);
 
-                    if (event === "delta") {
+                    if (event === "progress") {
+                      if (asstContent && asstContent.dataset.waiting === "1") {
+                        asstContent.textContent = payload.message || window.DndI18n.t("game.composer.thinking");
+                      }
+                    } else if (event === "delta") {
                       if (asstContent) {
                         if (asstContent.dataset.waiting === "1") {
                           asstContent.textContent = "";
@@ -1652,6 +1801,7 @@
         document.addEventListener("DOMContentLoaded", function () {
           renderMarkdown(document);
           initSkipLinks();
+          initViewportAndNavigation();
           scrollChatToBottom();
           initSidebarToggle();
           initGameLayoutResizer();
@@ -1660,6 +1810,7 @@
           initTurnDraftPersistence();
           initAutoGrowTextareas();
           initStateBlockDraftPersistence();
+          initTurnTagsPersistence();
           initTurnAttemptPersistence();
           initUnsavedTurnWarning();
           initTurnSubmitState();

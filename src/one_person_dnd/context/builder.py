@@ -7,7 +7,7 @@ from one_person_dnd.context.pack import ContextBlock, ContextPack
 from one_person_dnd.context.selection import select_story_blocks, select_thread_blocks, select_world_blocks
 from one_person_dnd.db.repos import character_sheets, sessions
 from one_person_dnd.domain.actions import ActionAssessment, PlayerAction
-from one_person_dnd.domain.characters import summarize_character_sheet
+from one_person_dnd.domain.characters import describe_character_delta_contract, summarize_character_sheet
 from one_person_dnd.engine.dice import format_events_for_prompt
 
 
@@ -31,6 +31,7 @@ _CORE_CONTEXT_KINDS = {
 }
 _CORE_CONTEXT_SOURCES = {"sessions.pinned_world_notes"}
 _MANDATORY_PROMPT_KINDS = {"action_assessment"}
+_MANDATORY_PROMPT_SOURCES = {"character_sheets", "sessions", "sessions.pinned_world_notes"}
 _CONTEXT_BUDGET_SKIP_REASON = "因上下文预算裁剪，未注入本回合 prompt。"
 
 
@@ -95,14 +96,15 @@ def build_context_pack(
                 )
             )
 
-    character_summary = summarize_character_sheet(character_sheets.get_character_sheet(conn, session_id=action.session_id))
+    character_sheet_text = character_sheets.get_character_sheet(conn, session_id=action.session_id)
+    character_summary = summarize_character_sheet(character_sheet_text)
     character_prompt = character_summary.to_prompt_text()
     if character_prompt:
         blocks.append(
             ContextBlock(
                 kind="character_state",
                 title="Character Sheet",
-                content=character_prompt,
+                content=character_prompt + "\n\n" + describe_character_delta_contract(character_sheet_text),
                 source="character_sheets",
                 priority=95,
                 preview_data={
@@ -272,11 +274,11 @@ def _apply_context_budget(blocks: list[ContextBlock], max_chars: int) -> tuple[l
         reverse=True,
     )
 
-    # The frozen action assessment is the mechanical fact the DM must narrate.
-    # Treat it as budget-exempt: even an unusually small user-configured budget
-    # must not make the model lose the already-committed DC, roll, or outcome.
+    # A soft budget cannot discard the frozen check, canonical character,
+    # current scene/state, or pinned world constraints and leave the DM guessing.
     retained_indices = {
-        idx for idx, block in candidates if block.kind in _MANDATORY_PROMPT_KINDS
+        idx for idx, block in candidates
+        if block.kind in _MANDATORY_PROMPT_KINDS or block.source in _MANDATORY_PROMPT_SOURCES
     }
     used_chars = sum(
         len((block.content or "").strip())

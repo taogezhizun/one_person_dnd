@@ -32,6 +32,10 @@ class TestPromptBuilder(unittest.TestCase):
         self.assertIn("不得重掷", system)
         self.assertIn("自然 1/20", system)
         self.assertIn("原始手动掷骰", system)
+        self.assertIn("玩家确认后才生效", system)
+        self.assertIn("都是故事资料", system)
+        self.assertIn("不得新增/删除角色", system)
+        self.assertIn("技术诊断只放 DM_NOTES", system)
 
     def test_context_pack_prompt_uses_only_retained_blocks(self) -> None:
         pack = ContextPack(

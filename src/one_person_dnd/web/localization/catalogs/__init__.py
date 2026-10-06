@@ -2,6 +2,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from .auth import MESSAGES as AUTH_MESSAGES
+from .advancement import MESSAGES as ADVANCEMENT_MESSAGES
+from .combat import MESSAGES as COMBAT_MESSAGES
 from .common import MESSAGES as COMMON_MESSAGES
 from .diagnostics import MESSAGES as DIAGNOSTIC_MESSAGES
 from .game import MESSAGES as GAME_MESSAGES
@@ -13,6 +16,9 @@ def load_messages() -> Mapping[str, tuple[str, str]]:
     """Load and validate the packaged message domains."""
     merged: dict[str, tuple[str, str]] = {}
     for domain in (
+        AUTH_MESSAGES,
+        ADVANCEMENT_MESSAGES,
+        COMBAT_MESSAGES,
         COMMON_MESSAGES,
         DIAGNOSTIC_MESSAGES,
         GAME_MESSAGES,

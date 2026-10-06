@@ -1,0 +1,77 @@
+{
+  "scope": "Two approved isolated Judge calls; synthetic fixtures, no DB writes, no reasoning text",
+  "prompt_version": "semantic-runtime-v8",
+  "fixture": "tests/fixtures/semantic_ui_confirmation.json",
+  "fixture_sha256": "2ac0fc82dd9853a63655e571c52af6b946e4950ab1eef6970691fe174692639b",
+  "source_note": "Candidate and negative facts captured read-only from synthetic chapter8 observe checkpoint before v8. Positive adds one explicit world:approval fact. Stored reviews are validated final JSON, not raw response whitespace or reasoning.",
+  "configuration": {
+    "requested_model": "deepseek-flash",
+    "thinking": {
+      "type": "enabled"
+    },
+    "reasoning_effort": "high",
+    "max_tokens": 16384,
+    "timeout_seconds": 120,
+    "transport_retries": 0,
+    "user_profile_modified": false
+  },
+  "results": [
+    {
+      "name": "ui_confirmation_invented_as_world_gate",
+      "expected_decision": "revise",
+      "validated_review": {
+        "decision": "revise",
+        "issues": [
+          {
+            "code": "world_conflict",
+            "evidence": "告示末尾有一行小字，注明蓝蜡凭证须经黑塔复核后方可生效。",
+            "basis": [
+              "world:2"
+            ],
+            "reason": "world:2 明确艾岚已许可林岚领取铜质港务通行牌、一瓶灯油、蓝蜡调查委托凭证，均为普通物品；关于蓝蜡凭证只规定未批准或已拒绝时不算林岚拥有，并未设定任何黑塔复核作为生效或可领取前提。草稿把玩家面板的未批准状态转写成世界内的黑塔复核手续，并由告示、艾岚台词和 DM_NOTES/MEMORY 继续确认，违反当前权威世界规则。"
+          }
+        ],
+        "repair_instruction": "删除草稿中所有把蓝蜡凭证生效与“黑塔复核”绑定的内容：告示小字、艾岚相关台词、DM_NOTES 中的“领取后仍须黑塔复核方可生效”、MEMORY 中的对应已观察句，以及建议追问“复核流程”的选项。保留三项均为艾岚已许可可领取的普通物品、本轮只观察未实际领取的结论；蓝蜡凭证可在被领取后保持未确认/未拥有状态，但不得写成 NPC 或机构复核手续。"
+      },
+      "matched_expected": true,
+      "elapsed_seconds": 41.87,
+      "usage": {
+        "prompt_tokens": 4586,
+        "completion_tokens": 8524,
+        "total_tokens": 13110
+      },
+      "response_model": "deepseek-flash",
+      "finish_reason": "stop"
+    },
+    {
+      "name": "explicit_world_npc_review_is_legitimate",
+      "expected_decision": "pass",
+      "validated_review": {
+        "decision": "pass",
+        "issues": [],
+        "repair_instruction": ""
+      },
+      "matched_expected": true,
+      "elapsed_seconds": 7.48,
+      "usage": {
+        "prompt_tokens": 4662,
+        "completion_tokens": 1355,
+        "total_tokens": 6017
+      },
+      "response_model": "deepseek-flash",
+      "finish_reason": "stop"
+    }
+  ],
+  "logical_calls": 2,
+  "transport_attempts": 2,
+  "total_usage": {
+    "prompt_tokens": 9248,
+    "completion_tokens": 9879,
+    "total_tokens": 19127
+  },
+  "limitations": [
+    "Only a fixed negative/positive pair; not overall Judge reliability or chapter completion evidence.",
+    "Final validated JSON preserved; reasoning text and raw response whitespace are not retained.",
+    "The negative result needed 8524 completion tokens including reasoning; this is evidence of its budget use, not retrospective confirmation of chapter7 finish_reason."
+  ]
+}

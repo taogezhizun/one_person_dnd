@@ -702,6 +702,7 @@ class TestGameRoutes(unittest.TestCase):
             tmp.cleanup()
 
     def test_streaming_turn_suppresses_malformed_state_delta(self) -> None:
+        from one_person_dnd.config import HarnessConfig
         tmp, paths, campaign_id, session_id = self._paths_with_session()
         malformed_protocol = "\n".join(
             [
@@ -737,6 +738,7 @@ class TestGameRoutes(unittest.TestCase):
                     return_value=LLMConfig(base_url="http://example.test/v1", api_key="k", model="m"),
                 ),
                 patch("one_person_dnd.web.routes.game.create_llm_client", return_value=FakeStreamClient()),
+                patch("one_person_dnd.web.routes.game.load_harness_config", return_value=HarnessConfig(enabled=False)),
             ):
                 response = game.game_turn_stream(
                     request=object(),

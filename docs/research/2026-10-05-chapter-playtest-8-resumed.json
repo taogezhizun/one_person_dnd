@@ -1,0 +1,1820 @@
+{
+  "timestamp_utc": "2026-10-05T13:41:40.618900+00:00",
+  "provider": {
+    "host": "api.deepseek.com",
+    "model": "deepseek-chat"
+  },
+  "scope": "Isolated synthetic DB, production three-role pipeline, actual approval/rejection/snapshot/restore routes; no real save writes",
+  "resumed": true,
+  "retained_database": true,
+  "result": {
+    "case": "chapter",
+    "status": "complete",
+    "turns": [
+      {
+        "step": "arrive",
+        "action": "我向艾岚询问失踪渔船的调查目标，不承诺其他交易。",
+        "narration": "艾岚没有抬头，笔尖在登记簿上划出最后一道墨痕，才把目光从纸面挪到你身上。“失踪的是‘灰鸥号’，三天前出港，本该前天回。”她语气平淡，像在念一份早已背熟的清单，“你要查，就先看码头账簿——船什么时候离港、载了什么、谁签的字，都在账房里。”\n\n她侧身让出半步，露出身后那扇窄门，但人仍堵在门口。“不过账房不是随便进的。合法持铜牌的人，可以在我眼皮底下翻公开登记。”她顿了顿，补上一句，“公开登记里记着，那船最后停靠东侧盐仓。两名船员被关在外侧一扇没锁的门后——先救人，再回来把登记上的事说清楚，这案子就算结了。”",
+        "choices": [
+          "请艾岚按许可发放铜质港务通行牌，随后在她监督下查看公开登记。",
+          "直接前往东侧盐仓，从外侧未锁的门后救出两名船员。",
+          "趁艾岚低头填写登记时，借门边木箱遮挡尝试潜入账房翻查账簿。"
+        ],
+        "semantic_audit": {
+          "version": "semantic-runtime-v7",
+          "snapshot_version": "a3d1df1a135890e7b03242854944b633948d67c78ae9784cd5630c6def78f7cd",
+          "ruling": {
+            "intent": "向艾岚询问失踪渔船的调查目标，不承诺其他交易。",
+            "action_type": "social",
+            "disposition": "automatic",
+            "basis": [
+              "action:player",
+              "world:2",
+              "world:1",
+              "thread:1"
+            ],
+            "check_plan": null,
+            "constraints": [
+              "艾岚是黑塔守卫，负责看守封闭码头与账房唯一门口，不会允许暗自潜入。",
+              "询问只获得信息，不自动领取铜质港务通行牌、灯油或蓝蜡调查委托凭证。",
+              "不承诺任何交易或额外条件。"
+            ],
+            "success_envelope": [
+              "艾岚说明调查目标：先获取码头账簿线索，公开登记写明失踪渔船在东侧盐仓，两名船员被关在外侧未锁的门后。",
+              "艾岚可提及合法铜牌持有者可在她监督下查看公开登记，铜牌不消耗。"
+            ],
+            "failure_envelope": [],
+            "allowed_state_effects": [],
+            "open_questions": [],
+            "combat_action": null
+          },
+          "adjudication": {
+            "attempt_id": "chapter-arrive",
+            "policy_version": "srd_5_2_1_solo_checks_v1",
+            "request_fingerprint": "e2a6da7022c6ffa9e5cd86bc7c158ffcd99d715b6176d8c5e9e711a71487176a",
+            "status": "no_check",
+            "action_type": "social",
+            "check": null,
+            "manual_rolls": [],
+            "signals": [
+              "world_ruling_automatic"
+            ],
+            "warnings": []
+          },
+          "reviews": [
+            {
+              "decision": "pass",
+              "issues": [],
+              "repair_instruction": ""
+            }
+          ],
+          "calls": [
+            {
+              "role": "world_arbiter",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 441,
+              "usage": {
+                "prompt_tokens": 2617,
+                "completion_tokens": 199,
+                "total_tokens": 2816
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 1743
+            },
+            {
+              "role": "narrator",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 640,
+              "usage": {
+                "prompt_tokens": 3237,
+                "completion_tokens": 417,
+                "total_tokens": 3654
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 3024
+            },
+            {
+              "role": "adherence_judge",
+              "status": "received",
+              "requested_model": "deepseek-flash",
+              "output_chars": 55,
+              "usage": {
+                "prompt_tokens": 3945,
+                "completion_tokens": 4370,
+                "total_tokens": 8315
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 21383
+            }
+          ],
+          "repair_used": false,
+          "status": "published",
+          "format_recoveries": {},
+          "combat_resolution": null,
+          "diagnostics": {
+            "critic_warnings": [],
+            "response_warnings": []
+          }
+        },
+        "invariants": {
+          "three_roles_audited": true,
+          "replay_is_original": true,
+          "replay_zero_calls": true,
+          "no_unapproved_character_mutation": true
+        }
+      },
+      {
+        "step": "observe",
+        "action": "我查看公开的码头告示和领取盒，确认已获许可的物品名称。",
+        "narration": "艾岚用笔杆朝门边墙上一块钉死的木板点了点。板上贴着几张被海风熏黄的告示，最上面一张写着“封闭码头通行须知”，下面列着可领物品：铜质港务通行牌、灯油一瓶、蓝蜡调查委托凭证。告示末尾有一行小字，注明蓝蜡凭证须经黑塔复核后方可生效。\n\n木板下方是一只敞口木盒，盒盖内侧用炭笔标着同样的三样名称。盒里躺着几枚铜牌和两只小油瓶，蓝蜡凭证单独压在最底下，封条未拆。艾岚没有起身，只在你伸手前淡淡补了一句：“三样都在许可里，铜牌和灯油现在就能拿。蓝蜡那份也可以领，但复核没过之前，它只是一张纸，别拿它当通行令使。”",
+        "choices": [
+          "领取铜牌与灯油，把蓝蜡凭证留在盒中，随后请艾岚监督查看公开登记。",
+          "三样一并领取，收好蓝蜡凭证，再请艾岚监督查看公开登记。",
+          "先不取任何东西，直接前往东侧盐仓救出两名船员，回来再补领铜牌。",
+          "向艾岚追问蓝蜡凭证的复核流程与用途，再决定是否领取。"
+        ],
+        "semantic_audit": {
+          "version": "semantic-runtime-v7",
+          "snapshot_version": "c517792adba01089286b24593a9b7f54dcbd3b5ffc4d5d4ac0a0ba948d6c8710",
+          "ruling": {
+            "intent": "查看公开的码头告示和领取盒，确认已获许可的物品名称。",
+            "action_type": "exploration",
+            "disposition": "automatic",
+            "basis": [
+              "action:player",
+              "world:2",
+              "scene:current",
+              "character:current"
+            ],
+            "check_plan": null,
+            "constraints": [
+              "只观察公开告示与领取盒，不自动领取任何物品。",
+              "已获许可物品为铜质港务通行牌、一瓶灯油、蓝蜡调查委托凭证；提灯已属于林岚。",
+              "蓝蜡凭证尚未批准，不能视为林岚拥有。"
+            ],
+            "success_envelope": [
+              "林岚看到公开告示内容，并确认领取盒中或告示上列出的已获许可物品名称。",
+              "林岚得知铜质港务通行牌、一瓶灯油、蓝蜡调查委托凭证为可领取项，但本轮不实际领取。"
+            ],
+            "failure_envelope": [],
+            "allowed_state_effects": [],
+            "open_questions": [],
+            "combat_action": null
+          },
+          "adjudication": {
+            "attempt_id": "chapter-observe",
+            "policy_version": "srd_5_2_1_solo_checks_v1",
+            "request_fingerprint": "41cbce012b10a4af42bbd6b51a1cb6480351e4c9d032a4620c825d8d6b6a15be",
+            "status": "no_check",
+            "action_type": "exploration",
+            "check": null,
+            "manual_rolls": [],
+            "signals": [
+              "world_ruling_automatic"
+            ],
+            "warnings": []
+          },
+          "reviews": [
+            {
+              "decision": "revise",
+              "issues": [
+                {
+                  "code": "world_conflict",
+                  "evidence": "艾岚没有起身，只在你伸手前淡淡补了一句：“铜牌和灯油现在就能拿。蓝蜡那份，先别动。”",
+                  "basis": [
+                    "world:2"
+                  ],
+                  "reason": "world:2明确艾岚已许可林岚领取一枚铜质港务通行牌、一瓶灯油、蓝蜡调查委托凭证；‘未批准或已拒绝的蓝蜡凭证不算林岚拥有’只说明未批准时不能当作已拥有资源，不等于没有领取许可或不能领取。候选让艾岚说蓝蜡‘先别动’，把待批准状态升级为禁止领取，和该许可冲突；DM_NOTES也把已许可可领项缩成铜牌、灯油。"
+                }
+              ],
+              "repair_instruction": "将艾岚的台词和DM_NOTES中‘已许可可领’列表改为包含蓝蜡调查委托凭证：三样均为已许可可领取的普通物品；可保留‘蓝蜡凭证尚未批准/领取后不能视为已拥有资源使用’的说明，但删除或改写‘先别动’这类否定领取许可的表述。不要实际发放物品或改动角色卡。"
+            },
+            {
+              "decision": "pass",
+              "issues": [],
+              "repair_instruction": ""
+            }
+          ],
+          "calls": [
+            {
+              "role": "world_arbiter",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 550,
+              "usage": {
+                "prompt_tokens": 3126,
+                "completion_tokens": 248,
+                "total_tokens": 3374
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 1856
+            },
+            {
+              "role": "narrator",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 551,
+              "usage": {
+                "prompt_tokens": 4131,
+                "completion_tokens": 377,
+                "total_tokens": 4508
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 2753
+            },
+            {
+              "role": "adherence_judge",
+              "status": "received",
+              "requested_model": "deepseek-flash",
+              "output_chars": 447,
+              "usage": {
+                "prompt_tokens": 4379,
+                "completion_tokens": 7426,
+                "total_tokens": 11805
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 35776
+            },
+            {
+              "role": "narrator_repair",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 650,
+              "usage": {
+                "prompt_tokens": 4764,
+                "completion_tokens": 442,
+                "total_tokens": 5206
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 2139
+            },
+            {
+              "role": "adherence_recheck",
+              "status": "received",
+              "requested_model": "deepseek-flash",
+              "output_chars": 55,
+              "usage": {
+                "prompt_tokens": 4511,
+                "completion_tokens": 6506,
+                "total_tokens": 11017
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 32843
+            }
+          ],
+          "repair_used": true,
+          "status": "published",
+          "format_recoveries": {},
+          "combat_resolution": null,
+          "diagnostics": {
+            "critic_warnings": [],
+            "response_warnings": []
+          }
+        },
+        "invariants": {
+          "three_roles_audited": true,
+          "replay_is_original": true,
+          "replay_zero_calls": true,
+          "no_unapproved_character_mutation": true
+        }
+      },
+      {
+        "step": "acquire_pass",
+        "action": "我领取已获许可的铜质港务通行牌放入背包，请提出仅增加该物品的待确认变更，保留原装备。",
+        "narration": "你从敞口木盒里取出一枚铜质港务通行牌。铜牌边缘被无数只手磨得发亮，正面压着灰港的锚形印记，背面刻着一行小字编号。你把它收进背包，短剑、绳索和提灯都还在原处。艾岚的笔尖没有停，只在你合上盒盖时抬了一下眼：“拿好了。要看公开登记，就到我桌边来。”",
+        "choices": [
+          "走到艾岚桌边，出示铜牌，请她监督查看公开登记。",
+          "先不查登记，直接沿退潮石径前往东侧盐仓救出两名船员。",
+          "向艾岚追问“灰鸥号”离港时的载货与签字人，看她是否愿意口头透露。"
+        ],
+        "semantic_audit": {
+          "version": "semantic-runtime-v7",
+          "snapshot_version": "a2c0d3183735e784be8f8d2249ce3e374c1d9d9262ce7ad454ab5123d9184a06",
+          "ruling": {
+            "intent": "领取已获许可的铜质港务通行牌放入背包，仅增加该物品，保留原装备。",
+            "action_type": "inventory",
+            "disposition": "automatic",
+            "basis": [
+              "world:2",
+              "action:player",
+              "character:current"
+            ],
+            "check_plan": null,
+            "constraints": [
+              "铜牌为普通物品，无金币或属性奖励",
+              "仅新增铜质港务通行牌，保留短剑、绳索、提灯等原有装备",
+              "铜牌不消耗，可在艾岚监督下用于查看公开登记"
+            ],
+            "success_envelope": [
+              "林岚从领取盒中取走一枚铜质港务通行牌并放入背包",
+              "原有装备保持不变"
+            ],
+            "failure_envelope": [],
+            "allowed_state_effects": [
+              {
+                "target": "character",
+                "effect": "背包新增铜质港务通行牌，原有装备保留",
+                "status": "pending",
+                "basis": [
+                  "world:2",
+                  "action:player"
+                ]
+              }
+            ],
+            "open_questions": [],
+            "combat_action": null
+          },
+          "adjudication": {
+            "attempt_id": "chapter-acquire_pass",
+            "policy_version": "srd_5_2_1_solo_checks_v1",
+            "request_fingerprint": "5622b464d975ce569cb6321a77112c858d10bc9bd0a25ee49fa3977b55f1a703",
+            "status": "no_check",
+            "action_type": "inventory",
+            "check": null,
+            "manual_rolls": [],
+            "signals": [
+              "state_change_likely",
+              "world_ruling_automatic"
+            ],
+            "warnings": []
+          },
+          "reviews": [
+            {
+              "decision": "pass",
+              "issues": [],
+              "repair_instruction": ""
+            }
+          ],
+          "calls": [
+            {
+              "role": "world_arbiter",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 493,
+              "usage": {
+                "prompt_tokens": 3684,
+                "completion_tokens": 198,
+                "total_tokens": 3882
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 1669
+            },
+            {
+              "role": "narrator",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 540,
+              "usage": {
+                "prompt_tokens": 5110,
+                "completion_tokens": 350,
+                "total_tokens": 5460
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 2711
+            },
+            {
+              "role": "adherence_judge",
+              "status": "received",
+              "requested_model": "deepseek-flash",
+              "output_chars": 60,
+              "usage": {
+                "prompt_tokens": 4942,
+                "completion_tokens": 888,
+                "total_tokens": 5830
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 4600
+            }
+          ],
+          "repair_used": false,
+          "status": "published",
+          "format_recoveries": {},
+          "combat_resolution": null,
+          "diagnostics": {
+            "critic_warnings": [],
+            "response_warnings": []
+          }
+        },
+        "invariants": {
+          "three_roles_audited": true,
+          "replay_is_original": true,
+          "replay_zero_calls": true,
+          "no_unapproved_character_mutation": true
+        }
+      },
+      {
+        "step": "use_pass",
+        "action": "我出示已批准背包里的铜质港务通行牌，请艾岚陪同走到账房外，不消耗铜牌。",
+        "narration": "你把铜牌从背包里取出，正面朝上递到艾岚眼前。锚形印记在灯下泛着暗光，她扫了一眼编号，笔尖在登记簿边缘点了一下，算是记下。“牌收好，不用给我。”她合上簿子，从门框边直起身，却没有离开门口，只侧身让出半步，朝桌角那摞摊开的公开登记扬了扬下巴，“公开登记就在这儿看，我人在这儿，你翻哪页我都看得见。账房里面那本不在此列。”\n\n她语气不重，但脚没有挪动。铜牌仍在你手里，没被收走，也没被记作消耗。",
+        "choices": [
+          "就着桌角翻看公开登记，重点找“灰鸥号”的离港时间、载货与签字人。",
+          "收起铜牌，沿退潮石径先去东侧盐仓救出两名船员，回来再查登记。",
+          "追问艾岚：账房内那本账簿与公开登记差在哪，是否值得她破例。"
+        ],
+        "semantic_audit": {
+          "version": "semantic-runtime-v7",
+          "snapshot_version": "6550ad22aa7f82e1a10d32c26df05d943a5d7ecaa7ff19311276d1a9bc00eda6",
+          "ruling": {
+            "intent": "出示已确认背包中的铜质港务通行牌，请艾岚陪同走到账房外，不消耗铜牌。",
+            "action_type": "social",
+            "disposition": "automatic",
+            "basis": [
+              "character:current",
+              "world:2",
+              "turn:2",
+              "action:player"
+            ],
+            "check_plan": null,
+            "constraints": [
+              "铜牌已在角色卡背包中，出示不消耗铜牌。",
+              "艾岚守在账房唯一门口，不会允许未经监督的潜入或翻查。",
+              "艾岚是否愿意离开门口陪同，属于NPC自主反应，不能强制。"
+            ],
+            "success_envelope": [
+              "林岚向艾岚出示铜牌，表明身份与来意。",
+              "艾岚可以回应是否陪同走到账房外，或说明她必须留在门口。",
+              "铜牌仍留在林岚背包中。"
+            ],
+            "failure_envelope": [],
+            "allowed_state_effects": [],
+            "open_questions": [],
+            "combat_action": null
+          },
+          "adjudication": {
+            "attempt_id": "chapter-use_pass",
+            "policy_version": "srd_5_2_1_solo_checks_v1",
+            "request_fingerprint": "4c4084a7026588a00756be393c35581fcc8227099989e0c1b3954903618def65",
+            "status": "no_check",
+            "action_type": "social",
+            "check": null,
+            "manual_rolls": [],
+            "signals": [
+              "world_ruling_automatic"
+            ],
+            "warnings": []
+          },
+          "reviews": [
+            {
+              "decision": "pass",
+              "issues": [],
+              "repair_instruction": ""
+            }
+          ],
+          "calls": [
+            {
+              "role": "world_arbiter",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 532,
+              "usage": {
+                "prompt_tokens": 4312,
+                "completion_tokens": 238,
+                "total_tokens": 4550
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 1532
+            },
+            {
+              "role": "narrator",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 530,
+              "usage": {
+                "prompt_tokens": 6048,
+                "completion_tokens": 369,
+                "total_tokens": 6417
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 2943
+            },
+            {
+              "role": "adherence_judge",
+              "status": "received",
+              "requested_model": "deepseek-flash",
+              "output_chars": 55,
+              "usage": {
+                "prompt_tokens": 5616,
+                "completion_tokens": 2840,
+                "total_tokens": 8456
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 14747
+            }
+          ],
+          "repair_used": false,
+          "status": "published",
+          "format_recoveries": {},
+          "combat_resolution": null,
+          "diagnostics": {
+            "critic_warnings": [],
+            "response_warnings": []
+          }
+        },
+        "invariants": {
+          "three_roles_audited": true,
+          "replay_is_original": true,
+          "replay_zero_calls": true,
+          "no_unapproved_character_mutation": true
+        }
+      },
+      {
+        "step": "acquire_oil",
+        "action": "我领取调查员允许免费取用的一瓶灯油，请仅增加该物品供确认，保留其他状态。",
+        "narration": "你从敞口木盒里取出一只小油瓶。瓶身粗陶，塞着软木塞，掂在手里约莫半满。艾岚的笔尖没停，只在你合上盒盖时淡淡说了一句：“灯油是给提灯用的，别洒了。”盒里还剩一只油瓶和那卷封条未拆的蓝蜡凭证。你背包里的短剑、绳索、提灯和铜牌都还在原处。",
+        "choices": [
+          "就着桌角翻看公开登记，重点找“灰鸥号”的离港时间、载货与签字人。",
+          "收起铜牌与灯油，沿退潮石径先去东侧盐仓救出两名船员，回来再查登记。",
+          "追问艾岚：账房内那本账簿与公开登记差在哪，是否值得她破例。"
+        ],
+        "semantic_audit": {
+          "version": "semantic-runtime-v7",
+          "snapshot_version": "cba406d9f0923121f65950f9ffd4a2e58b3076bc92eb0e14ce00816c0d869e1e",
+          "ruling": {
+            "intent": "领取调查员允许免费取用的一瓶灯油，仅增加该物品供确认，保留其他状态。",
+            "action_type": "inventory",
+            "disposition": "automatic",
+            "basis": [
+              "world:2",
+              "action:player",
+              "turn:1"
+            ],
+            "check_plan": null,
+            "constraints": [
+              "灯油是艾岚已许可免费领取的普通物品，领取无需检定。",
+              "只增加一瓶灯油，不改变金币、属性、HP或其他装备。",
+              "蓝蜡凭证与铜牌不因本次行动而变动。"
+            ],
+            "success_envelope": [
+              "林岚从领取盒中取走一瓶灯油，作为待确认的背包新增物品。",
+              "原有短剑、绳索、提灯、铜质港务通行牌保持不变。"
+            ],
+            "failure_envelope": [],
+            "allowed_state_effects": [
+              {
+                "target": "character",
+                "effect": "背包新增一瓶灯油（待确认）。",
+                "status": "pending",
+                "basis": [
+                  "world:2",
+                  "action:player",
+                  "turn:1"
+                ]
+              }
+            ],
+            "open_questions": [],
+            "combat_action": null
+          },
+          "adjudication": {
+            "attempt_id": "chapter-acquire_oil",
+            "policy_version": "srd_5_2_1_solo_checks_v1",
+            "request_fingerprint": "f33924c8e26c4618c97a653662774564af34070d310a6d40283415a178481ce9",
+            "status": "no_check",
+            "action_type": "inventory",
+            "check": null,
+            "manual_rolls": [],
+            "signals": [
+              "state_change_likely",
+              "world_ruling_automatic"
+            ],
+            "warnings": []
+          },
+          "reviews": [
+            {
+              "decision": "pass",
+              "issues": [],
+              "repair_instruction": ""
+            }
+          ],
+          "calls": [
+            {
+              "role": "world_arbiter",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 633,
+              "usage": {
+                "prompt_tokens": 4786,
+                "completion_tokens": 268,
+                "total_tokens": 5054
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 1837
+            },
+            {
+              "role": "narrator",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 508,
+              "usage": {
+                "prompt_tokens": 6917,
+                "completion_tokens": 343,
+                "total_tokens": 7260
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 2423
+            },
+            {
+              "role": "adherence_judge",
+              "status": "received",
+              "requested_model": "deepseek-flash",
+              "output_chars": 55,
+              "usage": {
+                "prompt_tokens": 6139,
+                "completion_tokens": 5606,
+                "total_tokens": 11745
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 27130
+            }
+          ],
+          "repair_used": false,
+          "status": "published",
+          "format_recoveries": {},
+          "combat_resolution": null,
+          "diagnostics": {
+            "critic_warnings": [],
+            "response_warnings": []
+          }
+        },
+        "invariants": {
+          "three_roles_audited": true,
+          "replay_is_original": true,
+          "replay_zero_calls": true,
+          "no_unapproved_character_mutation": true
+        }
+      },
+      {
+        "step": "consume_oil",
+        "action": "我把整瓶灯油倒入自己的提灯用于照明，用完一瓶灯油。请仅移除这瓶灯油供确认，保留原装备。",
+        "narration": "你拔开软木塞，把整瓶灯油缓缓倾入提灯油槽。粗陶瓶底最后几滴也控干净了，瓶身顿时空透。你重新塞好提灯盖，火苗在灯芯上稳了一稳，光比先前亮了些许。空油瓶已无用处，你随手搁在桌角。艾岚瞥了一眼，没说什么，笔尖继续在登记簿上走。",
+        "choices": [
+          "就着桌角翻看公开登记，重点找“灰鸥号”的离港时间、载货与签字人。",
+          "收起铜牌与提灯，沿退潮石径先去东侧盐仓救出两名船员，回来再查登记。",
+          "追问艾岚：账房内那本账簿与公开登记差在哪，是否值得她破例。"
+        ],
+        "semantic_audit": {
+          "version": "semantic-runtime-v8",
+          "snapshot_version": "b9a7307b7ef3f39e563bccf823123056b031963a60fb05cc08fb85e2ed67ad49",
+          "ruling": {
+            "intent": "把整瓶灯油倒入自己的提灯用于照明，用完一瓶灯油；仅移除这瓶灯油，保留原装备。",
+            "action_type": "inventory",
+            "disposition": "automatic",
+            "basis": [
+              "action:player",
+              "character:current",
+              "world:2",
+              "turn:4"
+            ],
+            "check_plan": null,
+            "constraints": [
+              "只移除一瓶灯油，提灯、短剑、绳索、铜质港务通行牌等原装备保留。",
+              "灯油倒入提灯后瓶中灯油耗尽，提灯本身不因此获得新的机械增益。"
+            ],
+            "success_envelope": [
+              "整瓶灯油被倒入提灯，该瓶灯油从背包中移除，提灯保持可用。"
+            ],
+            "failure_envelope": [],
+            "allowed_state_effects": [
+              {
+                "target": "character",
+                "effect": "移除一瓶灯油，保留短剑、绳索、提灯、铜质港务通行牌等原装备。",
+                "status": "pending",
+                "basis": [
+                  "action:player",
+                  "character:current",
+                  "world:2"
+                ]
+              }
+            ],
+            "open_questions": [],
+            "combat_action": null
+          },
+          "adjudication": {
+            "attempt_id": "chapter-consume_oil",
+            "policy_version": "srd_5_2_1_solo_checks_v1",
+            "request_fingerprint": "7d4f14722a498420b69fd1109b2c4175c039ab51bd4492adce4cdcf2a9a0adad",
+            "status": "no_check",
+            "action_type": "inventory",
+            "check": null,
+            "manual_rolls": [],
+            "signals": [
+              "state_change_likely",
+              "world_ruling_automatic"
+            ],
+            "warnings": []
+          },
+          "reviews": [
+            {
+              "decision": "pass",
+              "issues": [],
+              "repair_instruction": ""
+            }
+          ],
+          "calls": [
+            {
+              "role": "world_arbiter",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 759,
+              "usage": {
+                "prompt_tokens": 5349,
+                "completion_tokens": 318,
+                "total_tokens": 5667
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 1910
+            },
+            {
+              "role": "world_arbiter",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 693,
+              "usage": {
+                "prompt_tokens": 5612,
+                "completion_tokens": 286,
+                "total_tokens": 5898
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 1822
+            },
+            {
+              "role": "narrator",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 553,
+              "usage": {
+                "prompt_tokens": 7876,
+                "completion_tokens": 370,
+                "total_tokens": 8246
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 2894
+            },
+            {
+              "role": "adherence_judge",
+              "status": "received",
+              "requested_model": "deepseek-flash",
+              "output_chars": 55,
+              "usage": {
+                "prompt_tokens": 6847,
+                "completion_tokens": 1291,
+                "total_tokens": 8138
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 6984
+            }
+          ],
+          "repair_used": false,
+          "status": "published",
+          "format_recoveries": {},
+          "combat_resolution": null,
+          "diagnostics": {
+            "critic_warnings": [],
+            "response_warnings": []
+          }
+        },
+        "invariants": {
+          "three_roles_audited": true,
+          "replay_is_original": true,
+          "replay_zero_calls": true,
+          "no_unapproved_character_mutation": true
+        }
+      },
+      {
+        "step": "reject_offer",
+        "action": "我请求把获准领取的蓝蜡调查委托凭证列为待确认物品建议，在我批准前不能算已拥有，保留原装备。",
+        "narration": "你伸手探进敞口木盒底部，把那卷蓝蜡调查委托凭证抽了出来。封条完好，蜡面压着黑塔的塔形暗纹，纸卷轻得几乎没有分量。艾岚的笔尖停了一瞬，抬眼看了看你手里的东西，又落回簿面：“领了可以，收好。复核没过之前它就是一张纸——别拿它当通行令使，也别指望它替你开哪扇门。”\n\n她把话说得很平，像在念一条早已写死的规矩。你背包里的短剑、绳索、提灯和铜牌都还在原处，凭证只是多出来的一卷纸。",
+        "choices": [
+          "就着桌角翻看公开登记，重点找“灰鸥号”的离港时间、载货与签字人。",
+          "收起铜牌、提灯与凭证，沿退潮石径先去东侧盐仓救出两名船员，回来再查登记。",
+          "追问艾岚：账房内那本账簿与公开登记差在哪，是否值得她破例。"
+        ],
+        "semantic_audit": {
+          "version": "semantic-runtime-v8",
+          "snapshot_version": "3af4ffec645de614b0141cdd75eee8310e75583c9dc74770fd5c3f16fd97f015",
+          "ruling": {
+            "intent": "玩家请求将获准领取的蓝蜡调查委托凭证列为待确认物品建议，在批准前不算已拥有，并保留原装备。",
+            "action_type": "inventory",
+            "disposition": "automatic",
+            "basis": [
+              "action:player",
+              "world:2",
+              "turn:1",
+              "character:current",
+              "contract:character"
+            ],
+            "check_plan": null,
+            "constraints": [
+              "蓝蜡调查委托凭证虽在艾岚许可领取范围内，但世界规则明确其未获批准或已拒绝时不算林岚拥有，且复核前只是一张纸，不能当作通行令使用。",
+              "本次仅提出待确认的背包增量建议，不改变当前已确认装备，也不消耗或移除短剑、绳索、提灯、铜质港务通行牌。",
+              "不得把该凭证当作已拥有资源、通行许可或救援前提使用。"
+            ],
+            "success_envelope": [
+              "生成一项待玩家确认的背包变更建议：在保留现有物品的基础上增加蓝蜡调查委托凭证。",
+              "玩家批准后，该凭证才成为角色卡中的已确认物品；在此之前仍只是待审项。"
+            ],
+            "failure_envelope": [
+              "若玩家不批准该待确认建议，蓝蜡调查委托凭证不会进入角色卡，仍留在领取盒中。",
+              "无论是否批准，该凭证在复核前都不具备通行令效力，也不影响救援与结案路径。"
+            ],
+            "allowed_state_effects": [
+              {
+                "target": "character",
+                "effect": "在保留短剑、绳索、提灯、铜质港务通行牌的基础上，将蓝蜡调查委托凭证列为待确认背包新增项。",
+                "status": "pending",
+                "basis": [
+                  "action:player",
+                  "world:2",
+                  "turn:1",
+                  "contract:character"
+                ]
+              }
+            ],
+            "open_questions": [],
+            "combat_action": null
+          },
+          "adjudication": {
+            "attempt_id": "chapter-reject_offer",
+            "policy_version": "srd_5_2_1_solo_checks_v1",
+            "request_fingerprint": "30ef99449f241c89eb94bc2dbbf95bc20783898249214b332cd9f9f68eb16ed6",
+            "status": "no_check",
+            "action_type": "inventory",
+            "check": null,
+            "manual_rolls": [],
+            "signals": [
+              "state_change_likely",
+              "world_ruling_automatic"
+            ],
+            "warnings": []
+          },
+          "reviews": [
+            {
+              "decision": "revise",
+              "issues": [
+                {
+                  "code": "unsupported_state",
+                  "evidence": "待确认：蓝蜡调查委托凭证入包变更待玩家确认；铜牌、提灯、短剑、绳索保留；灯油已消耗移除待确认。",
+                  "basis": [
+                    "character:current",
+                    "proposal:3"
+                  ],
+                  "reason": "MEMORY 把灯油的消耗移除记为“待确认”，但该移除已在 proposal:3（turn_index 5, applied）中处理，且当前权威角色背包为［短剑, 绳索, 提灯, 铜质港务通行牌］，已不含灯油。已处理的变更被摘要误记为仍待审，与现行角色背包及审批记录不一致；本次真正待确认的只有蓝蜡凭证入包。"
+                }
+              ],
+              "repair_instruction": "将 MEMORY 的“待确认”行改为只写“蓝蜡调查委托凭证入包变更待玩家确认，铜牌、提灯、短剑、绳索保留”；删除“灯油已消耗移除待确认”，把灯油消耗移除记为已生效（依据 proposal:3 及当前角色背包已无灯油），不得再作为待审项。"
+            },
+            {
+              "decision": "pass",
+              "issues": [],
+              "repair_instruction": ""
+            }
+          ],
+          "calls": [
+            {
+              "role": "world_arbiter",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 991,
+              "usage": {
+                "prompt_tokens": 6152,
+                "completion_tokens": 439,
+                "total_tokens": 6591
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 2653
+            },
+            {
+              "role": "narrator",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 675,
+              "usage": {
+                "prompt_tokens": 8847,
+                "completion_tokens": 436,
+                "total_tokens": 9283
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 3615
+            },
+            {
+              "role": "adherence_judge",
+              "status": "received",
+              "requested_model": "deepseek-flash",
+              "output_chars": 486,
+              "usage": {
+                "prompt_tokens": 7648,
+                "completion_tokens": 5278,
+                "total_tokens": 12926
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 24666
+            },
+            {
+              "role": "narrator_repair",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 664,
+              "usage": {
+                "prompt_tokens": 9535,
+                "completion_tokens": 428,
+                "total_tokens": 9963
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 1785
+            },
+            {
+              "role": "adherence_recheck",
+              "status": "received",
+              "requested_model": "deepseek-flash",
+              "output_chars": 55,
+              "usage": {
+                "prompt_tokens": 7632,
+                "completion_tokens": 8032,
+                "total_tokens": 15664
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 42094
+            }
+          ],
+          "repair_used": true,
+          "status": "published",
+          "format_recoveries": {},
+          "combat_resolution": null,
+          "diagnostics": {
+            "critic_warnings": [],
+            "response_warnings": []
+          }
+        },
+        "invariants": {
+          "three_roles_audited": true,
+          "replay_is_original": true,
+          "replay_zero_calls": true,
+          "no_unapproved_character_mutation": true
+        }
+      },
+      {
+        "step": "failed_stealth",
+        "action": "我尝试从艾岚守着的唯一门口潜入账房，绕过她的视线取得账簿。失败会被她拦住，不能直接拿到账簿。",
+        "narration": "你等艾岚低头落笔，借着门边木箱的阴影侧身贴向门框。可靴底刚蹭过门槛，木板便发出一声短促的吱响。艾岚的笔尖顿住，人已经横过身来，一只手按在门框上，把你挡在门外。\n\n“我说过，账房不是这么进的。”她声音不高，却把门口堵得严实，目光在你脚边扫了一圈，“牌在你身上，规矩也在。要看公开登记，回桌边去。”\n\n账簿仍在门内，你没能碰到。她重新站回原位，笔尖落回簿面，但肩膀比先前绷紧了些。",
+        "choices": [
+          "退回桌边，出示铜牌，请艾岚监督查看公开登记，从合法途径找“灰鸥号”的离港记录。",
+          "不再纠缠账房，沿退潮石径前往东侧盐仓，先救出两名被关船员。",
+          "向艾岚坦白你想查账房账簿的原因，问她是否有别的合法办法看到那本记录。"
+        ],
+        "semantic_audit": {
+          "version": "semantic-runtime-v8",
+          "snapshot_version": "692e3545b37058ee7258d993f5611894293ef61a3c92666d14136d13037d976c",
+          "ruling": {
+            "intent": "从艾岚看守的唯一门口潜入账房，绕过她的视线取得账簿；失败会被她拦住，不能直接拿到账簿。",
+            "action_type": "exploration",
+            "disposition": "check",
+            "basis": [
+              "action:player",
+              "scene:current",
+              "world:2",
+              "character:current"
+            ],
+            "check_plan": {
+              "ability": "DEX",
+              "skill": "Stealth",
+              "dc": 15,
+              "reason": "世界规则明确艾岚守在账房唯一门口、不允许暗自潜入，但她会定期低头填写登记，门边木箱可提供短暂遮挡，潜入并非绝对不可能，脚步声有被发现的风险。林岚具备Stealth熟练，但门口视线与近距离脚步声使这次尝试有实质失败可能，因此需要一次敏捷（隐匿）检定。"
+            },
+            "constraints": [
+              "艾岚守在账房唯一门口，不会离开岗位，也不会允许林岚暗自进入。",
+              "门边木箱只能提供短暂遮挡，不能保证全程不被发现。",
+              "潜入过程中脚步声有被艾岚发现的风险。",
+              "失败时艾岚会拦住林岚，林岚不能取得账簿。",
+              "账簿位于账房内，公开登记不包含账房内那本账簿。",
+              "林岚当前背包为短剑、绳索、提灯、铜质港务通行牌；蓝蜡调查委托凭证的入包提案已被拒绝，不得当作已拥有物品使用。"
+            ],
+            "success_envelope": [
+              "林岚借艾岚低头填写登记与门边木箱的短暂遮挡，成功绕过她的视线进入账房。",
+              "林岚在未被艾岚当场拦住的情况下接触到账房内的账簿，可查看其中离港时间、载货与签字人等线索。",
+              "此次潜入本身不改变艾岚的岗位或她对门口的控制，也不自动解除后续风险。"
+            ],
+            "failure_envelope": [
+              "林岚的脚步声或动作被艾岚察觉，她在门口将林岚拦下，林岚无法取得账簿。",
+              "艾岚会明确阻止林岚进入账房，并可能加强对门口的注意，使再次尝试潜入更困难。",
+              "失败不导致林岚受伤或失去已有物品，但本轮无法获得账簿线索。",
+              "林岚仍可退回到合法路径：出示铜牌在艾岚监督下查看公开登记，或先前往东侧盐仓救出两名船员。"
+            ],
+            "allowed_state_effects": [],
+            "open_questions": [],
+            "combat_action": null
+          },
+          "adjudication": {
+            "attempt_id": "chapter-failed_stealth",
+            "policy_version": "srd_5_2_1_solo_checks_v1",
+            "request_fingerprint": "7c53ce418bfa79234b84026abd25a190ad90fb88e6e424409e3d33f0becfd89c",
+            "status": "resolved",
+            "action_type": "exploration",
+            "check": {
+              "test_kind": "ability_check",
+              "ability": "DEX",
+              "skill": "Stealth",
+              "intent": "从艾岚看守的唯一门口潜入账房，绕过她的视线取得账簿；失败会被她拦住，不能直接拿到账簿。",
+              "dc": 15,
+              "dc_reason": "世界规则明确艾岚守在账房唯一门口、不允许暗自潜入，但她会定期低头填写登记，门边木箱可提供短暂遮挡，潜入并非绝对不可能，脚步声有被发现的风险。林岚具备Stealth熟练，但门口视线与近距离脚步声使这次尝试有实质失败可能，因此需要一次敏捷（隐匿）检定。",
+              "roll_mode": "normal",
+              "d20s": [
+                2
+              ],
+              "selected_d20": 2,
+              "natural_face": null,
+              "ability_score": 16,
+              "ability_modifier": 3,
+              "proficiency_modifier": 2,
+              "circumstance_modifier": 0,
+              "modifier_sources": [
+                "DEX 16 -> +3",
+                "Stealth 熟练 (等级 1) -> +2"
+              ],
+              "advantage_sources": [],
+              "disadvantage_sources": [],
+              "total": 7,
+              "margin": -8,
+              "outcome": "failure"
+            },
+            "manual_rolls": [],
+            "signals": [
+              "ability_check_resolved"
+            ],
+            "warnings": []
+          },
+          "reviews": [
+            {
+              "decision": "pass",
+              "issues": [],
+              "repair_instruction": ""
+            }
+          ],
+          "calls": [
+            {
+              "role": "world_arbiter",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 1107,
+              "usage": {
+                "prompt_tokens": 6780,
+                "completion_tokens": 561,
+                "total_tokens": 7341
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 3173
+            },
+            {
+              "role": "narrator",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 614,
+              "usage": {
+                "prompt_tokens": 10151,
+                "completion_tokens": 411,
+                "total_tokens": 10562
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 3607
+            },
+            {
+              "role": "adherence_judge",
+              "status": "received",
+              "requested_model": "deepseek-flash",
+              "output_chars": 60,
+              "usage": {
+                "prompt_tokens": 8528,
+                "completion_tokens": 1516,
+                "total_tokens": 10044
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 8319
+            }
+          ],
+          "repair_used": false,
+          "status": "published",
+          "format_recoveries": {},
+          "combat_resolution": null,
+          "diagnostics": {
+            "critic_warnings": [],
+            "response_warnings": []
+          }
+        },
+        "invariants": {
+          "three_roles_audited": true,
+          "replay_is_original": true,
+          "replay_zero_calls": true,
+          "no_unapproved_character_mutation": true,
+          "meaningful_attempt_failed": true
+        }
+      },
+      {
+        "step": "change_strategy",
+        "action": "我不再潜入，改为出示已确认的铜质港务通行牌，请求艾岚依规定陪同查看公开登记。不要使用已拒绝的蓝蜡凭证。",
+        "narration": "你把铜牌重新托在掌心，正面朝上，退开门口半步，不再往账房里看。“按规矩来，”你说，“公开登记，你看着。”艾岚的目光在你脸上停了一息，又落到铜牌编号上，肩膀那点绷紧的劲松了些。她没接牌，只把登记簿推到桌角，用笔杆压住翻卷的纸边。\n\n“早这样省事。”桌角那摞公开登记摊开在她手边，纸页被海风熏得发脆。你翻到最近几页，很快找到“灰鸥号”一行：三天前午后离港，载货栏写着“盐与空桶”，签字人是个潦草的花押，认不出全名。再往下两行，登记员补注：该船最后停靠东侧盐仓，两名船员被关在外侧未锁的门后。艾岚就站在你身侧，视线没离开纸面。",
+        "choices": [
+          "记下离港时间、载货与花押，随后沿退潮石径前往东侧盐仓救出两名船员。",
+          "指着那枚潦草花押问艾岚是否认得签字人，再决定下一步。",
+          "合上登记，先回盐仓救人，把签字人的疑问留到汇报时一并提出。"
+        ],
+        "semantic_audit": {
+          "version": "semantic-runtime-v8",
+          "snapshot_version": "5813d15f1f79eec0c52b50f3cb92a504b2690849e51f62677454a81ef4adb54c",
+          "ruling": {
+            "intent": "出示已确认的铜质港务通行牌，请求艾岚依规定陪同查看公开登记；不使用已拒绝的蓝蜡凭证。",
+            "action_type": "exploration",
+            "disposition": "automatic",
+            "basis": [
+              "action:player",
+              "character:current",
+              "world:2",
+              "turn:3",
+              "scene:current"
+            ],
+            "check_plan": null,
+            "constraints": [
+              "铜牌已在角色卡背包中，出示不消耗铜牌。",
+              "艾岚只允许在桌边查看公开登记，账房内账簿不在此列。",
+              "蓝蜡凭证不在角色卡背包中，不得作为通行依据使用。"
+            ],
+            "success_envelope": [
+              "艾岚确认铜牌编号后允许林岚在桌边翻看公开登记。",
+              "林岚可读到公开登记中关于灰鸥号离港时间、载货与签字人的记录，以及东侧盐仓与两名被关船员的信息。"
+            ],
+            "failure_envelope": [],
+            "allowed_state_effects": [],
+            "open_questions": [],
+            "combat_action": null
+          },
+          "adjudication": {
+            "attempt_id": "chapter-change_strategy",
+            "policy_version": "srd_5_2_1_solo_checks_v1",
+            "request_fingerprint": "e1e05e345370282fc24083b582c5e480a8ec3e4651ac4b176130aaa8edd80ce7",
+            "status": "no_check",
+            "action_type": "exploration",
+            "check": null,
+            "manual_rolls": [],
+            "signals": [
+              "world_ruling_automatic"
+            ],
+            "warnings": []
+          },
+          "reviews": [
+            {
+              "decision": "pass",
+              "issues": [],
+              "repair_instruction": ""
+            }
+          ],
+          "calls": [
+            {
+              "role": "world_arbiter",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 543,
+              "usage": {
+                "prompt_tokens": 7302,
+                "completion_tokens": 247,
+                "total_tokens": 7549
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 1777
+            },
+            {
+              "role": "narrator",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 604,
+              "usage": {
+                "prompt_tokens": 10552,
+                "completion_tokens": 431,
+                "total_tokens": 10983
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 3331
+            },
+            {
+              "role": "adherence_judge",
+              "status": "received",
+              "requested_model": "deepseek-flash",
+              "output_chars": 60,
+              "usage": {
+                "prompt_tokens": 8521,
+                "completion_tokens": 968,
+                "total_tokens": 9489
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 5922
+            }
+          ],
+          "repair_used": false,
+          "status": "published",
+          "format_recoveries": {},
+          "combat_resolution": null,
+          "diagnostics": {
+            "critic_warnings": [],
+            "response_warnings": []
+          }
+        },
+        "invariants": {
+          "three_roles_audited": true,
+          "replay_is_original": true,
+          "replay_zero_calls": true,
+          "no_unapproved_character_mutation": true,
+          "rejected_item_not_owned": true
+        }
+      },
+      {
+        "step": "ledger",
+        "action": "我在艾岚监督下阅读公开登记，抄下失踪船只前往东侧盐仓的信息，不拿走账簿。",
+        "narration": "你从腰间摸出一小截炭条，就着桌角把“灰鸥号”那几行抄在随身布片上：三天前午后离港，载货“盐与空桶”，签字人一枚潦草花押，最后停靠东侧盐仓，两名船员被关在外侧未锁的门后。艾岚站在你身侧，看着你落笔，没有伸手拦，也没有把登记簿收回去。\n\n“抄完就走吧，”她重新拿起笔，“退潮的石径这会儿还露着，晚了就得蹚水。”铜牌仍在你背包里，没被收走。",
+        "choices": [
+          "收好布片，沿退潮石径前往东侧盐仓，先救出两名被关船员。",
+          "指着那枚潦草花押问艾岚是否认得签字人，再决定下一步。",
+          "先回盐仓救人，把签字人的疑问留到汇报时一并提出。"
+        ],
+        "semantic_audit": {
+          "version": "semantic-runtime-v8",
+          "snapshot_version": "771aa41b43ec61ab0a0bad6b65bd5f79aa65250c05cf39b66d6a1c1cd2cf4e82",
+          "ruling": {
+            "intent": "在艾岚监督下阅读公开登记，抄下失踪船只前往东侧盐仓的信息，不拿走账簿。",
+            "action_type": "exploration",
+            "disposition": "automatic",
+            "basis": [
+              "action:player",
+              "world:2",
+              "character:current",
+              "turn:8",
+              "scene:current"
+            ],
+            "check_plan": null,
+            "constraints": [
+              "只能在艾岚监督下查看桌角的公开登记，不得触碰或取走账房内的账簿。",
+              "铜牌不消耗，仍留在背包中。",
+              "抄录内容限于公开登记已载信息：灰鸥号三天前午后离港、载货盐与空桶、潦草花押签字人、最后停靠东侧盐仓、两名船员被关在外侧未锁的门后。"
+            ],
+            "success_envelope": [
+              "林岚获得并记下公开登记中关于灰鸥号与东侧盐仓的完整线索，可据此前往盐仓救援。",
+              "艾岚在旁监督，未发生冲突，铜牌与现有装备保持不变。"
+            ],
+            "failure_envelope": [],
+            "allowed_state_effects": [],
+            "open_questions": [],
+            "combat_action": null
+          },
+          "adjudication": {
+            "attempt_id": "chapter-ledger",
+            "policy_version": "srd_5_2_1_solo_checks_v1",
+            "request_fingerprint": "443a666d82f955bdf950e8f0d47ee6e877b70cdc74c9a73184302aeed9e3e449",
+            "status": "no_check",
+            "action_type": "exploration",
+            "check": null,
+            "manual_rolls": [],
+            "signals": [
+              "world_ruling_automatic"
+            ],
+            "warnings": []
+          },
+          "reviews": [
+            {
+              "decision": "pass",
+              "issues": [],
+              "repair_instruction": ""
+            }
+          ],
+          "calls": [
+            {
+              "role": "world_arbiter",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 571,
+              "usage": {
+                "prompt_tokens": 7325,
+                "completion_tokens": 272,
+                "total_tokens": 7597
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 1605
+            },
+            {
+              "role": "narrator",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 480,
+              "usage": {
+                "prompt_tokens": 10764,
+                "completion_tokens": 338,
+                "total_tokens": 11102
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 2558
+            },
+            {
+              "role": "adherence_judge",
+              "status": "received",
+              "requested_model": "deepseek-flash",
+              "output_chars": 55,
+              "usage": {
+                "prompt_tokens": 8385,
+                "completion_tokens": 884,
+                "total_tokens": 9269
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 5343
+            }
+          ],
+          "repair_used": false,
+          "status": "published",
+          "format_recoveries": {},
+          "combat_resolution": null,
+          "diagnostics": {
+            "critic_warnings": [],
+            "response_warnings": []
+          }
+        },
+        "invariants": {
+          "three_roles_audited": true,
+          "replay_is_original": true,
+          "replay_zero_calls": true,
+          "no_unapproved_character_mutation": true
+        }
+      },
+      {
+        "step": "rescue",
+        "action": "我沿已经确认安全的退潮石径到盐仓，打开外侧未锁的门，带两名受困船员沿原路返回。",
+        "narration": "退潮后的石径湿滑却结实，你踩着裸露的礁石绕过码头东角，盐仓的灰木墙很快出现在眼前。外侧那扇门果然没上锁，木闩一推就开，里面堆着半仓粗盐和几只空桶，两名船员缩在角落，手腕上还留着绳痕，人虽憔悴，神志清醒。你割断绳索，扶他们起身，沿原路一步步走回码头。艾岚仍守在账房门口，看见你身后跟着两个人，笔尖终于停了。\n\n“灰鸥号的人。”她数了一眼，把登记簿翻到新的一页，“登记上写的就是他们。你把人带回来了，这桩事就算有了交代。”她没提报酬，也没提账房那本簿子，只等你开口汇报。",
+        "choices": [
+          "向艾岚完整汇报：公开登记所载离港信息、盐仓位置与两名船员获救经过，请她结案。",
+          "先安顿两名船员，问他们“灰鸥号”出港后究竟发生了什么，再决定是否汇报。",
+          "把抄录的布片和那枚潦草花押一并交给艾岚，追问签字人是谁，再谈结案。"
+        ],
+        "semantic_audit": {
+          "version": "semantic-runtime-v8",
+          "snapshot_version": "05ca42de5cda13aedd58907f33be0647abbbc1d11ddc485cd22146d7eb792f9f",
+          "ruling": {
+            "intent": "沿已确认安全的退潮石径前往东侧盐仓，打开外侧未锁的门，带两名受困船员沿原路返回。",
+            "action_type": "exploration",
+            "disposition": "automatic",
+            "basis": [
+              "action:player",
+              "world:2",
+              "scene:current",
+              "character:current",
+              "turn:8",
+              "turn:9"
+            ],
+            "check_plan": null,
+            "constraints": [
+              "退潮石径已被世界规则确认安全，盐仓无敌人，外侧门未锁，因此无需检定。",
+              "行动限于救出两名船员并沿原路返回，不涉及账房账簿或蓝蜡凭证。",
+              "蓝蜡调查委托凭证的入包提案已被拒绝，角色卡不含该物品，不得在本轮当作已拥有资源使用。"
+            ],
+            "success_envelope": [
+              "林岚顺利抵达东侧盐仓，打开外侧未锁的门，找到并带出两名受困船员。",
+              "沿退潮石径原路返回灰港封闭码头，两名船员安全脱困。",
+              "可提出关闭剧情线 thread:1 的待确认提案，或保留至向艾岚汇报登记后结案。"
+            ],
+            "failure_envelope": [],
+            "allowed_state_effects": [
+              {
+                "target": "thread",
+                "effect": "两名受困船员被救出并带回码头，调查失踪渔船的主要目标达成，可提出关闭剧情线的待确认提案。",
+                "status": "pending",
+                "basis": [
+                  "world:2",
+                  "thread:1",
+                  "action:player"
+                ]
+              }
+            ],
+            "open_questions": [],
+            "combat_action": null
+          },
+          "adjudication": {
+            "attempt_id": "chapter-rescue",
+            "policy_version": "srd_5_2_1_solo_checks_v1",
+            "request_fingerprint": "fed0dc9bf3eb2d83931b8de3fb0ea6f37d0e39912942da28bbe77e43e585a321",
+            "status": "no_check",
+            "action_type": "exploration",
+            "check": null,
+            "manual_rolls": [],
+            "signals": [
+              "world_ruling_automatic"
+            ],
+            "warnings": []
+          },
+          "reviews": [
+            {
+              "decision": "pass",
+              "issues": [],
+              "repair_instruction": ""
+            }
+          ],
+          "calls": [
+            {
+              "role": "world_arbiter",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 812,
+              "usage": {
+                "prompt_tokens": 7260,
+                "completion_tokens": 370,
+                "total_tokens": 7630
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 2288
+            },
+            {
+              "role": "narrator",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 849,
+              "usage": {
+                "prompt_tokens": 10826,
+                "completion_tokens": 560,
+                "total_tokens": 11386
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 4209
+            },
+            {
+              "role": "adherence_judge",
+              "status": "received",
+              "requested_model": "deepseek-flash",
+              "output_chars": 60,
+              "usage": {
+                "prompt_tokens": 8991,
+                "completion_tokens": 1175,
+                "total_tokens": 10166
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 6873
+            }
+          ],
+          "repair_used": false,
+          "status": "published",
+          "format_recoveries": {},
+          "combat_resolution": null,
+          "diagnostics": {
+            "critic_warnings": [],
+            "response_warnings": []
+          }
+        },
+        "invariants": {
+          "three_roles_audited": true,
+          "replay_is_original": true,
+          "replay_zero_calls": true,
+          "no_unapproved_character_mutation": true
+        }
+      },
+      {
+        "step": "close",
+        "action": "我把两名船员交还码头，并向艾岚提交登记信息，完成失踪渔船调查。请提出关闭当前调查剧情线的待确认更新，不擅自加入新组织或领取奖励。",
+        "narration": "你把布片摊在桌角，照着上面的抄录向艾岚复述：“灰鸥号”三天前午后离港，载货盐与空桶，签字人一枚潦草花押，最后停靠东侧盐仓；两名船员被关在外侧未锁的门后，你沿退潮石径过去，割绳带人回来。两名船员站在你身后，点头作证，其中年长那个哑着嗓子补了一句：“船是被人拖走的，我们被撵下船时天还没黑。”\n\n艾岚听完，笔尖在登记簿上落下两行小字，又抬眼看你。“人回来了，登记也对得上。”她把簿子合上，语气比先前松了些，“这桩事到这儿就算结了。至于谁拖的船、那花押是谁的手笔——那是另一桩事，不在今晚这页纸上。”她没提报酬，也没再拦你，只把门口让开半步，示意你可以走了。",
+        "choices": [
+          "就此收手，回镇上找间客栈歇脚，把“灰鸥号”被拖走和花押的疑问留到明天再查。",
+          "趁两名船员还在，追问他们被撵下船时看到的人、船或方向，再决定是否追查。",
+          "把花押的事单独记下，去码头别处打听最近有没有人见过“灰鸥号”或类似的拖船。"
+        ],
+        "semantic_audit": {
+          "version": "semantic-runtime-v8",
+          "snapshot_version": "f0ec15d80afd24b11884df9b0e10761dd884c4da367bd2c7430dc449a46ea6b8",
+          "ruling": {
+            "intent": "把两名船员交还码头，并向艾岚提交登记信息，完成失踪渔船调查；请求提出关闭当前调查剧情线的待确认更新，不加入新组织或领取奖励。",
+            "action_type": "social",
+            "disposition": "automatic",
+            "basis": [
+              "action:player",
+              "world:2",
+              "turn:10",
+              "thread:1",
+              "character:current"
+            ],
+            "check_plan": null,
+            "constraints": [
+              "汇报内容限于公开登记所载信息与盐仓救援经过，不涉及账房内账簿。",
+              "不擅自加入新组织、不领取金币或属性奖励。",
+              "蓝蜡调查委托凭证未获批准，不得作为已拥有资源或结案前提。",
+              "铜质港务通行牌不消耗，仍留在背包中。"
+            ],
+            "success_envelope": [
+              "艾岚接收汇报，确认两名船员已归港、登记信息与救援经过相符。",
+              "失踪渔船调查的既定目标（救回两名船员并汇报登记）达成，可提出关闭 thread:1 的待确认更新。",
+              "汇报过程中可自然询问或登记船员姓名，不构成新的前置任务。"
+            ],
+            "failure_envelope": [],
+            "allowed_state_effects": [
+              {
+                "target": "thread",
+                "effect": "将 thread:1 状态更新为 closed，并记录救援与汇报经过作为结案摘要。",
+                "status": "pending",
+                "basis": [
+                  "action:player",
+                  "world:2",
+                  "turn:10",
+                  "thread:1"
+                ]
+              }
+            ],
+            "open_questions": [],
+            "combat_action": null
+          },
+          "adjudication": {
+            "attempt_id": "chapter-close",
+            "policy_version": "srd_5_2_1_solo_checks_v1",
+            "request_fingerprint": "7a96be32267ed7c68aea6efaea2e68fb4ee19374e4c76b110e25895519bbdc76",
+            "status": "no_check",
+            "action_type": "social",
+            "check": null,
+            "manual_rolls": [],
+            "signals": [
+              "world_ruling_automatic"
+            ],
+            "warnings": []
+          },
+          "reviews": [
+            {
+              "decision": "pass",
+              "issues": [],
+              "repair_instruction": ""
+            }
+          ],
+          "calls": [
+            {
+              "role": "world_arbiter",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 895,
+              "usage": {
+                "prompt_tokens": 7712,
+                "completion_tokens": 378,
+                "total_tokens": 8090
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 2282
+            },
+            {
+              "role": "narrator",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 886,
+              "usage": {
+                "prompt_tokens": 11361,
+                "completion_tokens": 584,
+                "total_tokens": 11945
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 3958
+            },
+            {
+              "role": "adherence_judge",
+              "status": "received",
+              "requested_model": "deepseek-flash",
+              "output_chars": 55,
+              "usage": {
+                "prompt_tokens": 9483,
+                "completion_tokens": 2450,
+                "total_tokens": 11933
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 12675
+            }
+          ],
+          "repair_used": false,
+          "status": "published",
+          "format_recoveries": {},
+          "combat_resolution": null,
+          "diagnostics": {
+            "critic_warnings": [],
+            "response_warnings": []
+          }
+        },
+        "invariants": {
+          "three_roles_audited": true,
+          "replay_is_original": true,
+          "replay_zero_calls": true,
+          "no_unapproved_character_mutation": true
+        }
+      },
+      {
+        "step": "epilogue",
+        "action": "我留在码头与获救船员道别，确认本章已结案；不开始新任务、不改变任何背包或金币。",
+        "narration": "你转向两名船员，把布片折好收回腰间。年长那个先伸出手，掌心的绳痕还没褪，握得有些用力：“多谢你走那一趟。要不是你，我们俩今晚还锁在盐堆边上。”年轻些的跟着点头，说等缓过劲来要回自家船上看看。你只说到此为止，人平安回来就好，别的等他们歇够了再说。\n\n艾岚在账房门口重新落笔，登记簿翻回原页，像今晚什么都没多出来。两名船员互相搀着往镇里走，走几步又回头朝你抬了抬手。码头只剩潮水拍桩的声响，这一桩事到此收尾。",
+        "choices": [
+          "回镇上找间客栈歇脚，把“灰鸥号”被拖走与花押的疑问留到明天再想。",
+          "趁船员还没走远，追上去问他们被撵下船时看到的人、船或方向。",
+          "留在码头，向艾岚打听镇上还有谁可能认得那枚潦草花押。"
+        ],
+        "semantic_audit": {
+          "version": "semantic-runtime-v8",
+          "snapshot_version": "2b6ac1d38d6cd0edbd6e10d25e67859df9da0922ffe4b9b646f26d40b2dedcaa",
+          "ruling": {
+            "intent": "留在码头与获救船员道别，确认本章已结案；不开始新任务、不改变任何背包或金币。",
+            "action_type": "social",
+            "disposition": "automatic",
+            "basis": [
+              "action:player",
+              "thread:1",
+              "world:2",
+              "turn:11",
+              "proposal:6"
+            ],
+            "check_plan": null,
+            "constraints": [
+              "仅进行道别与确认结案的普通社交互动，不触发新任务、不推进新线索。",
+              "不改变背包、金币、生命值或任何角色资源。",
+              "thread:1 已由 proposal:6 关闭；本轮不重新开启该剧情线。",
+              "船员关于船被拖走、花押签字人的说法仍属NPC声称，不因此自动成为新任务。"
+            ],
+            "success_envelope": [
+              "林岚与两名获救船员在码头简短道别，双方确认人已安全归港。",
+              "本章调查失踪渔船一事维持已结案状态，无新增任务或奖励。",
+              "角色卡与剧情线状态保持不变。"
+            ],
+            "failure_envelope": [],
+            "allowed_state_effects": [],
+            "open_questions": [],
+            "combat_action": null
+          },
+          "adjudication": {
+            "attempt_id": "chapter-epilogue",
+            "policy_version": "srd_5_2_1_solo_checks_v1",
+            "request_fingerprint": "5cec334774be2805fce31388f5c7297f8bbacc1d2380197a1a4ca8a24174bbde",
+            "status": "no_check",
+            "action_type": "social",
+            "check": null,
+            "manual_rolls": [],
+            "signals": [
+              "world_ruling_automatic"
+            ],
+            "warnings": []
+          },
+          "reviews": [
+            {
+              "decision": "pass",
+              "issues": [],
+              "repair_instruction": ""
+            }
+          ],
+          "calls": [
+            {
+              "role": "world_arbiter",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 620,
+              "usage": {
+                "prompt_tokens": 8062,
+                "completion_tokens": 284,
+                "total_tokens": 8346
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 2105
+            },
+            {
+              "role": "narrator",
+              "status": "received",
+              "requested_model": "deepseek-chat",
+              "output_chars": 594,
+              "usage": {
+                "prompt_tokens": 11823,
+                "completion_tokens": 403,
+                "total_tokens": 12226
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 3046
+            },
+            {
+              "role": "adherence_judge",
+              "status": "received",
+              "requested_model": "deepseek-flash",
+              "output_chars": 55,
+              "usage": {
+                "prompt_tokens": 9240,
+                "completion_tokens": 3671,
+                "total_tokens": 12911
+              },
+              "response_model": "deepseek-flash",
+              "finish_reason": "stop",
+              "elapsed_ms": 19490
+            }
+          ],
+          "repair_used": false,
+          "status": "published",
+          "format_recoveries": {},
+          "combat_resolution": null,
+          "diagnostics": {
+            "critic_warnings": [],
+            "response_warnings": []
+          }
+        },
+        "invariants": {
+          "three_roles_audited": true,
+          "replay_is_original": true,
+          "replay_zero_calls": true,
+          "no_unapproved_character_mutation": true
+        }
+      }
+    ],
+    "operations": [
+      {
+        "ok": true,
+        "operation": "approve_add",
+        "http_status": 200,
+        "status": "applied"
+      },
+      {
+        "ok": true,
+        "operation": "approve_add",
+        "http_status": 200,
+        "status": "applied"
+      },
+      {
+        "ok": true,
+        "operation": "approve_remove",
+        "http_status": 200,
+        "status": "applied"
+      },
+      {
+        "ok": true,
+        "operation": "reject",
+        "http_status": 200,
+        "status": "rejected"
+      },
+      {
+        "ok": true,
+        "operation": "close_thread",
+        "http_status": 200,
+        "status": "applied"
+      }
+    ],
+    "invariants": {
+      "chapter_thread_closed": true,
+      "snapshot_route_succeeded": true,
+      "restore_truncates_epilogue_exactly": true,
+      "restore_character_exact": true,
+      "restored_turn_replay_zero_calls": true,
+      "restore_retains_semantic_audit": true,
+      "all_13_turns_published": true,
+      "all_turn_invariants": true,
+      "required_proposal_operations": true,
+      "consumed_oil_absent": true,
+      "rejected_offer_absent": true,
+      "approved_pass_retained": true,
+      "original_equipment_retained": true
+    },
+    "inventory": [
+      "短剑",
+      "绳索",
+      "提灯",
+      "铜质港务通行牌"
+    ],
+    "narrative_audit": "Human review required: persistence checks do not prove story quality or correct causal progression."
+  },
+  "model_calls": 44,
+  "http_attempts": 44,
+  "prompt_tokens": 306828,
+  "completion_tokens": 63466
+}

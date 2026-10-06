@@ -40,6 +40,11 @@ class TestThreadUpdates(unittest.TestCase):
 
         self.assertEqual(updates, [{"id": 7, "status": "closed"}])
 
+    def test_validation_rejects_boolean_or_fractional_priority(self) -> None:
+        for value in (True, False, 1.5):
+            with self.subTest(value=value), self.assertRaises(GuardrailError):
+                validate_thread_updates_json(json.dumps({"updates": [{"title": "quest", "priority": value}]}))
+
     def _conn(self) -> tuple[tempfile.TemporaryDirectory, sqlite3.Connection, int, int]:
         tmp = tempfile.TemporaryDirectory()
         db_path = Path(tmp.name) / "test.sqlite3"

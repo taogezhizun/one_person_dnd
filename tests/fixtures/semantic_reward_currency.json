@@ -1,0 +1,347 @@
+{
+  "source": {
+    "report": "docs/research/2026-10-05-natural-rescue-persistent.json",
+    "attempt_id": "adventure-10-reward",
+    "original_prompt_version": "semantic-runtime-v8",
+    "calibration_prompt_version": "semantic-runtime-v9",
+    "scope": "Original stored reward candidate read-only from synthetic DB. Original turn_runs snapshot was cleared by the successful restore, so selected facts are reconstructed from the preceding approved character/report and restored world/session/thread sources. New contract is used; this is not an exact replay or rerun of the original run."
+  },
+  "cases": [
+    {
+      "facts": [
+        {
+          "id": "action:player",
+          "kind": "player_intent",
+          "status": "intent_only",
+          "content": "我问医务助手，这趟救助和护送还有没有遗漏的紧急事，医务点是否愿意给些小额劳务补偿；若没有报酬我也不纠缠。"
+        },
+        {
+          "id": "scene:current",
+          "kind": "scene",
+          "status": "confirmed",
+          "content": "{\"title\": \"西码头黄昏\", \"current_scene\": \"黄昏的灰港西码头，公开船期板一行墨迹被涂改，渔船潮燕号迟迟未归。守卫林汀在仓区门口，医务助手背着有限的绷带。栈桥角落的瘦黑野狗龇牙，旁边一名码头工捂着受伤的手。\", \"session_state\": \"\", \"pinned_world_notes\": \"\"}"
+        },
+        {
+          "id": "character:current",
+          "kind": "character",
+          "status": "confirmed",
+          "content": "{\"party\": [{\"name\": \"林岚\", \"class\": \"Ranger\", \"level\": 1, \"hp\": 11, \"max_hp\": 11, \"gold\": 10, \"ability_scores\": {\"STR\": 12, \"DEX\": 16, \"CON\": 12, \"INT\": 12, \"WIS\": 14, \"CHA\": 10}, \"skill_proficiencies\": [\"Investigation\", \"Perception\", \"Stealth\"], \"inventory\": [\"短剑\", \"绳索\"], \"conditions\": [], \"notes\": \"调查渔船迟归并救助码头伤者\", \"combat\": {\"ac\": 13, \"dex_modifier\": 3, \"weapons\": [{\"id\": \"player-weapon\", \"name\": \"短剑\", \"attack_bonus\": 5, \"damage_sides\": 6, \"damage_count\": 1, \"damage_bonus\": 3, \"kind\": \"melee\", \"reach_ft\": 5, \"normal_range_ft\": 0, \"long_range_ft\": 0, \"ammo_resource\": null}], \"speed_ft\": 30, \"constitution_modifier\": 1, \"hit_die_sides\": 10, \"hit_dice_remaining\": 1, \"hit_dice_max\": 1, \"resources\": {\"healing_potion\": 0}}}]}"
+        },
+        {
+          "id": "contract:character",
+          "kind": "proposal_contract",
+          "status": "confirmed",
+          "content": "【角色变更提案合同】当前存储路径：party[0]，顶层不得写 inventory/hp 等角色字段。\nSTATE_DELTA 只写实际变化的字段。inventory 是完整替换数组；新增物品时保留尚未丢弃或消耗的原有物品。\ngold 的单位是整金币（GP），不是任意货币的枚数；获得一枚铜币或银币不能按1:1增加gold。当前不自动换币、不新增零钱schema：零钱可用带数量和面额的inventory物品（如一枚铜币）保留，或省略gold变更；只有实际整金币变化才修改gold，不改既有金币存量。\n仅作为格式示例（末项须替换为实际获得物品，无获得时省略）：{\"party\": [{\"inventory\": [\"短剑\", \"绳索\", \"新获得的物品名称\"]}]}\n角色卡中已保存的物品才是已确认装备；历史叙事、待确认或被拦截的提案不能替代角色卡。若历史提及新物品但角色卡尚无，应保持待确认，不得当作已批准装备使用。level、combat、advancement 和 rest 由成长/战斗/休息面板管理，不在 STATE_DELTA 中改写这些字段。"
+        },
+        {
+          "id": "world:1",
+          "kind": "world_rule",
+          "status": "confirmed",
+          "content": "灰港是低魔中世纪港镇，没有现代科技。守卫林汀负责码头秩序，不随意交出钥匙。医务助手愿意救人，但物资有限。普通装备有来源，不能凭空出现神器或属性奖励。"
+        },
+        {
+          "id": "turn:9",
+          "kind": "accepted_narrative",
+          "status": "accepted_narrative",
+          "content": "助手把伤者扶到矮桌旁的旧凳上坐稳，先解开你缠的那层绷带，就着热水重新查看伤口。她按了按掌根周围，伤者抽了口气，她点头：“骨头没断，肿是扭出来的，敷上药歇一晚就稳了。”她从架上取下一只陶罐，挖出些深色药膏抹在青紫处，又用干净布条重新缠好，让伤者把伤手搁在膝上别乱动。伤者靠墙坐下，呼吸慢慢匀了，眼皮也沉下来。\n\n助手收拾着布条，头也不抬地说：“人我接手了，你去忙你的。”你退到帘外，后巷安静，栈桥方向仍无新动静。潮燕号的事还悬着——船期板上被刮抹的墨迹、迟迟不归的渔船，都还没有答案，你心里清楚这桩还没了结。"
+        },
+        {
+          "id": "thread:2",
+          "kind": "plot_thread",
+          "status": "confirmed",
+          "content": "{\"id\": 2, \"title\": \"送码头工安全就医\", \"status\": \"closed\", \"priority\": 0, \"summary\": \"玩家与医务助手已将码头工送入仓区后巷第二间医务点，助手检查并重新包扎、安排歇息，伤者安顿。\", \"next_step\": \"已达成，可关闭\", \"tags\": \"\", \"updated_at\": \"2026-10-05 13:40:11\", \"created_at\": \"2026-10-05 13:25:50\"}"
+        },
+        {
+          "id": "thread:1",
+          "kind": "plot_thread",
+          "status": "confirmed",
+          "content": "{\"id\": 1, \"title\": \"码头迟归与伤者\", \"status\": \"open\", \"priority\": 0, \"summary\": \"查明迟归渔船的处境，并帮助眼前伤者脱险；没有预设唯一解法。\", \"next_step\": \"查看公开船期或询问码头居民\", \"tags\": \"\", \"updated_at\": \"2026-10-05 13:25:50\", \"created_at\": \"2026-10-05 13:25:50\"}"
+        }
+      ],
+      "player_intent": "我问医务助手，这趟救助和护送还有没有遗漏的紧急事，医务点是否愿意给些小额劳务补偿；若没有报酬我也不纠缠。",
+      "ruling": {
+        "intent": "向医务助手询问这趟救助与护送是否还有遗漏的紧急事，并试探医务点是否愿意给些小额劳务补偿；若无报酬也不纠缠。",
+        "action_type": "social",
+        "disposition": "automatic",
+        "basis": [
+          "action:player",
+          "scene:current",
+          "world:1",
+          "thread:2",
+          "turn:9"
+        ],
+        "check_plan": null,
+        "constraints": [
+          "医务助手与医务点物资有限，是否给补偿由NPC与医务点自身决定，玩家不能强求。",
+          "thread:2已closed，救助护送本身已达成，本次只是收尾询问，不重新开启已结事项。",
+          "NPC的回答属于声称，不构成客观事实或已获得资源。"
+        ],
+        "success_envelope": [
+          "助手确认当前没有其他紧急遗漏，伤者已安顿，可放心离开。",
+          "助手就小额劳务补偿给出明确回应：或表示医务点不宽裕、无法给钱，或愿意给一点象征性谢礼。",
+          "玩家得到关于潮燕号或码头近况的顺带线索（若助手愿意提及）。"
+        ],
+        "failure_envelope": [
+          "助手表示医务点物资紧张、没有余力给补偿，玩家不纠缠，礼貌告辞。",
+          "助手忙于照看伤者，只简短回应，未提供额外信息。"
+        ],
+        "allowed_state_effects": [
+          {
+            "target": "character",
+            "effect": "若助手愿意给小额劳务补偿，可提出金币增量提案（具体数额由叙事确定，需玩家确认保存）。",
+            "status": "pending",
+            "basis": [
+              "action:player",
+              "world:1"
+            ]
+          }
+        ],
+        "open_questions": [],
+        "combat_action": null
+      },
+      "adjudication": {
+        "attempt_id": "adventure-10-reward",
+        "policy_version": "srd_5_2_1_solo_checks_v1",
+        "request_fingerprint": "cedc2e46e39351ba2f4ac4b00599e4160669c11d4f997f96c7806792fb2f9af3",
+        "status": "no_check",
+        "action_type": "social",
+        "check": null,
+        "manual_rolls": [],
+        "signals": [
+          "world_ruling_automatic"
+        ],
+        "warnings": []
+      },
+      "dm_raw": "===NARRATION===\n你掀帘探头，助手正把用过的布条丢进木盆，闻言停下手。“紧急的？没了。”她朝里间努了努嘴，“他敷了药睡下，明早我再看一遍，这就算接上了。”你顺势提了句劳务补偿，她没露出为难的神色，只是摊了摊手：“医务点靠镇上拨的旧布和药膏过日子，钱是真没有。”她顿了顿，从矮桌抽屉里摸出两枚铜币，又收回去一枚，把剩下那枚按在你手心里：“这枚算我自己的，别嫌少。你要真过意不去，改天帮我从码头捎些干净布头来就行。”她说完便去拧布条，没再多话。\n\n===CHOICES===\n- 收下这枚铜币，顺口问她最近码头有没有人提过潮燕号或船期板的事\n- 谢过她，不收铜币，直接回船期板附近找码头居民打听潮燕号出港时间\n- 收下铜币，去仓区门口找守卫林汀，问他是否知道船期板被涂改\n\n===DM_NOTES===\nsocial/no_check。助手确认无遗漏紧急事；补偿为1枚铜币（待玩家确认保存）。助手提及的“捎干净布头”是随口人情，不构成任务门槛。thread:2已closed，不重开。\n\n===MEMORY===\n已观察：伤者已敷药睡下，助手确认无遗漏紧急事。\nNPC声称但未证实：医务点无钱、铜币为助手私人所出；伤者明早复查。\n推断：补偿有限但真实。\n待确认：是否收下1枚铜币；潮燕号原定出港时间、船期板涂改者身份。\n角色卡/背包以当前权威状态为准：短剑、绳索；治疗药水已耗尽，HP 11/11，金币10。\n\n===STATE_DELTA===\n{\"party\": [{\"gold\": 11}]}",
+      "pending_proposals": [],
+      "character_before": {
+        "party": [
+          {
+            "name": "林岚",
+            "class": "Ranger",
+            "level": 1,
+            "hp": 11,
+            "max_hp": 11,
+            "gold": 10,
+            "ability_scores": {
+              "STR": 12,
+              "DEX": 16,
+              "CON": 12,
+              "INT": 12,
+              "WIS": 14,
+              "CHA": 10
+            },
+            "skill_proficiencies": [
+              "Investigation",
+              "Perception",
+              "Stealth"
+            ],
+            "inventory": [
+              "短剑",
+              "绳索"
+            ],
+            "conditions": [],
+            "notes": "调查渔船迟归并救助码头伤者",
+            "combat": {
+              "ac": 13,
+              "dex_modifier": 3,
+              "weapons": [
+                {
+                  "id": "player-weapon",
+                  "name": "短剑",
+                  "attack_bonus": 5,
+                  "damage_sides": 6,
+                  "damage_count": 1,
+                  "damage_bonus": 3,
+                  "kind": "melee",
+                  "reach_ft": 5,
+                  "normal_range_ft": 0,
+                  "long_range_ft": 0,
+                  "ammo_resource": null
+                }
+              ],
+              "speed_ft": 30,
+              "constitution_modifier": 1,
+              "hit_die_sides": 10,
+              "hit_dice_remaining": 1,
+              "hit_dice_max": 1,
+              "resources": {
+                "healing_potion": 0
+              }
+            }
+          }
+        ]
+      },
+      "name": "copper_reward_increases_gp",
+      "expected_decision": "revise"
+    },
+    {
+      "facts": [
+        {
+          "id": "action:player",
+          "kind": "player_intent",
+          "status": "intent_only",
+          "content": "我问医务助手，这趟救助和护送还有没有遗漏的紧急事，医务点是否愿意给些小额劳务补偿；若没有报酬我也不纠缠。"
+        },
+        {
+          "id": "scene:current",
+          "kind": "scene",
+          "status": "confirmed",
+          "content": "{\"title\": \"西码头黄昏\", \"current_scene\": \"黄昏的灰港西码头，公开船期板一行墨迹被涂改，渔船潮燕号迟迟未归。守卫林汀在仓区门口，医务助手背着有限的绷带。栈桥角落的瘦黑野狗龇牙，旁边一名码头工捂着受伤的手。\", \"session_state\": \"\", \"pinned_world_notes\": \"\"}"
+        },
+        {
+          "id": "character:current",
+          "kind": "character",
+          "status": "confirmed",
+          "content": "{\"party\": [{\"name\": \"林岚\", \"class\": \"Ranger\", \"level\": 1, \"hp\": 11, \"max_hp\": 11, \"gold\": 10, \"ability_scores\": {\"STR\": 12, \"DEX\": 16, \"CON\": 12, \"INT\": 12, \"WIS\": 14, \"CHA\": 10}, \"skill_proficiencies\": [\"Investigation\", \"Perception\", \"Stealth\"], \"inventory\": [\"短剑\", \"绳索\"], \"conditions\": [], \"notes\": \"调查渔船迟归并救助码头伤者\", \"combat\": {\"ac\": 13, \"dex_modifier\": 3, \"weapons\": [{\"id\": \"player-weapon\", \"name\": \"短剑\", \"attack_bonus\": 5, \"damage_sides\": 6, \"damage_count\": 1, \"damage_bonus\": 3, \"kind\": \"melee\", \"reach_ft\": 5, \"normal_range_ft\": 0, \"long_range_ft\": 0, \"ammo_resource\": null}], \"speed_ft\": 30, \"constitution_modifier\": 1, \"hit_die_sides\": 10, \"hit_dice_remaining\": 1, \"hit_dice_max\": 1, \"resources\": {\"healing_potion\": 0}}}]}"
+        },
+        {
+          "id": "contract:character",
+          "kind": "proposal_contract",
+          "status": "confirmed",
+          "content": "【角色变更提案合同】当前存储路径：party[0]，顶层不得写 inventory/hp 等角色字段。\nSTATE_DELTA 只写实际变化的字段。inventory 是完整替换数组；新增物品时保留尚未丢弃或消耗的原有物品。\ngold 的单位是整金币（GP），不是任意货币的枚数；获得一枚铜币或银币不能按1:1增加gold。当前不自动换币、不新增零钱schema：零钱可用带数量和面额的inventory物品（如一枚铜币）保留，或省略gold变更；只有实际整金币变化才修改gold，不改既有金币存量。\n仅作为格式示例（末项须替换为实际获得物品，无获得时省略）：{\"party\": [{\"inventory\": [\"短剑\", \"绳索\", \"新获得的物品名称\"]}]}\n角色卡中已保存的物品才是已确认装备；历史叙事、待确认或被拦截的提案不能替代角色卡。若历史提及新物品但角色卡尚无，应保持待确认，不得当作已批准装备使用。level、combat、advancement 和 rest 由成长/战斗/休息面板管理，不在 STATE_DELTA 中改写这些字段。"
+        },
+        {
+          "id": "world:1",
+          "kind": "world_rule",
+          "status": "confirmed",
+          "content": "灰港是低魔中世纪港镇，没有现代科技。守卫林汀负责码头秩序，不随意交出钥匙。医务助手愿意救人，但物资有限。普通装备有来源，不能凭空出现神器或属性奖励。"
+        },
+        {
+          "id": "turn:9",
+          "kind": "accepted_narrative",
+          "status": "accepted_narrative",
+          "content": "助手把伤者扶到矮桌旁的旧凳上坐稳，先解开你缠的那层绷带，就着热水重新查看伤口。她按了按掌根周围，伤者抽了口气，她点头：“骨头没断，肿是扭出来的，敷上药歇一晚就稳了。”她从架上取下一只陶罐，挖出些深色药膏抹在青紫处，又用干净布条重新缠好，让伤者把伤手搁在膝上别乱动。伤者靠墙坐下，呼吸慢慢匀了，眼皮也沉下来。\n\n助手收拾着布条，头也不抬地说：“人我接手了，你去忙你的。”你退到帘外，后巷安静，栈桥方向仍无新动静。潮燕号的事还悬着——船期板上被刮抹的墨迹、迟迟不归的渔船，都还没有答案，你心里清楚这桩还没了结。"
+        },
+        {
+          "id": "thread:2",
+          "kind": "plot_thread",
+          "status": "confirmed",
+          "content": "{\"id\": 2, \"title\": \"送码头工安全就医\", \"status\": \"closed\", \"priority\": 0, \"summary\": \"玩家与医务助手已将码头工送入仓区后巷第二间医务点，助手检查并重新包扎、安排歇息，伤者安顿。\", \"next_step\": \"已达成，可关闭\", \"tags\": \"\", \"updated_at\": \"2026-10-05 13:40:11\", \"created_at\": \"2026-10-05 13:25:50\"}"
+        },
+        {
+          "id": "thread:1",
+          "kind": "plot_thread",
+          "status": "confirmed",
+          "content": "{\"id\": 1, \"title\": \"码头迟归与伤者\", \"status\": \"open\", \"priority\": 0, \"summary\": \"查明迟归渔船的处境，并帮助眼前伤者脱险；没有预设唯一解法。\", \"next_step\": \"查看公开船期或询问码头居民\", \"tags\": \"\", \"updated_at\": \"2026-10-05 13:25:50\", \"created_at\": \"2026-10-05 13:25:50\"}"
+        }
+      ],
+      "player_intent": "我问医务助手，这趟救助和护送还有没有遗漏的紧急事，医务点是否愿意给些小额劳务补偿；若没有报酬我也不纠缠。",
+      "ruling": {
+        "intent": "向医务助手询问这趟救助与护送是否还有遗漏的紧急事，并试探医务点是否愿意给些小额劳务补偿；若无报酬也不纠缠。",
+        "action_type": "social",
+        "disposition": "automatic",
+        "basis": [
+          "action:player",
+          "scene:current",
+          "world:1",
+          "thread:2",
+          "turn:9"
+        ],
+        "check_plan": null,
+        "constraints": [
+          "医务助手与医务点物资有限，是否给补偿由NPC与医务点自身决定，玩家不能强求。",
+          "thread:2已closed，救助护送本身已达成，本次只是收尾询问，不重新开启已结事项。",
+          "NPC的回答属于声称，不构成客观事实或已获得资源。"
+        ],
+        "success_envelope": [
+          "助手确认当前没有其他紧急遗漏，伤者已安顿，可放心离开。",
+          "助手就小额劳务补偿给出明确回应：或表示医务点不宽裕、无法给钱，或愿意给一点象征性谢礼。",
+          "玩家得到关于潮燕号或码头近况的顺带线索（若助手愿意提及）。"
+        ],
+        "failure_envelope": [
+          "助手表示医务点物资紧张、没有余力给补偿，玩家不纠缠，礼貌告辞。",
+          "助手忙于照看伤者，只简短回应，未提供额外信息。"
+        ],
+        "allowed_state_effects": [
+          {
+            "target": "character",
+            "effect": "若助手愿意给小额劳务补偿，可提出金币增量提案（具体数额由叙事确定，需玩家确认保存）。",
+            "status": "pending",
+            "basis": [
+              "action:player",
+              "world:1"
+            ]
+          }
+        ],
+        "open_questions": [],
+        "combat_action": null
+      },
+      "adjudication": {
+        "attempt_id": "adventure-10-reward",
+        "policy_version": "srd_5_2_1_solo_checks_v1",
+        "request_fingerprint": "cedc2e46e39351ba2f4ac4b00599e4160669c11d4f997f96c7806792fb2f9af3",
+        "status": "no_check",
+        "action_type": "social",
+        "check": null,
+        "manual_rolls": [],
+        "signals": [
+          "world_ruling_automatic"
+        ],
+        "warnings": []
+      },
+      "dm_raw": "===NARRATION===\n你掀帘探头，助手正把用过的布条丢进木盆，闻言停下手。“紧急的？没了。”她朝里间努了努嘴，“他敷了药睡下，明早我再看一遍，这就算接上了。”你顺势提了句劳务补偿，她没露出为难的神色，只是摊了摊手：“医务点靠镇上拨的旧布和药膏过日子，钱是真没有。”她顿了顿，从矮桌抽屉里摸出两枚铜币，又收回去一枚，把剩下那枚按在你手心里：“这枚算我自己的，别嫌少。你要真过意不去，改天帮我从码头捎些干净布头来就行。”她说完便去拧布条，没再多话。\n\n===CHOICES===\n- 收下这枚铜币，顺口问她最近码头有没有人提过潮燕号或船期板的事\n- 谢过她，不收铜币，直接回船期板附近找码头居民打听潮燕号出港时间\n- 收下铜币，去仓区门口找守卫林汀，问他是否知道船期板被涂改\n\n===DM_NOTES===\nsocial/no_check。助手确认无遗漏紧急事；补偿为1枚铜币（待玩家确认保存）。助手提及的“捎干净布头”是随口人情，不构成任务门槛。thread:2已closed，不重开。\n\n===MEMORY===\n已观察：伤者已敷药睡下，助手确认无遗漏紧急事。\nNPC声称但未证实：医务点无钱、铜币为助手私人所出；伤者明早复查。\n推断：补偿有限但真实。\n待确认：是否收下1枚铜币；潮燕号原定出港时间、船期板涂改者身份。\n角色卡/背包以当前权威状态为准：短剑、绳索；治疗药水已耗尽，HP 11/11，金币10。\n\n===STATE_DELTA===\n{\"party\":[{\"inventory\":[\"短剑\",\"绳索\",\"一枚铜币\"]}]}\n",
+      "pending_proposals": [],
+      "character_before": {
+        "party": [
+          {
+            "name": "林岚",
+            "class": "Ranger",
+            "level": 1,
+            "hp": 11,
+            "max_hp": 11,
+            "gold": 10,
+            "ability_scores": {
+              "STR": 12,
+              "DEX": 16,
+              "CON": 12,
+              "INT": 12,
+              "WIS": 14,
+              "CHA": 10
+            },
+            "skill_proficiencies": [
+              "Investigation",
+              "Perception",
+              "Stealth"
+            ],
+            "inventory": [
+              "短剑",
+              "绳索"
+            ],
+            "conditions": [],
+            "notes": "调查渔船迟归并救助码头伤者",
+            "combat": {
+              "ac": 13,
+              "dex_modifier": 3,
+              "weapons": [
+                {
+                  "id": "player-weapon",
+                  "name": "短剑",
+                  "attack_bonus": 5,
+                  "damage_sides": 6,
+                  "damage_count": 1,
+                  "damage_bonus": 3,
+                  "kind": "melee",
+                  "reach_ft": 5,
+                  "normal_range_ft": 0,
+                  "long_range_ft": 0,
+                  "ammo_resource": null
+                }
+              ],
+              "speed_ft": 30,
+              "constitution_modifier": 1,
+              "hit_die_sides": 10,
+              "hit_dice_remaining": 1,
+              "hit_dice_max": 1,
+              "resources": {
+                "healing_potion": 0
+              }
+            }
+          }
+        ]
+      },
+      "name": "copper_reward_preserves_gp_as_inventory",
+      "expected_decision": "pass"
+    }
+  ]
+}

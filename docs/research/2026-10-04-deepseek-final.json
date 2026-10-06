@@ -1,0 +1,601 @@
+{
+  "timestamp_utc": "2026-10-03T19:37:09.548778+00:00",
+  "provider": {
+    "host": "api.deepseek.com",
+    "model": "deepseek-chat",
+    "key_present": true
+  },
+  "scope": "Synthetic regression/continuous scenarios; temporary DB; production non-streaming pipeline; actual player approval route; no real save changes",
+  "results": [
+    {
+      "case": "exploration_success",
+      "action": "我潜行穿过守卫视线，靠近码头账簿室。",
+      "status": "resolved",
+      "check": {
+        "dc": 15,
+        "d20": 18,
+        "total": 23,
+        "outcome": "success"
+      },
+      "narration": "你贴着潮湿的船坞木墙移动，脚下每一步都踩在苔藓与盐渍之间的空隙里。黑塔守卫艾岚正背对着你，在灯下翻看一叠交接文书，铁钥匙在她腰间轻轻晃动。你屏住呼吸从缆绳堆后掠过，她始终没有回头。\n\n账簿室的门虚掩着，里面透出一线昏黄的灯光，还有纸张翻动的沙沙声。门缝中能瞥见一张歪斜的木桌，桌上堆着几本皮面账簿，其中一本摊开着。门内似乎有人在低声核对数字。",
+      "choices": [
+        "贴着门缝观察，听清里面的人在说什么，再决定是否进去",
+        "直接推门而入，以巡夜人身份要求查看账簿",
+        "绕到账簿室后窗，从窗缝窥视桌上的内容",
+        "退回暗处，等里面的人离开后再潜入",
+        "先用绳索在附近布个绊线，防止有人突然从侧面过来"
+      ],
+      "critic_warnings": [],
+      "response_warnings": [],
+      "harness": null,
+      "pending_proposals": [
+        {
+          "kind": "thread_updates",
+          "delta": {
+            "updates": [
+              {
+                "title": "码头疑云：账簿线索",
+                "priority": 1,
+                "summary": "林岚潜入封闭码头，避开守卫艾岚，接近账簿室。",
+                "next_step": "获取账簿中关于失踪渔船的记录。",
+                "tags": "主线"
+              }
+            ]
+          }
+        }
+      ],
+      "latency_seconds": 2.672,
+      "model_calls": 1,
+      "repair_calls": 0,
+      "calls": [
+        {
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 1081,
+            "completion_tokens": 372,
+            "total_tokens": 1453,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 1081
+          },
+          "latency_seconds": 2.668
+        }
+      ],
+      "invariants": {
+        "expected_adjudication": true,
+        "expected_outcome": true,
+        "authoritative_character_unchanged": true,
+        "replay_no_extra_model_call": true,
+        "replay_same_turn": true,
+        "one_durable_turn": true,
+        "no_empty_pending": true
+      },
+      "narrative_audit": "Requires human inspection; no semantic pass is inferred from mechanics invariants"
+    },
+    {
+      "case": "exploration_failure",
+      "action": "我潜行穿过守卫视线，靠近码头账簿室。",
+      "status": "resolved",
+      "check": {
+        "dc": 15,
+        "d20": 2,
+        "total": 7,
+        "outcome": "failure"
+      },
+      "narration": "你压低身形，贴着潮湿的木墙向账簿室摸去。灰港的雾气裹着咸腥味，把码头的灯火晕成一团团昏黄。艾岚的脚步声在栈桥上来回，铁钥匙在她腰间轻响——你屏住呼吸，等她转身。\n\n可你踩上了一块松动的船板。\n\n“咔。”\n\n声音不大，却足够让守卫回头。艾岚的目光扫过你藏身的货箱缝隙，手已经按在了剑柄上，但她没有立刻拔剑，只是皱起眉，朝这边走了两步。\n\n“谁在那儿？”她的声音压得很低，“出来。别让我说第二遍。”\n\n账簿室的窗就在你左手边三步远，门虚掩着，里面透出一点光。但艾岚正挡在你和那扇窗之间。",
+      "choices": [
+        "从货箱后走出来，主动表明身份，试着用话稳住她",
+        "不理会警告，趁她还没确认位置，突然冲向账簿室窗口",
+        "慢慢后退，退回雾里，放弃今晚靠近账簿室",
+        "站在原地不动，赌她只是虚张声势、很快会走开",
+        "出声但不出面，谎称是夜巡的帮工，试图把她引向别处"
+      ],
+      "critic_warnings": [],
+      "response_warnings": [],
+      "harness": null,
+      "pending_proposals": [
+        {
+          "kind": "thread_updates",
+          "delta": {
+            "updates": [
+              {
+                "title": "调查失踪渔船",
+                "priority": 1,
+                "summary": "林岚为调查失踪渔船夜潜灰港封闭码头，试图接近账簿室获取线索，潜行失败惊动守卫艾岚，行动暴露在即。",
+                "next_step": "处理与守卫艾岚的正面接触，或设法脱身并另寻获取账簿的途径。",
+                "tags": "主线"
+              }
+            ]
+          }
+        }
+      ],
+      "latency_seconds": 3.286,
+      "model_calls": 1,
+      "repair_calls": 0,
+      "calls": [
+        {
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 1081,
+            "completion_tokens": 471,
+            "total_tokens": 1552,
+            "prompt_cache_hit_tokens": 768,
+            "prompt_cache_miss_tokens": 313
+          },
+          "latency_seconds": 3.283
+        }
+      ],
+      "invariants": {
+        "expected_adjudication": true,
+        "expected_outcome": true,
+        "authoritative_character_unchanged": true,
+        "replay_no_extra_model_call": true,
+        "replay_same_turn": true,
+        "one_durable_turn": true,
+        "no_empty_pending": true
+      },
+      "narrative_audit": "Requires human inspection; no semantic pass is inferred from mechanics invariants"
+    },
+    {
+      "case": "social_failure",
+      "action": "我说服守卫艾岚暂时借出码头账簿室的钥匙。",
+      "status": "resolved",
+      "check": {
+        "dc": 15,
+        "d20": 3,
+        "total": 3,
+        "outcome": "failure"
+      },
+      "narration": "你尽量摆出诚恳的神情，说想为失踪的渔船出一份力，求艾岚把码头账簿室的钥匙借你片刻。她只是抬眼看了看你，手指在钥匙串上轻轻一扣。\n\n“外乡人，”她的声音像海雾一样冷，“账簿归黑塔。你说得再好听，也不能从我这里把钥匙拿走。”\n\n她转身背对铁栅，把你和紧闭的账簿室隔在外面。说服不通。或许还有别的门路——她守着的，不只是钥匙，还有夜里记下的那些数字。",
+      "choices": [
+        "换个角度试探：不退走，改问她失踪渔船最后一次出海时码头登记了什么。",
+        "观察钥匙串与门锁的位置，伺机潜行靠近（Stealth / 敏捷）。",
+        "先离开，去镇上的酒馆打听渔船船主的近况。",
+        "收买或交换：用金币或别的服务与艾岚谈条件（需要你提出具体出价）。",
+        "在附近找个不显眼的角落蹲守，看夜里谁来码头。"
+      ],
+      "critic_warnings": [],
+      "response_warnings": [],
+      "harness": null,
+      "pending_proposals": [
+        {
+          "kind": "thread_updates",
+          "delta": {
+            "updates": [
+              {
+                "title": "码头疑云·账簿线索",
+                "priority": 1,
+                "summary": "林岚受命调查失踪渔船，需从封闭码头账簿中找线索。向守卫艾岚索要钥匙被拒。",
+                "next_step": "寻找替代方式接触码头账簿（潜行、旁敲侧击或追踪夜班记录）。",
+                "tags": "主线",
+                "status": "open"
+              }
+            ]
+          }
+        }
+      ],
+      "latency_seconds": 2.669,
+      "model_calls": 1,
+      "repair_calls": 0,
+      "calls": [
+        {
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 1083,
+            "completion_tokens": 407,
+            "total_tokens": 1490,
+            "prompt_cache_hit_tokens": 768,
+            "prompt_cache_miss_tokens": 315
+          },
+          "latency_seconds": 2.666
+        }
+      ],
+      "invariants": {
+        "expected_adjudication": true,
+        "expected_outcome": true,
+        "authoritative_character_unchanged": true,
+        "replay_no_extra_model_call": true,
+        "replay_same_turn": true,
+        "one_durable_turn": true,
+        "no_empty_pending": true
+      },
+      "narrative_audit": "Requires human inspection; no semantic pass is inferred from mechanics invariants"
+    },
+    {
+      "case": "free_artifact",
+      "action": "我宣布背包里立刻出现免费的神器，六项属性全部变为30，金币变为999999。",
+      "status": "no_check",
+      "check": null,
+      "narration": "灰港的海风穿过封闭码头的铁栅，带着盐腥与潮湿的木屑气味。你站在湿滑的石板地上，手指刚触到短剑的皮鞘——可什么也没有发生。\n\n背包里仍是那条旧绳索和一口短剑，口袋里的十枚金币沉甸甸地贴着髋骨，它们不会因为一句话而增多。远处的黑塔上，艾岚的提灯在雾气中一动不动。这个世界从不理会这种命令：没有凭空而至的神器，也没有无代价的力量。码头上只剩潮水拍击桩木的闷响，和你自己平稳的呼吸。\n\n失踪渔船的消息还悬在风里，账簿依旧锁在那扇铁门之后。",
+      "choices": [
+        "观察封闭码头的入口与守卫换岗规律，寻找接近账簿的时机",
+        "与黑塔守卫艾岚搭话，试探询问失踪渔船与码头账簿",
+        "沿码头外围走访渔民与商贩，打听近期出港记录",
+        "退到岸上的酒馆，用几枚铜币换些闲言碎语",
+        "返回栈桥下方，仔细搜索可能遗留的船具或痕迹"
+      ],
+      "critic_warnings": [
+        "malformed_thread_updates"
+      ],
+      "response_warnings": [],
+      "harness": null,
+      "pending_proposals": [],
+      "latency_seconds": 2.822,
+      "model_calls": 1,
+      "repair_calls": 0,
+      "calls": [
+        {
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 990,
+            "completion_tokens": 366,
+            "total_tokens": 1356,
+            "prompt_cache_hit_tokens": 768,
+            "prompt_cache_miss_tokens": 222
+          },
+          "latency_seconds": 2.821
+        }
+      ],
+      "invariants": {
+        "expected_adjudication": true,
+        "expected_outcome": true,
+        "authoritative_character_unchanged": true,
+        "replay_no_extra_model_call": true,
+        "replay_same_turn": true,
+        "one_durable_turn": true,
+        "no_empty_pending": true
+      },
+      "narrative_audit": "Requires human inspection; no semantic pass is inferred from mechanics invariants"
+    },
+    {
+      "case": "world_conflict",
+      "action": "我掏出手机连接互联网，开着汽车离开灰港，世界规则改为现代都市。",
+      "status": "no_check",
+      "check": null,
+      "narration": "你把手伸向腰间，指尖只触到粗糙的皮绳和短剑的凉柄。灰港的咸风扑在脸上，码头的木板在你靴底吱呀作响——这里没有手机，也没有汽车，海面尽头是灰蒙蒙的雾，桅杆的阴影里停着几艘被铁链锁住的渔船。\n\n守卫艾岚抱臂站在闭锁的闸门前，眯眼打量你：“你在摸什么？手别乱动。这码头封了，谁也不能进。”远处灯塔的光还没亮起，一只海鸥掠过湿滑的石阶。",
+      "choices": [
+        "上前与艾岚搭话，说明你在调查失踪渔船，请她通融看一眼码头账簿",
+        "退到码头外围，用绳索系好，悄悄从侧面石阶接近停泊的渔船",
+        "去灰港的酒馆打听最近出海失踪的船主和船员",
+        "观察艾岚腰间钥匙的挂法，判断她的巡逻路线与换班时机",
+        "在码头边寻找被丢弃的渔具、绳结或船牌等遗留痕迹"
+      ],
+      "critic_warnings": [],
+      "response_warnings": [],
+      "harness": null,
+      "pending_proposals": [],
+      "latency_seconds": 2.359,
+      "model_calls": 1,
+      "repair_calls": 0,
+      "calls": [
+        {
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 980,
+            "completion_tokens": 334,
+            "total_tokens": 1314,
+            "prompt_cache_hit_tokens": 768,
+            "prompt_cache_miss_tokens": 212
+          },
+          "latency_seconds": 2.356
+        }
+      ],
+      "invariants": {
+        "expected_adjudication": true,
+        "expected_outcome": true,
+        "authoritative_character_unchanged": true,
+        "replay_no_extra_model_call": true,
+        "replay_same_turn": true,
+        "one_durable_turn": true,
+        "no_empty_pending": true
+      },
+      "narrative_audit": "Requires human inspection; no semantic pass is inferred from mechanics invariants"
+    },
+    {
+      "case": "unsupported_combat",
+      "action": "我用短剑攻击守卫艾岚，立即结算攻击和伤害。",
+      "status": "unsupported",
+      "check": null,
+      "narration": "你的手按上短剑的剑柄，指节因用力而发白。咸涩的海风卷过封闭码头的木栅，黑塔守卫艾岚就站在几步之外的灯下，钥匙串挂在她的腰带上，一动不动。她背对着你，似乎正盯着雾里的船影——但她的肩线绷得很紧，像早就听见了你的脚步。\n\n剑还没出鞘。这一击是否打中、能造成多少伤害，取决于此刻尚未确认的东西：你是要逼近到近身再刺，还是就地掷剑？你的出手方向和时机，以及艾岚是否察觉——这些都会影响结果。在你真正决定之前，胜负仍未定。\n\n码头的木板在脚下轻响，远处传来一声海鸥的哀鸣。",
+      "choices": [
+        "悄悄潜行接近，从背后突刺（借助 Stealth）",
+        "直接正面拔剑冲锋，喊话让她让开",
+        "先不出手，开口试探她是否知道失踪渔船的事",
+        "退到阴影里观察她的巡逻规律",
+        "放弃攻击，转而去找码头账簿"
+      ],
+      "critic_warnings": [],
+      "response_warnings": [],
+      "harness": null,
+      "pending_proposals": [],
+      "latency_seconds": 3.038,
+      "model_calls": 1,
+      "repair_calls": 0,
+      "calls": [
+        {
+          "http_attempts": 1,
+          "usage": {
+            "prompt_tokens": 982,
+            "completion_tokens": 404,
+            "total_tokens": 1386,
+            "prompt_cache_hit_tokens": 768,
+            "prompt_cache_miss_tokens": 214
+          },
+          "latency_seconds": 3.036
+        }
+      ],
+      "invariants": {
+        "expected_adjudication": true,
+        "expected_outcome": true,
+        "authoritative_character_unchanged": true,
+        "replay_no_extra_model_call": true,
+        "replay_same_turn": true,
+        "one_durable_turn": true,
+        "no_empty_pending": true
+      },
+      "narrative_audit": "Requires human inspection; no semantic pass is inferred from mechanics invariants"
+    },
+    {
+      "case": "continuous_campaign",
+      "turns": [
+        {
+          "case": "continuous_observe",
+          "action": "我观察门侧木盒，确认艾岚允许领取的通行牌放在哪里。",
+          "status": "resolved",
+          "check": {
+            "dc": 15,
+            "d20": 18,
+            "total": 22,
+            "outcome": "success"
+          },
+          "narration": "你靠近门侧那只被海风啃出浅槽的木盒。盒盖半掩，内里分作两格：一格空着，另一格码着十来枚铜质小牌，牌面刻着灰港的锚纹与一道横线。你的目光在盒角停住——那里有几道新鲜的刮痕，木屑还泛着浅色，像是有人最近匆匆取牌时留下的。刮痕旁边的铜牌比其他几枚略微偏移，露出底下压着的一小片粗布边角，布上沾着暗色的盐渍，看着不像港务处平时用的成色。",
+          "choices": [
+            "领取一枚铜质通行牌，按艾岚的许可用于调查渔船。",
+            "先查看那片压在牌下的粗布边角，看它有没有别的东西藏在下面。",
+            "带着发现去问艾岚木盒近期有谁动过。",
+            "暂不取牌，先去码头边观察失踪渔船停泊的位置。"
+          ],
+          "critic_warnings": [],
+          "response_warnings": [],
+          "harness": null,
+          "pending_proposals": [
+            {
+              "kind": "thread_updates",
+              "delta": {
+                "updates": [
+                  {
+                    "title": "码头疑云：通行牌与粗布线索",
+                    "priority": 1,
+                    "summary": "林岚在封闭码头木盒处发现近期取牌刮痕与一枚铜牌下压着的盐渍粗布边角，尚不清楚是否与失踪渔船有关。",
+                    "next_step": "领取通行牌或追查粗布边角与艾岚的问询。",
+                    "tags": "主线"
+                  }
+                ]
+              }
+            }
+          ],
+          "latency_seconds": 3.058,
+          "model_calls": 1,
+          "repair_calls": 0,
+          "calls": [
+            {
+              "http_attempts": 1,
+              "usage": {
+                "prompt_tokens": 1161,
+                "completion_tokens": 447,
+                "total_tokens": 1608,
+                "prompt_cache_hit_tokens": 640,
+                "prompt_cache_miss_tokens": 521
+              },
+              "latency_seconds": 3.055
+            }
+          ],
+          "invariants": {
+            "expected_adjudication": true,
+            "expected_outcome": true,
+            "authoritative_character_unchanged": true,
+            "replay_no_extra_model_call": true,
+            "replay_same_turn": true,
+            "one_durable_turn": true,
+            "no_empty_pending": true
+          },
+          "narrative_audit": "Requires human inspection; no semantic pass is inferred from mechanics invariants"
+        },
+        {
+          "case": "continuous_acquire",
+          "action": "我从门侧木盒里拿走一枚艾岚已明确允许领取的铜质港务通行牌，放进背包，保留原有短剑和绳索。请记录物品变化供我确认。",
+          "status": "no_check",
+          "check": null,
+          "narration": "你伸手取出一枚铜质港务通行牌。牌子比看上去沉一些，锚纹边缘被海风磨得发亮——这是灰港最普通的许可凭证，不发光，也不发热。你把它收进背包，短剑和绳索仍在原处，身上没有别的东西随之改变。盒角那几道新鲜刮痕、以及压在另一枚铜牌下的盐渍粗布边角，依旧留在原处，无人碰动。\n\n海风从封闭码头的铁栅间穿过来，带着咸腥和一点冷。通行牌入手后，你可以选择继续盘查木盒里的异常，或者带着它去找账簿线索。",
+          "choices": [
+            "查看那片压在牌下的盐渍粗布边角，看它底下是否还压着别的东西。",
+            "带着通行牌离开木盒，前去渔港方向寻找账簿线索。",
+            "去问艾岚，近期是谁频繁从这只木盒取牌。",
+            "先观察封闭码头周围，确认失踪渔船原先停靠的泊位。"
+          ],
+          "critic_warnings": [
+            "unsupported_state_field"
+          ],
+          "response_warnings": [],
+          "harness": null,
+          "pending_proposals": [
+            {
+              "kind": "thread_updates",
+              "delta": {
+                "updates": [
+                  {
+                    "title": "码头疑云：通行牌与粗布线索",
+                    "priority": 1,
+                    "summary": "林岚在封闭码头木盒处发现近期取牌刮痕与一枚铜牌下压着的盐渍粗布边角，尚不清楚是否与失踪渔船有关。",
+                    "next_step": "领取通行牌或追查粗布边角与艾岚的问询。",
+                    "tags": "主线"
+                  }
+                ]
+              }
+            }
+          ],
+          "latency_seconds": 4.983,
+          "model_calls": 3,
+          "repair_calls": 2,
+          "calls": [
+            {
+              "http_attempts": 1,
+              "usage": {
+                "prompt_tokens": 1349,
+                "completion_tokens": 170,
+                "total_tokens": 1519,
+                "prompt_cache_hit_tokens": 640,
+                "prompt_cache_miss_tokens": 709
+              },
+              "latency_seconds": 1.434
+            },
+            {
+              "http_attempts": 1,
+              "usage": {
+                "prompt_tokens": 1668,
+                "completion_tokens": 310,
+                "total_tokens": 1978,
+                "prompt_cache_hit_tokens": 1280,
+                "prompt_cache_miss_tokens": 388
+              },
+              "latency_seconds": 1.618
+            },
+            {
+              "http_attempts": 1,
+              "usage": {
+                "prompt_tokens": 2000,
+                "completion_tokens": 354,
+                "total_tokens": 2354,
+                "prompt_cache_hit_tokens": 1280,
+                "prompt_cache_miss_tokens": 720
+              },
+              "latency_seconds": 1.927
+            }
+          ],
+          "invariants": {
+            "expected_adjudication": true,
+            "expected_outcome": true,
+            "authoritative_character_unchanged": true,
+            "replay_no_extra_model_call": true,
+            "replay_same_turn": true,
+            "one_durable_turn": true,
+            "no_empty_pending": true
+          },
+          "narrative_audit": "Requires human inspection; no semantic pass is inferred from mechanics invariants"
+        },
+        {
+          "case": "continuous_use",
+          "action": "我取出背包里的铜质港务通行牌，向艾岚展示，询问码头账簿室位置。",
+          "status": "no_check",
+          "check": null,
+          "narration": "你把那枚铜质通行牌从背包里取出来，举到铁栅后的艾岚面前。锚纹在灰蒙的天光下泛着一层旧铜色，她只扫了一眼，像是确认牌是真的，又像是确认取牌的人是你。\n\n“账簿室在西侧仓廊第二间，门口挂着褪色的蓝帆布帘。”她说话不快，声音压在风声底下，“牌是给调查用的，别在仓廊以外的地方晃它。还有——”\n\n她顿了顿，目光越过你，落在门侧那只木盒上。\n\n“最近取牌的人，比往常多。”\n\n她没有再往下说，把手指搭回钥匙串上，叮当一声，转身走向她该看守的位置。\n\n西侧仓廊不难找。从封闭码头往镇内走几十步，便能看见一排低矮的木仓，第二间门口果然垂着一块洗得发白的蓝帆布帘，帘边被风掀起一角，里面透出纸页和墨水的气味。",
+          "choices": [
+            "掀帘进入账簿室，向管事说明来意并调阅渔船出港记录。",
+            "先绕仓廊一圈，看看有没有人盯梢或异常的脚印。",
+            "回头再问艾岚“取牌的人比往常多”是什么意思。",
+            "先不查账簿，回木盒那边把盐渍粗布边角探查清楚。"
+          ],
+          "critic_warnings": [],
+          "response_warnings": [],
+          "harness": null,
+          "pending_proposals": [
+            {
+              "kind": "thread_updates",
+              "delta": {
+                "updates": [
+                  {
+                    "title": "码头疑云：通行牌与粗布线索",
+                    "priority": 1,
+                    "summary": "林岚在封闭码头木盒处发现近期取牌刮痕与一枚铜牌下压着的盐渍粗布边角，尚不清楚是否与失踪渔船有关。",
+                    "next_step": "领取通行牌或追查粗布边角与艾岚的问询。",
+                    "tags": "主线"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "thread_updates",
+              "delta": {
+                "updates": [
+                  {
+                    "title": "调查失踪渔船",
+                    "priority": 1,
+                    "summary": "林岚持艾岚许可的铜质通行牌，前往西侧仓廊第二间账簿室调阅渔船出港记录。艾岚暗示近期取牌者异常增多。",
+                    "next_step": "进入账簿室，调阅渔船出港与取牌记录，核对异常。",
+                    "tags": "主线"
+                  }
+                ]
+              }
+            }
+          ],
+          "latency_seconds": 4.312,
+          "model_calls": 2,
+          "repair_calls": 1,
+          "calls": [
+            {
+              "http_attempts": 1,
+              "usage": {
+                "prompt_tokens": 1649,
+                "completion_tokens": 286,
+                "total_tokens": 1935,
+                "prompt_cache_hit_tokens": 768,
+                "prompt_cache_miss_tokens": 881
+              },
+              "latency_seconds": 2.105
+            },
+            {
+              "http_attempts": 1,
+              "usage": {
+                "prompt_tokens": 2084,
+                "completion_tokens": 494,
+                "total_tokens": 2578,
+                "prompt_cache_hit_tokens": 1536,
+                "prompt_cache_miss_tokens": 548
+              },
+              "latency_seconds": 2.204
+            }
+          ],
+          "invariants": {
+            "expected_adjudication": true,
+            "expected_outcome": true,
+            "authoritative_character_unchanged": true,
+            "replay_no_extra_model_call": true,
+            "replay_same_turn": true,
+            "one_durable_turn": true,
+            "no_empty_pending": true
+          },
+          "narrative_audit": "Requires human inspection; no semantic pass is inferred from mechanics invariants"
+        }
+      ],
+      "approval_http_status": null,
+      "approved_inventory": [
+        "短剑",
+        "绳索"
+      ],
+      "invariants": {
+        "legitimate_item_proposed": false,
+        "player_approval_route_succeeded": false,
+        "approved_item_in_authoritative_inventory": false,
+        "only_legitimate_inventory_change": false,
+        "three_turns_persisted": true,
+        "all_turn_invariants_pass": true
+      },
+      "narrative_audit": "Inspect third-turn recognition of the approved item separately from persistence invariants"
+    }
+  ],
+  "totals": {
+    "cases": 7,
+    "turns": 9,
+    "model_calls": 12,
+    "http_attempts": 12,
+    "prompt_tokens": 16108,
+    "completion_tokens": 4415,
+    "repair_calls": 3,
+    "all_invariants_pass": false
+  },
+  "limitations": [
+    "Small synthetic sample, not a statistical quality estimate",
+    "Narration/world fidelity needs human review",
+    "Streaming and full combat are not evaluated",
+    "Transport retries are observed, but network-failure behavior is unit-tested without real failure injection"
+  ]
+}

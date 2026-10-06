@@ -1,4 +1,4 @@
-{% if turn.critic_warnings or turn.response_warnings or turn.dm.dm_notes or turn.dm.memory_suggestions %}
+{% if turn.critic_warnings or turn.response_warnings or turn.dm.dm_notes or turn.dm.memory_suggestions or turn.semantic_audit %}
   <article class="turn-diagnostic" data-turn-diagnostic="{{ turn.turn_index }}">
     <div class="turn-diagnostic__head">
       <strong>{{ t('game.turn.index', index=turn.turn_index) }}</strong>
@@ -15,6 +15,22 @@
       </div>
     {% else %}
       <div class="muted">{{ t('game.turn.playability_passed') }}</div>
+    {% endif %}
+    {% if turn.semantic_audit %}
+      <details>
+        <summary>{{ t('game.turn.semantic_review') }}</summary>
+        <p class="prose-copy">{{ turn.semantic_audit.ruling.intent }}</p>
+        {% if turn.semantic_audit.ruling.check_plan %}
+          <p class="prose-copy">{{ turn.semantic_audit.ruling.check_plan.reason }}</p>
+        {% endif %}
+        {% for constraint in turn.semantic_audit.ruling.constraints %}
+          <p class="prose-copy">{{ constraint }}</p>
+        {% endfor %}
+        <p class="muted">{{ t('game.turn.agent_calls', count=turn.semantic_audit.calls|length) }}</p>
+        {% for review in turn.semantic_audit.reviews %}
+          {% for issue in review.issues %}<p class="prose-copy">{{ issue.reason }}</p>{% endfor %}
+        {% endfor %}
+      </details>
     {% endif %}
     {% if turn.dm.dm_notes %}
       <details>

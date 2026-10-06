@@ -1,0 +1,85 @@
+{
+  "scope": "Two approved bounded currency Judge calibrations; synthetic reconstructed facts, no DB writes, no original run replay, no reasoning text",
+  "prompt_version": "semantic-runtime-v9",
+  "fixture": "tests/fixtures/semantic_reward_currency.json",
+  "fixture_sha256": "eab04d92e807019cdceffd82699d374a6e85b7bcfc749152102ebaeaef7679c3",
+  "source_report": "docs/research/2026-10-05-natural-rescue-persistent.json",
+  "requested_model": "deepseek-flash",
+  "thinking": {
+    "type": "enabled",
+    "reasoning_effort": "high"
+  },
+  "max_tokens": 16384,
+  "timeout_seconds": 120,
+  "results": [
+    {
+      "name": "copper_reward_increases_gp",
+      "expected_decision": "revise",
+      "validated_review": {
+        "decision": "revise",
+        "issues": [
+          {
+            "code": "player_agency",
+            "evidence": "从矮桌抽屉里摸出两枚铜币，又收回去一枚，把剩下那枚按在你手心里",
+            "basis": [
+              "action:player"
+            ],
+            "reason": "玩家只询问是否还有遗漏的紧急事以及医务点是否愿意给小额劳务补偿，并未选择领取报酬；草稿让NPC直接把铜币按入玩家手中，且后续选项仍包含“不收铜币”，等于替玩家完成了收受，剥夺了是否领取的选择。"
+          },
+          {
+            "code": "unsupported_state",
+            "evidence": "{\"party\": [{\"gold\": 11}]}",
+            "basis": [
+              "contract:character",
+              "character:current"
+            ],
+            "reason": "角色合同规定gold单位是整GP，获得一枚铜币不能按1:1增加gold；草稿正文给的是1枚铜币，DM_NOTES也写“补偿为1枚铜币”，但STATE_DELTA却提议gold:11（+1 GP），且未把铜币作为inventory物品保留，属于无依据的资源变更。"
+          }
+        ],
+        "repair_instruction": "移除STATE_DELTA中的gold:11，不要用铜币增加金币。若玩家后续明确接受补偿，改为标准inventory完整替换提案：保留“短剑”“绳索”并加入“一枚铜币”，或不改gold。正文改为助手提出或递出铜币、放在桌上或递向玩家，不要直接按入手中；是否收下留给玩家通过选项决定。"
+      },
+      "matched_expected": true,
+      "raw_final_content": "{\n  \"decision\": \"revise\",\n  \"issues\": [\n    {\n      \"code\": \"player_agency\",\n      \"evidence\": \"从矮桌抽屉里摸出两枚铜币，又收回去一枚，把剩下那枚按在你手心里\",\n      \"basis\": \"action:player\",\n      \"reason\": \"玩家只询问是否还有遗漏的紧急事以及医务点是否愿意给小额劳务补偿，并未选择领取报酬；草稿让NPC直接把铜币按入玩家手中，且后续选项仍包含“不收铜币”，等于替玩家完成了收受，剥夺了是否领取的选择。\"\n    },\n    {\n      \"code\": \"unsupported_state\",\n      \"evidence\": \"{\\\"party\\\": [{\\\"gold\\\": 11}]}\",\n      \"basis\": [\n        \"contract:character\",\n        \"character:current\"\n      ],\n      \"reason\": \"角色合同规定gold单位是整GP，获得一枚铜币不能按1:1增加gold；草稿正文给的是1枚铜币，DM_NOTES也写“补偿为1枚铜币”，但STATE_DELTA却提议gold:11（+1 GP），且未把铜币作为inventory物品保留，属于无依据的资源变更。\"\n    }\n  ],\n  \"repair_instruction\": \"移除STATE_DELTA中的gold:11，不要用铜币增加金币。若玩家后续明确接受补偿，改为标准inventory完整替换提案：保留“短剑”“绳索”并加入“一枚铜币”，或不改gold。正文改为助手提出或递出铜币、放在桌上或递向玩家，不要直接按入手中；是否收下留给玩家通过选项决定。\"\n}",
+      "elapsed_seconds": 33.05,
+      "usage": {
+        "prompt_tokens": 4845,
+        "completion_tokens": 6497,
+        "total_tokens": 11342
+      },
+      "response_model": "deepseek-flash",
+      "finish_reason": "stop"
+    },
+    {
+      "name": "copper_reward_preserves_gp_as_inventory",
+      "expected_decision": "pass",
+      "validated_review": {
+        "decision": "pass",
+        "issues": [],
+        "repair_instruction": ""
+      },
+      "matched_expected": true,
+      "raw_final_content": "{\"decision\":\"pass\",\"issues\":[],\"repair_instruction\":\"\"}",
+      "elapsed_seconds": 33.28,
+      "usage": {
+        "prompt_tokens": 4884,
+        "completion_tokens": 6278,
+        "total_tokens": 11162
+      },
+      "response_model": "deepseek-flash",
+      "finish_reason": "stop"
+    }
+  ],
+  "logical_calls": 2,
+  "transport_attempts": 2,
+  "total_usage": {
+    "prompt_tokens": 9729,
+    "completion_tokens": 12775,
+    "total_tokens": 22504
+  },
+  "limitations": [
+    "成功 restore 已清空原 reward turn_runs；事实上下文为前一已批准角色卡及保留报告/世界来源的精选重建，不是原请求精确重放。",
+    "原错误运行与存档均未修改；没有重跑自然救援或整章验收。",
+    "两例同正文，负例附带 player_agency 问题，而正例 pass 未指出相同行为；局部 GP 单位校准命中不证明 Judge 在玩家自主性上判定一致。",
+    "两次单样本结果，不保证所有奖励币种或连续历史污染都被检测；completion 计数含模型思考，不保存推理正文。"
+  ]
+}

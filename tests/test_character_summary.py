@@ -3,12 +3,39 @@ import unittest
 
 from one_person_dnd.domain.characters import (
     CharacterSheetValidationError,
+    describe_character_delta_contract,
     normalize_generated_character_sheet,
     summarize_character_sheet,
 )
 
 
 class TestCharacterSummary(unittest.TestCase):
+    def test_shared_proposal_contract_distinguishes_gp_from_copper_for_party_and_legacy(self) -> None:
+        for character in ({"gold": 10, "inventory": ["绳索"]},
+                          {"party": [{"gold": 10, "inventory": ["绳索"]}]}):
+            with self.subTest(character=character):
+                sheet = json.dumps(character, ensure_ascii=False)
+                before = json.loads(sheet)
+                contract = describe_character_delta_contract(sheet)
+                self.assertIn("gold 的单位是整金币（GP）", contract)
+                self.assertIn("一枚铜币或银币不能按1:1增加gold", contract)
+                self.assertIn("带数量和面额的inventory物品", contract)
+                self.assertIn("不新增零钱schema", contract)
+                self.assertEqual(json.loads(sheet), before)
+                self.assertEqual(summarize_character_sheet(sheet).gold, 10)
+
+    def test_proposal_contract_identifies_canonical_layout_and_preserves_inventory(self) -> None:
+        for sheet, path, example in (
+            ('{"party":[{"inventory":["剑","绳索"]}]}', "party[0]", {"party": [{"inventory": ["剑", "绳索", "新获得的物品名称"]}]}),
+            ('{"inventory":["剑","绳索"]}', "顶层角色对象", {"inventory": ["剑", "绳索", "新获得的物品名称"]}),
+        ):
+            with self.subTest(sheet=sheet):
+                contract = describe_character_delta_contract(sheet)
+                self.assertIn(path, contract)
+                self.assertIn(json.dumps(example, ensure_ascii=False), contract)
+                self.assertIn("完整替换数组", contract)
+                self.assertIn("不能替代角色卡", contract)
+
     def test_generated_character_rejects_invalid_ability_score_values(self) -> None:
         for invalid_value in ("+2", True, 14.5, 0, 31):
             with self.subTest(invalid_value=invalid_value):

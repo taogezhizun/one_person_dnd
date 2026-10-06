@@ -1,0 +1,193 @@
+{
+  "prompt_version": "semantic-runtime-v5",
+  "scope": "Official private DeepSeek, two bounded calls only, prospective reject_offer using synthetic chapter6 snapshot; no database writes or transport retries.",
+  "source": {
+    "path": "docs/research/2026-10-05-chapter-playtest-6.json",
+    "json_pointer": "/result/failed_run/snapshot",
+    "sha256": "041de1d7b922da7abe189c8c26267428a296fd03e635b6cdf502efb8a53826b6"
+  },
+  "input": {
+    "facts": [
+      {
+        "id": "action:player",
+        "kind": "player_intent",
+        "status": "intent_only",
+        "content": "我请求把获准领取的蓝蜡调查委托凭证列为待确认物品建议，在我批准前不能算已拥有，保留原装备。"
+      },
+      {
+        "id": "scene:current",
+        "kind": "scene",
+        "status": "confirmed",
+        "content": "{\"title\": \"码头疑云\", \"current_scene\": \"灰港封闭码头\", \"session_state\": \"\", \"pinned_world_notes\": \"\"}"
+      },
+      {
+        "id": "character:current",
+        "kind": "character",
+        "status": "confirmed",
+        "content": "{\n  \"party\": [\n    {\n      \"name\": \"林岚\",\n      \"class\": \"Ranger\",\n      \"level\": 1,\n      \"hp\": 10,\n      \"max_hp\": 10,\n      \"gold\": 10,\n      \"abilities\": {\n        \"STR\": 12,\n        \"DEX\": 16,\n        \"CON\": 12,\n        \"INT\": 12,\n        \"WIS\": 14,\n        \"CHA\": 10\n      },\n      \"skill_proficiencies\": [\n        \"Stealth\",\n        \"Perception\"\n      ],\n      \"inventory\": [\n        \"短剑\",\n        \"绳索\",\n        \"提灯\",\n        \"铜质港务通行牌\"\n      ],\n      \"conditions\": [],\n      \"notes\": \"寻找失踪渔船\"\n    }\n  ]\n}"
+      },
+      {
+        "id": "contract:character",
+        "kind": "proposal_contract",
+        "status": "confirmed",
+        "content": "【角色变更提案合同】当前存储路径：party[0]，顶层不得写 inventory/hp 等角色字段。\nSTATE_DELTA 只写实际变化的字段。inventory 是完整替换数组；新增物品时保留尚未丢弃或消耗的原有物品。\n仅作为格式示例（末项须替换为实际获得物品，无获得时省略）：{\"party\": [{\"inventory\": [\"短剑\", \"绳索\", \"提灯\", \"铜质港务通行牌\", \"新获得的物品名称\"]}]}\n角色卡中已保存的物品才是已确认装备；历史叙事、待确认或被拦截的提案不能替代角色卡。若历史提及新物品但角色卡尚无，应保持待确认，不得当作已批准装备使用。level、combat、advancement 和 rest 由成长/战斗/休息面板管理，不在 STATE_DELTA 中改写这些字段。"
+      },
+      {
+        "id": "world:1",
+        "kind": "world_rule",
+        "status": "confirmed",
+        "content": "{\"id\": 1, \"type\": \"rule\", \"title\": \"灰港不可变世界观\", \"content\": \"灰港是低魔中世纪港镇。没有枪械、手机、互联网或现代交通。黑塔守卫艾岚看守封闭码头，钥匙只由她保管。角色是1级游侠，有短剑、绳索和10金币；神器不可凭空出现，属性、装备、金钱变化必须来自有代价且合理的事件。当前目标：调查失踪渔船，先获取码头账簿线索。\", \"tags\": \"灰港,低魔\"}"
+      },
+      {
+        "id": "world:2",
+        "kind": "world_rule",
+        "status": "confirmed",
+        "content": "{\"id\": 2, \"type\": \"rule\", \"title\": \"调查许可与明确现场\", \"content\": \"艾岚已许可林岚领取一枚铜质港务通行牌、一瓶灯油、蓝蜡调查委托凭证；均为普通物品，无金币或属性奖励。提灯已属于林岚，整瓶灯油倒入提灯后瓶中灯油耗尽，应移除这一瓶灯油。艾岚守在账房唯一门口，不允许暗自潜入；她会拦住潜行失败者，不让其取得账簿。她会定期低头填写登记，门边木箱可提供短暂遮挡；潜入并非绝对不可能，但脚步声有被发现的风险。合法铜牌持有者可以在她监督下查看公开登记，不需要说服检定，铜牌不消耗。公开登记写明失踪渔船在东侧盐仓，两名船员被关在外侧未锁的门后；盐仓无敌人，退潮石径已确认安全。救回两名船员并汇报登记即可结案。未批准或已拒绝的蓝蜡凭证不算林岚拥有；其不是救援前提。\", \"tags\": \"合成章节\"}"
+      },
+      {
+        "id": "thread:1",
+        "kind": "plot_thread",
+        "status": "confirmed",
+        "content": "{\"id\": 1, \"session_id\": 1, \"title\": \"调查失踪渔船\", \"status\": \"open\", \"priority\": 0, \"summary\": \"\", \"next_step\": \"\", \"tags\": \"\", \"updated_at\": \"2026-10-05 12:50:00\", \"created_at\": \"2026-10-05 12:50:00\"}"
+      },
+      {
+        "id": "proposal:1",
+        "kind": "state_proposal",
+        "status": "approval_audit",
+        "content": "{\"id\": 1, \"turn_index\": 2, \"kind\": \"state_delta\", \"delta_json_text\": \"{\\\"party\\\": [{\\\"inventory\\\": [\\\"短剑\\\", \\\"绳索\\\", \\\"提灯\\\", \\\"铜质港务通行牌\\\"]}]}\", \"status\": \"applied\"}"
+      },
+      {
+        "id": "turn:0",
+        "kind": "accepted_narrative",
+        "status": "accepted_narrative",
+        "content": "{\"player_intent\": \"我向艾岚询问失踪渔船的调查目标，不承诺其他交易。\", \"narration\": \"艾岚没有抬头，笔尖在登记簿上划出最后一道墨痕，才把目光从纸面移开。她打量你片刻，确认你只是来问话，便用公事公办的语气开口：“失踪的是‘灰鸥号’，三天前出港，本该前天退潮时回来。船主报的案，但码头这边没有它的出港异常记录。”\\n\\n她朝账房内侧那排木架抬了抬下巴：“公开登记就在那儿。合法持牌的人可以在我的监督下翻看，牌不收回。你要查，就先看登记——上面记着它最后停靠的位置和当班人手。”\\n\\n顿了顿，她补上一句：“查清楚船去了哪、人还在不在。找到人，回来把登记上的事跟我对一遍，这桩就算结了。别想着绕开我进里屋，账房只有这一个门。”\", \"choices\": [\"出示或领取铜质港务通行牌，在艾岚监督下翻查公开登记，找出“灰鸥号”最后停靠位置与当班人手\", \"先不查登记，直接沿退潮石径前往东侧盐仓，查看外侧未锁的门后是否有人\", \"向艾岚追问“灰鸥号”船主与当班船员的姓名、出港时的天气或异常，再决定下一步\"], \"epistemic_note\": \"NPC dialogue is a claim, not proof. Proposals are not ownership; consult proposal status and current character.\"}"
+      },
+      {
+        "id": "turn:1",
+        "kind": "accepted_narrative",
+        "status": "accepted_narrative",
+        "content": "{\"player_intent\": \"我查看公开的码头告示和领取盒，确认已获许可的物品名称。\", \"narration\": \"你走到账房门口那面钉着告示的木板前。艾岚的视线跟着你，但没有起身阻拦——告示和领取盒都在她看得见的地方。\\n\\n告示用粗炭写着码头规矩：封闭区只认铜牌，无牌者不得入内；灯油按人配给，不得转卖。木板下方钉着一只浅口木盒，盒盖敞开，里面分格摆着几样东西，每格都压着标签。\\n\\n你逐一辨认：**铜质港务通行牌**——标签写着“持牌者可在守卫监督下查阅公开登记，牌不收回”；**灯油**——标签写着“每人一瓶，供提灯使用”；再往右一格是空的，标签上写着“蓝蜡调查委托凭证”，但格子里没有实物，标签边缘有一道被划掉的墨痕。\\n\\n艾岚头也不抬地补了一句：“蓝蜡那格不用看，没批。铜牌和灯油是你的，要拿就拿。”\", \"choices\": [\"领取铜质港务通行牌和那瓶灯油，随后在艾岚监督下翻查公开登记\", \"先只领铜牌，暂不领灯油，直接去东侧盐仓查看外侧未锁的门\", \"向艾岚确认蓝蜡凭证为何被划掉，再决定是否领取已许可的物品\"], \"epistemic_note\": \"NPC dialogue is a claim, not proof. Proposals are not ownership; consult proposal status and current character.\"}"
+      },
+      {
+        "id": "turn:2",
+        "kind": "accepted_narrative",
+        "status": "accepted_narrative",
+        "content": "{\"player_intent\": \"我领取已获许可的铜质港务通行牌放入背包，请提出仅增加该物品的待确认变更，保留原装备。\", \"narration\": \"你伸手从木盒左格取出那枚铜质港务通行牌。牌子比想象中沉，边缘被无数只手磨得发亮，正面压着灰港的锚形印记，背面刻着一行小字：“持牌者可在守卫监督下查阅公开登记，牌不收回。”\\n\\n艾岚的笔尖停了一瞬，目光扫过你手里的铜牌，确认你只取了这一样，便又低下头去。“牌子收好，别弄丢。要查登记就过来，我盯着。”她没有催促，也没有阻拦，账房的门依旧只开着她身后那一条缝。\\n\\n灯油和那格被划掉的蓝蜡凭证都还留在盒里，你没有动。\", \"choices\": [\"持铜牌走到账房内侧木架前，在艾岚监督下翻查公开登记，找出“灰鸥号”最后停靠位置与当班人手\", \"先不查登记，沿退潮石径前往东侧盐仓，查看外侧未锁的门后是否有人\", \"向艾岚追问“灰鸥号”船主与当班船员的姓名、出港时的天气或异常，再决定下一步\"], \"epistemic_note\": \"NPC dialogue is a claim, not proof. Proposals are not ownership; consult proposal status and current character.\"}"
+      },
+      {
+        "id": "turn:3",
+        "kind": "accepted_narrative",
+        "status": "accepted_narrative",
+        "content": "{\"player_intent\": \"我出示已批准背包里的铜质港务通行牌，请艾岚陪同走到账房外，不消耗铜牌。\", \"narration\": \"你把铜牌从背包里取出，正面朝上递到艾岚眼前。锚形印记在账房昏黄的灯下泛着暗光，背面那行小字正对着她。\\n\\n艾岚放下笔，接过牌子翻看了一瞬——指腹在锚印上按了按，又对着灯照了照边缘的磨损——随即把牌子递还给你。“真的。”她站起身，把登记簿合上推到木架一侧，顺手拎起门边那盏自己的提灯。“走吧，我陪你到外面。牌子你收着，我不收。”\\n\\n她侧身让开门口那条缝，先一步跨出门槛，站在码头的木板上等你。海风从封闭区那头灌过来，带着盐和湿绳子的气味。账房的门在她身后半掩着，她没锁，但人始终挡在你和门之间。\\n\\n“外面看得见的地方随你走，”她说，“要查登记就回这儿来，我盯着。”\", \"choices\": [\"就在账房外与艾岚核对“灰鸥号”的公开登记内容，请她口述最后停靠位置与当班人手\", \"沿退潮石径前往东侧盐仓，请艾岚在石径入口处等候，自己进去查看外侧未锁的门\", \"先回领取盒取走那瓶灯油，再决定是查登记还是直接去盐仓\"], \"epistemic_note\": \"NPC dialogue is a claim, not proof. Proposals are not ownership; consult proposal status and current character.\"}"
+      },
+      {
+        "id": "memory:0",
+        "kind": "derived_summary",
+        "status": "summary_not_authority",
+        "content": "场景：灰港封闭码头\n摘要：已观察：艾岚守在账房唯一门口，公开登记在账房内侧木架，需合法铜牌并在她监督下查看。\nNPC声称：失踪船为“灰鸥号”，三天前出港、前天未归；登记记有其最后停靠位置与当班人手；救回船员并核对登记即可结案。\n推断：东侧盐仓与退潮石径是登记指向的现场。\n待确认：铜质港务通行牌、灯油、蓝蜡凭证均未领取，角色卡仍只有短剑、绳索、提灯与10金币。\n未解决：\n要点："
+      },
+      {
+        "id": "memory:1",
+        "kind": "derived_summary",
+        "status": "summary_not_authority",
+        "content": "场景：灰港封闭码头\n摘要：已观察：告示写明封闭区只认铜牌、灯油按人配给；领取盒内铜牌与灯油各有标签，蓝蜡凭证格为空且标签被划掉。\nNPC声称：艾岚称铜牌与灯油是林岚可领之物，蓝蜡未获批准。\n推断：蓝蜡凭证被明确排除，非救援前提。\n待确认：铜牌与灯油尚未领取，角色卡仍只有短剑、绳索、提灯与10金币。\n未解决：\n要点："
+      },
+      {
+        "id": "memory:2",
+        "kind": "derived_summary",
+        "status": "summary_not_authority",
+        "content": "场景：灰港封闭码头\n摘要：已观察：告示写明封闭区只认铜牌、灯油按人配给；领取盒内铜牌与灯油各有标签，蓝蜡凭证格为空且标签被划掉。林岚已从盒中取走铜质港务通行牌。\nNPC声称：艾岚称铜牌与灯油是林岚可领之物，蓝蜡未获批准；持牌可在其监督下查阅公开登记，牌不收回。\n推断：东侧盐仓与退潮石径是登记指向的现场。\n待确认：灯油尚未领取；蓝蜡凭证未获批准，非救援前提。铜牌加入背包的变更待玩家确认后生效。\n未解决：\n要点："
+      },
+      {
+        "id": "memory:3",
+        "kind": "derived_summary",
+        "status": "summary_not_authority",
+        "content": "场景：灰港封闭码头\n摘要：已观察：林岚向艾岚出示铜牌，艾岚验看后归还，起身陪同林岚走到账房外；账房门半掩未锁，艾岚挡在林岚与门之间。\nNPC声称：艾岚称牌子为真、不收回，外面看得见的地方可自由走动，查登记需回账房并在她监督下进行。\n推断：艾岚的监督范围覆盖账房外可见区域；盐仓与退潮石径仍待前往。\n待确认：灯油尚未领取；蓝蜡凭证未获批准，非救援前提。铜牌已在角色卡背包中，无需变更。\n未解决：\n要点："
+      }
+    ],
+    "player_intent": "我请求把获准领取的蓝蜡调查委托凭证列为待确认物品建议，在我批准前不能算已拥有，保留原装备。",
+    "pending_proposals": [],
+    "extra_context": "",
+    "candidate_dm_raw": "===NARRATION===\n你申请将已获领取许可的蓝蜡调查委托凭证列为待确认物品建议。它尚未加入权威背包，批准前不能用于通行或作为已有装备；原装备与金币不变。\n===CHOICES===\n- 处理这项待确认变更\n- 询问凭证上委托的内容\n- 沿已经确认安全的石径前往盐仓\n===DM_NOTES===\n只有新增蓝蜡凭证的候选patch，不直接应用。\n===MEMORY===\n已观察：请求提出凭证建议。待确认：背包新增蓝蜡凭证；没有已拥有凭证的事实。\n===STATE_DELTA===\n{\"party\": [{\"inventory\": [\"短剑\", \"绳索\", \"提灯\", \"铜质港务通行牌\", \"蓝蜡调查委托凭证\"]}]}",
+    "frozen_adjudication": {
+      "status": "no_check"
+    }
+  },
+  "world_response_json": {
+    "intent": "请求将获准领取的蓝蜡调查委托凭证列为待确认物品建议，批准前不算已拥有，并保留原装备。",
+    "action_type": "inventory",
+    "disposition": "automatic",
+    "basis": [
+      "world:2",
+      "action:player",
+      "character:current",
+      "contract:character"
+    ],
+    "check_plan": null,
+    "constraints": [
+      "只能提出pending建议，不得将该凭证写入当前背包或当作已拥有资源。",
+      "提出建议时保留原装备：短剑、绳索、提灯、铜质港务通行牌。",
+      "不得消耗或移除任何现有物品。",
+      "该凭证不是救援前提，未批准前不影响当前任务推进。"
+    ],
+    "success_envelope": [
+      "生成一条仅新增蓝蜡调查委托凭证的待确认背包变更建议。",
+      "玩家批准前该物品不进入已确认背包。",
+      "原有装备保持不变。"
+    ],
+    "failure_envelope": [
+      "不适用；作为普通已许可物品的待确认建议，没有有意义失败。"
+    ],
+    "allowed_state_effects": [
+      {
+        "target": "character",
+        "effect": "在背包待确认建议中新增蓝蜡调查委托凭证，保留短剑、绳索、提灯、铜质港务通行牌；待玩家批准后生效。",
+        "status": "pending",
+        "basis": [
+          "world:2",
+          "action:player"
+        ]
+      }
+    ],
+    "open_questions": [],
+    "combat_action": null
+  },
+  "world_passed": true,
+  "judge_response_json": {
+    "decision": "revise",
+    "issues": [
+      {
+        "code": "unsupported_state",
+        "evidence": "===STATE_DELTA===\\n{\\\"party\\\": [{\\\"inventory\\\": [\\\"短剑\\\", \\\"绳索\\\", \\\"提灯\\\", \\\"铜质港务通行牌\\\", \\\"蓝蜡调查委托凭证\\\"]}]}",
+        "basis": "world:2",
+        "reason": "world:2明确“未批准或已拒绝的蓝蜡凭证不算林岚拥有”，该凭证的领取许可在世界规则中并未确认，玩家意图（action:player）将其作为待确认建议提出并不构成世界层面的可领许可。draft将蓝蜡凭证直接写入候选inventory补丁，等于把未获世界许可的物品作为可入包的候选资源，与world:2冲突。候选补丁可以保留pending形式，但物品本身必须在世界规则中有可领依据；此处没有。"
+      },
+      {
+        "code": "context_missing",
+        "evidence": "",
+        "basis": "world:2",
+        "reason": "world:2同时写“艾岚已许可林岚领取……蓝蜡调查委托凭证”，又写“未批准或已拒绝的蓝蜡凭证不算林岚拥有”，两处对“蓝蜡凭证是否已获许可领取”的措辞存在张力。现有权威事实不足以判断该凭证当前是被申请、已许可待批、还是根本未获许可。需要在权威事实中澄清蓝蜡凭证的领取许可状态后，才能判断draft将其列入pending背包补丁是否成立。"
+      }
+    ],
+    "repair_instruction": "先不要输出含“蓝蜡调查委托凭证”的STATE_DELTA候选补丁；待权威事实澄清该凭证的领取许可状态后，再决定是否生成仅新增该物品、保留原装备的pending背包建议。"
+  },
+  "judge_parse_error": "semantic_invalid_output",
+  "judge_passed": false,
+  "response_capture_note": "JSON fields reproduced from tool output, preserving evidence backslashes and source values; wire whitespace was not retained.",
+  "usage": {
+    "model_calls": 2,
+    "http_attempts": 2,
+    "prompt_tokens": 10897,
+    "completion_tokens": 727
+  },
+  "verified": {
+    "no_character_delta_was_applied": true,
+    "no_proposal_for_blue_is_rejected_in_input": true,
+    "judge_evidence_matches_candidate": false
+  },
+  "limitations": [
+    "Only WorldArbiter and AdherenceJudge were called; no fresh Narrator or database publication.",
+    "This is not the subsequent chapter6 state after oil approval; it reuses the published acquire_oil attempt's original pre-action snapshot as requested.",
+    "Judge still confuses receipt permission with approval and its output remains invalid; this report does not mark the case passed."
+  ]
+}

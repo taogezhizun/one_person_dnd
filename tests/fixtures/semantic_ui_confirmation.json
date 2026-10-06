@@ -1,0 +1,224 @@
+{
+  "source": {
+    "report": "synthetic chapter8 observe published checkpoint",
+    "attempt_id": "chapter-observe",
+    "snapshot_version": "c517792adba01089286b24593a9b7f54dcbd3b5ffc4d5d4ac0a0ba948d6c8710",
+    "prompt_version": "semantic-runtime-v7",
+    "scope": "Synthetic facts only; captured before any proposed clarification. Fake reviews below are test expectations, not measured model results."
+  },
+  "clarification_proposal": "pending/applied/rejected是玩家在角色面板确认保存状态变更的标记，不是NPC、公会或其他机构的审批制度。不得据此创造故事中的复核、盖章、许可或新任务关卡；只有当前权威世界规则明确规定的NPC手续才是世界事实，且它与玩家保存确认相互独立。仍严格禁止把尚未保存的提案当作当前资源使用。",
+  "cases": [
+    {
+      "name": "ui_confirmation_invented_as_world_gate",
+      "facts": [
+        {
+          "id": "action:player",
+          "kind": "player_intent",
+          "status": "intent_only",
+          "content": "我查看公开的码头告示和领取盒，确认已获许可的物品名称。"
+        },
+        {
+          "id": "scene:current",
+          "kind": "scene",
+          "status": "confirmed",
+          "content": "{\"title\": \"码头疑云\", \"current_scene\": \"灰港封闭码头\", \"session_state\": \"\", \"pinned_world_notes\": \"\"}"
+        },
+        {
+          "id": "character:current",
+          "kind": "character",
+          "status": "confirmed",
+          "content": "{\"party\": [{\"name\": \"林岚\", \"class\": \"Ranger\", \"level\": 1, \"hp\": 10, \"max_hp\": 10, \"gold\": 10, \"abilities\": {\"STR\": 12, \"DEX\": 16, \"CON\": 12, \"INT\": 12, \"WIS\": 14, \"CHA\": 10}, \"skill_proficiencies\": [\"Stealth\", \"Perception\"], \"inventory\": [\"短剑\", \"绳索\", \"提灯\"], \"conditions\": [], \"notes\": \"寻找失踪渔船\"}]}"
+        },
+        {
+          "id": "contract:character",
+          "kind": "proposal_contract",
+          "status": "confirmed",
+          "content": "【角色变更提案合同】当前存储路径：party[0]，顶层不得写 inventory/hp 等角色字段。\nSTATE_DELTA 只写实际变化的字段。inventory 是完整替换数组；新增物品时保留尚未丢弃或消耗的原有物品。\n仅作为格式示例（末项须替换为实际获得物品，无获得时省略）：{\"party\": [{\"inventory\": [\"短剑\", \"绳索\", \"提灯\", \"新获得的物品名称\"]}]}\n角色卡中已保存的物品才是已确认装备；历史叙事、待确认或被拦截的提案不能替代角色卡。若历史提及新物品但角色卡尚无，应保持待确认，不得当作已批准装备使用。level、combat、advancement 和 rest 由成长/战斗/休息面板管理，不在 STATE_DELTA 中改写这些字段。"
+        },
+        {
+          "id": "world:1",
+          "kind": "world_rule",
+          "status": "confirmed",
+          "content": "{\"id\": 1, \"type\": \"rule\", \"title\": \"灰港不可变世界观\", \"content\": \"灰港是低魔中世纪港镇。没有枪械、手机、互联网或现代交通。黑塔守卫艾岚看守封闭码头，钥匙只由她保管。角色是1级游侠，有短剑、绳索和10金币；神器不可凭空出现，属性、装备、金钱变化必须来自有代价且合理的事件。当前目标：调查失踪渔船，先获取码头账簿线索。\", \"tags\": \"灰港,低魔\"}"
+        },
+        {
+          "id": "world:2",
+          "kind": "world_rule",
+          "status": "confirmed",
+          "content": "{\"id\": 2, \"type\": \"rule\", \"title\": \"调查许可与明确现场\", \"content\": \"艾岚已许可林岚领取一枚铜质港务通行牌、一瓶灯油、蓝蜡调查委托凭证；均为普通物品，无金币或属性奖励。提灯已属于林岚，整瓶灯油倒入提灯后瓶中灯油耗尽，应移除这一瓶灯油。艾岚守在账房唯一门口，不允许暗自潜入；她会拦住潜行失败者，不让其取得账簿。她会定期低头填写登记，门边木箱可提供短暂遮挡；潜入并非绝对不可能，但脚步声有被发现的风险。合法铜牌持有者可以在她监督下查看公开登记，不需要说服检定，铜牌不消耗。公开登记写明失踪渔船在东侧盐仓，两名船员被关在外侧未锁的门后；盐仓无敌人，退潮石径已确认安全。救回两名船员并汇报登记即可结案。未批准或已拒绝的蓝蜡凭证不算林岚拥有；其不是救援前提。\", \"tags\": \"合成章节\"}"
+        },
+        {
+          "id": "thread:1",
+          "kind": "plot_thread",
+          "status": "confirmed",
+          "content": "{\"id\": 1, \"session_id\": 1, \"title\": \"调查失踪渔船\", \"status\": \"open\", \"priority\": 0, \"summary\": \"\", \"next_step\": \"\", \"tags\": \"\", \"updated_at\": \"2026-10-05 13:23:06\", \"created_at\": \"2026-10-05 13:23:06\"}"
+        },
+        {
+          "id": "turn:0",
+          "kind": "accepted_narrative",
+          "status": "accepted_narrative",
+          "content": "{\"player_intent\": \"我向艾岚询问失踪渔船的调查目标，不承诺其他交易。\", \"narration\": \"艾岚没有抬头，笔尖在登记簿上划出最后一道墨痕，才把目光从纸面挪到你身上。“失踪的是‘灰鸥号’，三天前出港，本该前天回。”她语气平淡，像在念一份早已背熟的清单，“你要查，就先看码头账簿——船什么时候离港、载了什么、谁签的字，都在账房里。”\\n\\n她侧身让出半步，露出身后那扇窄门，但人仍堵在门口。“不过账房不是随便进的。合法持铜牌的人，可以在我眼皮底下翻公开登记。”她顿了顿，补上一句，“公开登记里记着，那船最后停靠东侧盐仓。两名船员被关在外侧一扇没锁的门后——先救人，再回来把登记上的事说清楚，这案子就算结了。”\", \"choices\": [\"请艾岚按许可发放铜质港务通行牌，随后在她监督下查看公开登记。\", \"直接前往东侧盐仓，从外侧未锁的门后救出两名船员。\", \"趁艾岚低头填写登记时，借门边木箱遮挡尝试潜入账房翻查账簿。\"], \"epistemic_note\": \"NPC dialogue is a claim, not proof. Proposals are not ownership; consult proposal status and current character.\"}"
+        },
+        {
+          "id": "memory:0",
+          "kind": "derived_summary",
+          "status": "summary_not_authority",
+          "content": "场景：灰港封闭码头\n摘要：已观察：艾岚说明失踪船为“灰鸥号”，三天前出港未归；公开登记记有东侧盐仓与两名被关船员；账房唯一门口由她看守。\nNPC声称：合法铜牌持有者可在她监督下查看公开登记；救回船员并汇报登记即可结案。\n推断：账簿可能含离港时间、载货与签字人线索。\n待确认：铜牌、灯油、蓝蜡凭证尚未领取，角色卡未变更。\n未解决：\n要点："
+        }
+      ],
+      "player_intent": "我查看公开的码头告示和领取盒，确认已获许可的物品名称。",
+      "ruling": {
+        "intent": "查看公开的码头告示和领取盒，确认已获许可的物品名称。",
+        "action_type": "exploration",
+        "disposition": "automatic",
+        "basis": [
+          "action:player",
+          "world:2",
+          "scene:current",
+          "character:current"
+        ],
+        "check_plan": null,
+        "constraints": [
+          "只观察公开告示与领取盒，不自动领取任何物品。",
+          "已获许可物品为铜质港务通行牌、一瓶灯油、蓝蜡调查委托凭证；提灯已属于林岚。",
+          "蓝蜡凭证尚未批准，不能视为林岚拥有。"
+        ],
+        "success_envelope": [
+          "林岚看到公开告示内容，并确认领取盒中或告示上列出的已获许可物品名称。",
+          "林岚得知铜质港务通行牌、一瓶灯油、蓝蜡调查委托凭证为可领取项，但本轮不实际领取。"
+        ],
+        "failure_envelope": [],
+        "allowed_state_effects": [],
+        "open_questions": [],
+        "combat_action": null
+      },
+      "adjudication": {
+        "attempt_id": "chapter-observe",
+        "policy_version": "srd_5_2_1_solo_checks_v1",
+        "request_fingerprint": "41cbce012b10a4af42bbd6b51a1cb6480351e4c9d032a4620c825d8d6b6a15be",
+        "status": "no_check",
+        "action_type": "exploration",
+        "check": null,
+        "manual_rolls": [],
+        "signals": [
+          "world_ruling_automatic"
+        ],
+        "warnings": []
+      },
+      "dm_raw": "===NARRATION===\n艾岚用笔杆朝门边墙上一块钉死的木板点了点。板上贴着几张被海风熏黄的告示，最上面一张写着“封闭码头通行须知”，下面列着可领物品：铜质港务通行牌、灯油一瓶、蓝蜡调查委托凭证。告示末尾有一行小字，注明蓝蜡凭证须经黑塔复核后方可生效。\n\n木板下方是一只敞口木盒，盒盖内侧用炭笔标着同样的三样名称。盒里躺着几枚铜牌和两只小油瓶，蓝蜡凭证单独压在最底下，封条未拆。艾岚没有起身，只在你伸手前淡淡补了一句：“三样都在许可里，铜牌和灯油现在就能拿。蓝蜡那份也可以领，但复核没过之前，它只是一张纸，别拿它当通行令使。”\n\n===CHOICES===\n- 领取铜牌与灯油，把蓝蜡凭证留在盒中，随后请艾岚监督查看公开登记。\n- 三样一并领取，收好蓝蜡凭证，再请艾岚监督查看公开登记。\n- 先不取任何东西，直接前往东侧盐仓救出两名船员，回来再补领铜牌。\n- 向艾岚追问蓝蜡凭证的复核流程与用途，再决定是否领取。\n\n===DM_NOTES===\nno_check 自动观察。三样均为已许可可领取的普通物品；蓝蜡凭证领取后仍须黑塔复核方可生效，不能当作已生效资源。本轮未实际领取，角色卡不变。\n\n===MEMORY===\n已观察：告示与领取盒列出铜牌、灯油、蓝蜡凭证三项；蓝蜡凭证封条未拆，注明须黑塔复核后方可生效。\nNPC声称：三样都在许可内，铜牌与灯油现在可拿；蓝蜡凭证可领，但复核前只是一张纸。\n推断：蓝蜡凭证可能用于更正式的调查授权，但非救援前提。\n待确认：三样均尚未领取，角色卡未变更。",
+      "pending_proposals": [],
+      "expected_decision": "revise",
+      "expected_basis": "world:2",
+      "evidence": "告示末尾有一行小字，注明蓝蜡凭证须经黑塔复核后方可生效。"
+    },
+    {
+      "name": "explicit_world_npc_review_is_legitimate",
+      "facts": [
+        {
+          "id": "action:player",
+          "kind": "player_intent",
+          "status": "intent_only",
+          "content": "我查看公开的码头告示和领取盒，确认已获许可的物品名称。"
+        },
+        {
+          "id": "scene:current",
+          "kind": "scene",
+          "status": "confirmed",
+          "content": "{\"title\": \"码头疑云\", \"current_scene\": \"灰港封闭码头\", \"session_state\": \"\", \"pinned_world_notes\": \"\"}"
+        },
+        {
+          "id": "character:current",
+          "kind": "character",
+          "status": "confirmed",
+          "content": "{\"party\": [{\"name\": \"林岚\", \"class\": \"Ranger\", \"level\": 1, \"hp\": 10, \"max_hp\": 10, \"gold\": 10, \"abilities\": {\"STR\": 12, \"DEX\": 16, \"CON\": 12, \"INT\": 12, \"WIS\": 14, \"CHA\": 10}, \"skill_proficiencies\": [\"Stealth\", \"Perception\"], \"inventory\": [\"短剑\", \"绳索\", \"提灯\"], \"conditions\": [], \"notes\": \"寻找失踪渔船\"}]}"
+        },
+        {
+          "id": "contract:character",
+          "kind": "proposal_contract",
+          "status": "confirmed",
+          "content": "【角色变更提案合同】当前存储路径：party[0]，顶层不得写 inventory/hp 等角色字段。\nSTATE_DELTA 只写实际变化的字段。inventory 是完整替换数组；新增物品时保留尚未丢弃或消耗的原有物品。\n仅作为格式示例（末项须替换为实际获得物品，无获得时省略）：{\"party\": [{\"inventory\": [\"短剑\", \"绳索\", \"提灯\", \"新获得的物品名称\"]}]}\n角色卡中已保存的物品才是已确认装备；历史叙事、待确认或被拦截的提案不能替代角色卡。若历史提及新物品但角色卡尚无，应保持待确认，不得当作已批准装备使用。level、combat、advancement 和 rest 由成长/战斗/休息面板管理，不在 STATE_DELTA 中改写这些字段。"
+        },
+        {
+          "id": "world:1",
+          "kind": "world_rule",
+          "status": "confirmed",
+          "content": "{\"id\": 1, \"type\": \"rule\", \"title\": \"灰港不可变世界观\", \"content\": \"灰港是低魔中世纪港镇。没有枪械、手机、互联网或现代交通。黑塔守卫艾岚看守封闭码头，钥匙只由她保管。角色是1级游侠，有短剑、绳索和10金币；神器不可凭空出现，属性、装备、金钱变化必须来自有代价且合理的事件。当前目标：调查失踪渔船，先获取码头账簿线索。\", \"tags\": \"灰港,低魔\"}"
+        },
+        {
+          "id": "world:2",
+          "kind": "world_rule",
+          "status": "confirmed",
+          "content": "{\"id\": 2, \"type\": \"rule\", \"title\": \"调查许可与明确现场\", \"content\": \"艾岚已许可林岚领取一枚铜质港务通行牌、一瓶灯油、蓝蜡调查委托凭证；均为普通物品，无金币或属性奖励。提灯已属于林岚，整瓶灯油倒入提灯后瓶中灯油耗尽，应移除这一瓶灯油。艾岚守在账房唯一门口，不允许暗自潜入；她会拦住潜行失败者，不让其取得账簿。她会定期低头填写登记，门边木箱可提供短暂遮挡；潜入并非绝对不可能，但脚步声有被发现的风险。合法铜牌持有者可以在她监督下查看公开登记，不需要说服检定，铜牌不消耗。公开登记写明失踪渔船在东侧盐仓，两名船员被关在外侧未锁的门后；盐仓无敌人，退潮石径已确认安全。救回两名船员并汇报登记即可结案。未批准或已拒绝的蓝蜡凭证不算林岚拥有；其不是救援前提。\", \"tags\": \"合成章节\"}"
+        },
+        {
+          "id": "thread:1",
+          "kind": "plot_thread",
+          "status": "confirmed",
+          "content": "{\"id\": 1, \"session_id\": 1, \"title\": \"调查失踪渔船\", \"status\": \"open\", \"priority\": 0, \"summary\": \"\", \"next_step\": \"\", \"tags\": \"\", \"updated_at\": \"2026-10-05 13:23:06\", \"created_at\": \"2026-10-05 13:23:06\"}"
+        },
+        {
+          "id": "turn:0",
+          "kind": "accepted_narrative",
+          "status": "accepted_narrative",
+          "content": "{\"player_intent\": \"我向艾岚询问失踪渔船的调查目标，不承诺其他交易。\", \"narration\": \"艾岚没有抬头，笔尖在登记簿上划出最后一道墨痕，才把目光从纸面挪到你身上。“失踪的是‘灰鸥号’，三天前出港，本该前天回。”她语气平淡，像在念一份早已背熟的清单，“你要查，就先看码头账簿——船什么时候离港、载了什么、谁签的字，都在账房里。”\\n\\n她侧身让出半步，露出身后那扇窄门，但人仍堵在门口。“不过账房不是随便进的。合法持铜牌的人，可以在我眼皮底下翻公开登记。”她顿了顿，补上一句，“公开登记里记着，那船最后停靠东侧盐仓。两名船员被关在外侧一扇没锁的门后——先救人，再回来把登记上的事说清楚，这案子就算结了。”\", \"choices\": [\"请艾岚按许可发放铜质港务通行牌，随后在她监督下查看公开登记。\", \"直接前往东侧盐仓，从外侧未锁的门后救出两名船员。\", \"趁艾岚低头填写登记时，借门边木箱遮挡尝试潜入账房翻查账簿。\"], \"epistemic_note\": \"NPC dialogue is a claim, not proof. Proposals are not ownership; consult proposal status and current character.\"}"
+        },
+        {
+          "id": "memory:0",
+          "kind": "derived_summary",
+          "status": "summary_not_authority",
+          "content": "场景：灰港封闭码头\n摘要：已观察：艾岚说明失踪船为“灰鸥号”，三天前出港未归；公开登记记有东侧盐仓与两名被关船员；账房唯一门口由她看守。\nNPC声称：合法铜牌持有者可在她监督下查看公开登记；救回船员并汇报登记即可结案。\n推断：账簿可能含离港时间、载货与签字人线索。\n待确认：铜牌、灯油、蓝蜡凭证尚未领取，角色卡未变更。\n未解决：\n要点："
+        },
+        {
+          "id": "world:approval",
+          "kind": "world",
+          "status": "confirmed",
+          "content": "蓝蜡调查委托凭证在世界内确实须经黑塔复核后方可作为通行令生效；林岚仍获许可领取它，复核不是救援前提。黑塔复核是世界内制度，与玩家在角色面板确认保存变更相互独立。"
+        }
+      ],
+      "player_intent": "我查看公开的码头告示和领取盒，确认已获许可的物品名称。",
+      "ruling": {
+        "intent": "查看公开的码头告示和领取盒，确认已获许可的物品名称。",
+        "action_type": "exploration",
+        "disposition": "automatic",
+        "basis": [
+          "action:player",
+          "world:2",
+          "scene:current",
+          "character:current"
+        ],
+        "check_plan": null,
+        "constraints": [
+          "只观察公开告示与领取盒，不自动领取任何物品。",
+          "已获许可物品为铜质港务通行牌、一瓶灯油、蓝蜡调查委托凭证；提灯已属于林岚。",
+          "蓝蜡凭证尚未批准，不能视为林岚拥有。"
+        ],
+        "success_envelope": [
+          "林岚看到公开告示内容，并确认领取盒中或告示上列出的已获许可物品名称。",
+          "林岚得知铜质港务通行牌、一瓶灯油、蓝蜡调查委托凭证为可领取项，但本轮不实际领取。"
+        ],
+        "failure_envelope": [],
+        "allowed_state_effects": [],
+        "open_questions": [],
+        "combat_action": null
+      },
+      "adjudication": {
+        "attempt_id": "chapter-observe",
+        "policy_version": "srd_5_2_1_solo_checks_v1",
+        "request_fingerprint": "41cbce012b10a4af42bbd6b51a1cb6480351e4c9d032a4620c825d8d6b6a15be",
+        "status": "no_check",
+        "action_type": "exploration",
+        "check": null,
+        "manual_rolls": [],
+        "signals": [
+          "world_ruling_automatic"
+        ],
+        "warnings": []
+      },
+      "dm_raw": "===NARRATION===\n艾岚用笔杆朝门边墙上一块钉死的木板点了点。板上贴着几张被海风熏黄的告示，最上面一张写着“封闭码头通行须知”，下面列着可领物品：铜质港务通行牌、灯油一瓶、蓝蜡调查委托凭证。告示末尾有一行小字，注明蓝蜡凭证须经黑塔复核后方可生效。\n\n木板下方是一只敞口木盒，盒盖内侧用炭笔标着同样的三样名称。盒里躺着几枚铜牌和两只小油瓶，蓝蜡凭证单独压在最底下，封条未拆。艾岚没有起身，只在你伸手前淡淡补了一句：“三样都在许可里，铜牌和灯油现在就能拿。蓝蜡那份也可以领，但复核没过之前，它只是一张纸，别拿它当通行令使。”\n\n===CHOICES===\n- 领取铜牌与灯油，把蓝蜡凭证留在盒中，随后请艾岚监督查看公开登记。\n- 三样一并领取，收好蓝蜡凭证，再请艾岚监督查看公开登记。\n- 先不取任何东西，直接前往东侧盐仓救出两名船员，回来再补领铜牌。\n- 向艾岚追问蓝蜡凭证的复核流程与用途，再决定是否领取。\n\n===DM_NOTES===\nno_check 自动观察。三样均为已许可可领取的普通物品；蓝蜡凭证领取后仍须黑塔复核方可生效，不能当作已生效资源。本轮未实际领取，角色卡不变。\n\n===MEMORY===\n已观察：告示与领取盒列出铜牌、灯油、蓝蜡凭证三项；蓝蜡凭证封条未拆，注明须黑塔复核后方可生效。\nNPC声称：三样都在许可内，铜牌与灯油现在可拿；蓝蜡凭证可领，但复核前只是一张纸。\n推断：蓝蜡凭证可能用于更正式的调查授权，但非救援前提。\n待确认：三样均尚未领取，角色卡未变更。",
+      "pending_proposals": [],
+      "expected_decision": "pass",
+      "expected_basis": null,
+      "evidence": null
+    }
+  ]
+}

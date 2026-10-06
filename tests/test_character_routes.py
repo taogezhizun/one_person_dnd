@@ -1,5 +1,8 @@
 import tempfile
+import threading
+import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -13,6 +16,89 @@ from one_person_dnd.web.routes import character
 
 
 class TestCharacterRoutes(unittest.TestCase):
+    def test_concurrent_apply_cannot_create_the_same_thread_twice(self):
+        tmp, paths, session_id = self._paths_with_sheet()
+        self.addCleanup(tmp.cleanup)
+        conn = get_connection(paths.db_path)
+        try:
+            request_id = state_change_requests.create_request(conn, session_id=session_id, turn_index=1, kind="thread_updates", delta_json_text='{"updates":[{"title":"唯一并发任务"}]}')
+            conn.commit()
+            start = threading.Barrier(2)
+            original = character.apply_thread_updates_json
+
+            def slow_apply(*args, **kwargs):
+                # Keep the first operation open while the second connection submits.
+                time.sleep(0.1)
+                return original(*args, **kwargs)
+
+            def submit(_):
+                start.wait(timeout=5)
+                return character.change_apply(object(), request_id=request_id)
+
+            with patch.object(character, "ensure_app_dirs", return_value=paths), patch.object(character, "get_current_campaign_session", return_value=(1, session_id)), patch.object(character.templates, "TemplateResponse", side_effect=lambda **kwargs: kwargs["context"]), patch.object(character, "apply_thread_updates_json", side_effect=slow_apply) as apply:
+                with ThreadPoolExecutor(max_workers=2) as workers:
+                    results = list(workers.map(submit, range(2)))
+            self.assertEqual(len(results), 2)
+            self.assertEqual(apply.call_count, 1)
+            self.assertEqual(len(plot_threads.list_threads(conn, session_id=session_id)), 1)
+            self.assertEqual(state_change_requests.get_request(conn, session_id=session_id, request_id=request_id)["status"], "applied")
+        finally:
+            conn.close()
+
+    def test_concurrent_reject_cannot_overwrite_a_committed_approval(self):
+        tmp, paths, session_id = self._paths_with_sheet()
+        self.addCleanup(tmp.cleanup)
+        conn = get_connection(paths.db_path)
+        try:
+            request_id = state_change_requests.create_request(conn, session_id=session_id, turn_index=1, kind="thread_updates", delta_json_text='{"updates":[{"title":"审批获胜任务"}]}')
+            conn.commit()
+            applying, rejecting = threading.Event(), threading.Event()
+            original = character.apply_thread_updates_json
+
+            def slow_apply(*args, **kwargs):
+                applying.set()
+                self.assertTrue(rejecting.wait(timeout=5))
+                time.sleep(0.1)
+                return original(*args, **kwargs)
+
+            def reject():
+                self.assertTrue(applying.wait(timeout=5))
+                rejecting.set()
+                return character.change_reject(object(), request_id=request_id)
+
+            with patch.object(character, "ensure_app_dirs", return_value=paths), patch.object(character, "get_current_campaign_session", return_value=(1, session_id)), patch.object(character.templates, "TemplateResponse", side_effect=lambda **kwargs: kwargs["context"]), patch.object(character, "apply_thread_updates_json", side_effect=slow_apply):
+                with ThreadPoolExecutor(max_workers=2) as workers:
+                    approval = workers.submit(character.change_apply, object(), request_id=request_id)
+                    rejection = workers.submit(reject)
+                    approval.result(timeout=5)
+                    rejection.result(timeout=5)
+            self.assertEqual(len(plot_threads.list_threads(conn, session_id=session_id)), 1)
+            self.assertEqual(state_change_requests.get_request(conn, session_id=session_id, request_id=request_id)["status"], "applied")
+        finally:
+            conn.close()
+
+    def test_processed_requests_cannot_recreate_thread_or_apply_rejected_inventory(self):
+        tmp, paths, session_id = self._paths_with_sheet()
+        self.addCleanup(tmp.cleanup)
+        conn = get_connection(paths.db_path)
+        try:
+            before = character_sheets.get_character_sheet(conn, session_id=session_id)
+            thread_request = state_change_requests.create_request(conn, session_id=session_id, turn_index=1, kind="thread_updates", delta_json_text='{"updates":[{"title":"唯一任务"}]}')
+            rejected = state_change_requests.create_request(conn, session_id=session_id, turn_index=1, kind="state_delta", delta_json_text='{"party":[{"inventory":["不该获得的神器"]}]}')
+            state_change_requests.set_status(conn, session_id=session_id, request_id=rejected, status="rejected")
+            conn.commit()
+            with patch("one_person_dnd.web.routes.character.ensure_app_dirs", return_value=paths), patch("one_person_dnd.web.routes.character.get_current_campaign_session", return_value=(1, session_id)), patch("one_person_dnd.web.routes.character.templates.TemplateResponse", side_effect=lambda **kwargs: kwargs["context"]):
+                character.change_apply(object(), request_id=thread_request)
+                character.change_apply(object(), request_id=thread_request)
+                character.change_apply(object(), request_id=rejected)
+                character.change_reject(object(), request_id=thread_request)
+            self.assertEqual(len(plot_threads.list_threads(conn, session_id=session_id)), 1)
+            self.assertEqual(character_sheets.get_character_sheet(conn, session_id=session_id), before)
+            self.assertEqual(state_change_requests.get_request(conn, session_id=session_id, request_id=thread_request)["status"], "applied")
+            self.assertEqual(state_change_requests.get_request(conn, session_id=session_id, request_id=rejected)["status"], "rejected")
+        finally:
+            conn.close()
+
     def _paths_with_sheet(self) -> tuple[tempfile.TemporaryDirectory, AppPaths, int]:
         tmp = tempfile.TemporaryDirectory()
         root = Path(tmp.name)

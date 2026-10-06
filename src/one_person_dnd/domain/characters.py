@@ -335,6 +335,33 @@ def _first_party_member(obj: dict[str, Any]) -> dict[str, Any]:
     return obj
 
 
+def describe_character_delta_contract(sheet_text: str) -> str:
+    """Expose the stored JSON path without handing the entire sheet to the DM."""
+    try:
+        sheet = json.loads(sheet_text or "{}")
+    except (TypeError, ValueError):
+        return "STATE_DELTA：角色卡格式无效，本回合请省略角色变更提案。"
+    if not isinstance(sheet, dict):
+        return "STATE_DELTA：角色卡格式无效，本回合请省略角色变更提案。"
+    summary = summarize_character_sheet(sheet_text)
+    party = sheet.get("party")
+    party_layout = isinstance(party, list) and bool(party) and isinstance(party[0], dict)
+    inventory_example = {"inventory": [*summary.inventory, "新获得的物品名称"]}
+    example = {"party": [inventory_example]} if party_layout else inventory_example
+    path = "party[0]，顶层不得写 inventory/hp 等角色字段" if party_layout else "顶层角色对象，不得新增 party"
+    return (
+        f"【角色变更提案合同】当前存储路径：{path}。\n"
+        "STATE_DELTA 只写实际变化的字段。inventory 是完整替换数组；新增物品时保留尚未丢弃或消耗的原有物品。\n"
+        "gold 的单位是整金币（GP），不是任意货币的枚数；获得一枚铜币或银币不能按1:1增加gold。"
+        "当前不自动换币、不新增零钱schema：零钱可用带数量和面额的inventory物品（如一枚铜币）保留，"
+        "或省略gold变更；只有实际整金币变化才修改gold，不改既有金币存量。\n"
+        f"仅作为格式示例（末项须替换为实际获得物品，无获得时省略）：{json.dumps(example, ensure_ascii=False)}\n"
+        "角色卡中已保存的物品才是已确认装备；历史叙事、待确认或被拦截的提案不能替代角色卡。"
+        "若历史提及新物品但角色卡尚无，应保持待确认，不得当作已批准装备使用。"
+        "level、combat、advancement 和 rest 由成长/战斗/休息面板管理，不在 STATE_DELTA 中改写这些字段。"
+    )
+
+
 def summarize_character_sheet(sheet_text: str) -> CharacterSummary:
     try:
         loaded = json.loads(sheet_text or "{}")

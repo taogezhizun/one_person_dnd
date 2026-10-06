@@ -15,7 +15,7 @@ def list_turn_logs(conn: sqlite3.Connection, *, session_id: int, limit: int = 50
     rows = conn.execute(
         """
         SELECT turn_index, player_text, dm_text, dice_events,
-               attempt_id, adjudication_json, created_at
+               attempt_id, adjudication_json, review_guard_json, semantic_audit_json, created_at
         FROM turn_logs
         WHERE session_id = ?
         ORDER BY turn_index DESC
@@ -51,14 +51,16 @@ def insert_turn_log(
     dice_events_json: str,
     attempt_id: str | None = None,
     adjudication_json: str | None = None,
+    review_guard_json: str | None = None,
+    semantic_audit_json: str | None = None,
 ) -> None:
     conn.execute(
         """
         INSERT INTO turn_logs(
           session_id, turn_index, player_text, dm_text, dice_events,
-          attempt_id, adjudication_json
+          attempt_id, adjudication_json, review_guard_json, semantic_audit_json
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             session_id,
@@ -68,6 +70,8 @@ def insert_turn_log(
             dice_events_json,
             attempt_id,
             adjudication_json,
+            review_guard_json,
+            semantic_audit_json,
         ),
     )
 
@@ -81,7 +85,7 @@ def get_by_session_turn(
     row = conn.execute(
         """
         SELECT id, session_id, turn_index, player_text, dm_text, dice_events,
-               attempt_id, adjudication_json, created_at
+               attempt_id, adjudication_json, review_guard_json, semantic_audit_json, created_at
         FROM turn_logs
         WHERE session_id = ? AND turn_index = ?
         LIMIT 1
@@ -100,7 +104,7 @@ def get_by_attempt(
     row = conn.execute(
         """
         SELECT id, session_id, turn_index, player_text, dm_text, dice_events,
-               attempt_id, adjudication_json, created_at
+               attempt_id, adjudication_json, review_guard_json, semantic_audit_json, created_at
         FROM turn_logs
         WHERE session_id = ? AND attempt_id = ?
         LIMIT 1
@@ -115,7 +119,7 @@ def list_all_for_session(conn: sqlite3.Connection, *, session_id: int) -> list[d
     rows = conn.execute(
         """
         SELECT id, session_id, turn_index, player_text, dm_text, dice_events,
-               attempt_id, adjudication_json, created_at
+               attempt_id, adjudication_json, review_guard_json, semantic_audit_json, created_at
         FROM turn_logs
         WHERE session_id = ?
         ORDER BY turn_index ASC, id ASC
@@ -137,9 +141,9 @@ def bulk_insert(conn: sqlite3.Connection, *, session_id: int, rows: list[dict]) 
             """
             INSERT INTO turn_logs(
               id, session_id, turn_index, player_text, dm_text, dice_events,
-              attempt_id, adjudication_json, created_at
+              attempt_id, adjudication_json, review_guard_json, semantic_audit_json, created_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 row["id"],
@@ -150,6 +154,8 @@ def bulk_insert(conn: sqlite3.Connection, *, session_id: int, rows: list[dict]) 
                 row.get("dice_events"),
                 row.get("attempt_id"),
                 row.get("adjudication_json"),
+                row.get("review_guard_json"),
+                row.get("semantic_audit_json"),
                 row["created_at"],
             ),
         )
