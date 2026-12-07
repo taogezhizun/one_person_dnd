@@ -7,7 +7,13 @@ from typing import Any
 
 from one_person_dnd.agents.base import AgentResult
 from one_person_dnd.db.repos import character_sheets, plot_threads
-from one_person_dnd.domain.characters import canonical_ability_name, summarize_character_sheet
+from one_person_dnd.domain.characters import (
+    PROTECTED_STATE_DELTA_FIELDS,
+    CharacterSheetValidationError,
+    canonical_ability_name,
+    parse_character_sheet,
+    summarize_character_sheet,
+)
 from one_person_dnd.domain.state_changes import merge_state_delta
 from one_person_dnd.domain.thread_updates import validate_thread_updates_json
 from one_person_dnd.engine.guardrails import GuardrailError, validate_state_delta_json
@@ -25,8 +31,7 @@ _CHARACTER_FIELDS = _TEXT_FIELDS | _LIST_FIELDS | _NUMBER_FIELDS | _ABILITY_FIEL
 _RESERVED_FIELDS = {
     "world", "world_bible", "worldbible", "world_notes", "campaign_id", "session_id",
     "config", "api_key", "check_advantages", "check_disadvantages",
-    "combat", "advancement", "rest", "level",
-}
+} | set(PROTECTED_STATE_DELTA_FIELDS)
 _GUARD_WARNINGS = frozenset(
     {"unsupported_state_field", "invalid_character_state", "unknown_thread_reference", "proposal_guard_unavailable"}
 )
@@ -128,10 +133,8 @@ def validate_character_proposal(base_text: str, delta_text: str) -> list[str]:
     """Validate a DM proposal without changing the player's authoritative sheet."""
     delta = validate_state_delta_json(delta_text)
     try:
-        base = json.loads(base_text or "{}")
-    except (TypeError, ValueError):
-        return ["invalid_character_state"]
-    if not isinstance(base, dict):
+        base = parse_character_sheet(base_text, allow_empty=True)
+    except CharacterSheetValidationError:
         return ["invalid_character_state"]
     party = base.get("party")
     if isinstance(party, list) and party:
@@ -195,7 +198,7 @@ class ProposalGuardAgent:
                 warnings.extend(state_warnings)
                 state_blocked = bool(state_warnings)
                 if not state_blocked:
-                    base = json.loads(base_text or "{}")
+                    base = parse_character_sheet(base_text, allow_empty=True)
                     delta = validate_state_delta_json(dm.state_delta_json)
                     state_blocked = merge_state_delta(base, delta) == base
             except GuardrailError:

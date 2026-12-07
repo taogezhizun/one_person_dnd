@@ -117,6 +117,7 @@ def register_jinja_globals(env: Any) -> None:
     env.globals["critic_warning_labels"] = CRITIC_WARNING_LABELS
     env.globals["response_warning_labels"] = RESPONSE_WARNING_LABELS
     env.globals["adjudication_intent_labels"] = ADJUDICATION_INTENT_LABELS
+    env.globals["label_maps"] = all_label_maps()
     env.globals["label_maps_json"] = json.dumps(all_label_maps(), ensure_ascii=False)
     # Standalone template tests do not pass through the request context processor.
     # They intentionally render the default Chinese UI.

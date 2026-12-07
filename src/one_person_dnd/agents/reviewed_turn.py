@@ -6,6 +6,7 @@ import sqlite3
 import time
 import uuid
 from dataclasses import asdict, replace
+from typing import TYPE_CHECKING, Any
 
 from one_person_dnd.adjudication import (
     ActionAdjudicator, AdjudicationPlan, AdjudicationRecord, AdjudicationRequest,
@@ -22,7 +23,10 @@ from one_person_dnd.db.repos import adjudication_records, turn_logs, turn_runs
 from one_person_dnd.domain.actions import PlayerAction
 from one_person_dnd.engine.orchestrator import TurnResult
 from one_person_dnd.engine.parser import parse_dm_text
-from one_person_dnd.llm import ChatMessage
+from one_person_dnd.llm import ChatMessage, LLMClient
+
+if TYPE_CHECKING:
+    from one_person_dnd.agents.pipeline import TurnPipeline
 
 
 class ReviewedTurnError(RuntimeError):
@@ -33,7 +37,15 @@ class ReviewedTurnError(RuntimeError):
 
 
 class _BudgetClient:
-    def __init__(self, client, state: dict, save, deadline: float, *, judge_client=None) -> None:
+    def __init__(
+        self,
+        client: LLMClient,
+        state: dict,
+        save,
+        deadline: float,
+        *,
+        judge_client: LLMClient | None = None,
+    ) -> None:
         self.client, self.state, self.save, self.deadline = client, state, save, deadline
         self.judge_client = judge_client or client
         self.role = ""
@@ -121,7 +133,7 @@ class ReviewedTurnRunner:
     memory share one transaction, before the browser receives any narration.
     """
 
-    def __init__(self, pipeline) -> None:
+    def __init__(self, pipeline: TurnPipeline) -> None:
         self.pipeline = pipeline
         self.config = pipeline.harness_config or HarnessConfig()
 

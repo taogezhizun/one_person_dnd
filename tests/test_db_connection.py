@@ -13,9 +13,11 @@ class TestDatabaseConnection(unittest.TestCase):
                 busy_timeout = conn.execute("PRAGMA busy_timeout;").fetchone()[0]
                 foreign_keys = conn.execute("PRAGMA foreign_keys;").fetchone()[0]
                 journal_mode = conn.execute("PRAGMA journal_mode;").fetchone()[0]
+                synchronous = conn.execute("PRAGMA synchronous;").fetchone()[0]
             finally:
                 conn.close()
 
         self.assertEqual(busy_timeout, 5000)
         self.assertEqual(foreign_keys, 1)
         self.assertEqual(journal_mode, "wal")
+        self.assertEqual(synchronous, 1)

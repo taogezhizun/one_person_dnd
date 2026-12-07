@@ -1018,3 +1018,65 @@ class TestGameRoutes(unittest.TestCase):
             self.assertNotIn("/private", body)
         finally:
             tmp.cleanup()
+
+    def test_streaming_turn_calls_ensure_dm_protocol_output_with_zero_retries(self) -> None:
+        from one_person_dnd.config import HarnessConfig
+
+        tmp, paths, campaign_id, session_id = self._paths_with_session()
+        protocol = "\n".join(
+            [
+                "===NARRATION===",
+                "微风拂过门厅。",
+                "===CHOICES===",
+                "- 检查门锁",
+                "- 倾听动静",
+                "===DM_NOTES===",
+                "ok",
+                "===MEMORY===",
+                "停留在门厅。",
+            ]
+        )
+
+        class FakeStreamClient:
+            def chat_stream_sse(self, messages):
+                yield protocol
+
+            def chat(self, messages):
+                raise AssertionError("legacy SSE stream must never invoke a blocking repair chat()")
+
+        async def collect_body(response) -> str:
+            chunks: list[str] = []
+            async for chunk in response.body_iterator:
+                chunks.append(chunk.decode("utf-8") if isinstance(chunk, bytes) else chunk)
+            return "".join(chunks)
+
+        try:
+            with (
+                patch("one_person_dnd.web.routes.game.ensure_app_dirs", return_value=paths),
+                patch(
+                    "one_person_dnd.web.routes.game.load_active_llm_config",
+                    return_value=LLMConfig(base_url="http://example.test/v1", api_key="k", model="m"),
+                ),
+                patch("one_person_dnd.web.routes.game.create_llm_client", return_value=FakeStreamClient()),
+                patch("one_person_dnd.web.routes.game.load_harness_config", return_value=HarnessConfig(enabled=False)),
+                patch(
+                    "one_person_dnd.web.routes.game.ensure_dm_protocol_output",
+                    wraps=game.ensure_dm_protocol_output,
+                ) as ensure_spy,
+            ):
+                response = game.game_turn_stream(
+                    request=object(),
+                    campaign_id=campaign_id,
+                    session_id=session_id,
+                    player_text="我环顾四周",
+                    attempt_id="sse-max-retries-0",
+                    tags="",
+                    state_block="",
+                )
+                body = asyncio.run(collect_body(response))
+
+            self.assertIn("event: final", body)
+            ensure_spy.assert_called_once()
+            self.assertEqual(ensure_spy.call_args.kwargs.get("max_retries"), 0)
+        finally:
+            tmp.cleanup()

@@ -27,13 +27,14 @@ from one_person_dnd.agents.proposal_guard import (
 )
 from one_person_dnd.agents.state_keeper import StateKeeperAgent
 from one_person_dnd.config import HarnessConfig, MemoryConfig
+from one_person_dnd.context.pack import RecalledContextEntry
 from one_person_dnd.context.selection import select_recent_turn_messages
 from one_person_dnd.db.repos import adjudication_records, turn_logs
 from one_person_dnd.domain.actions import ActionAssessment, PlayerAction
 from one_person_dnd.engine.dice import DiceEvent
 from one_person_dnd.engine.orchestrator import TurnResult
 from one_person_dnd.engine.parser import DMStructuredResponse, parse_dm_text
-from one_person_dnd.llm import ChatMessage
+from one_person_dnd.llm import ChatMessage, LLMClient
 
 logger = logging.getLogger("one_person_dnd.agents.pipeline")
 
@@ -44,7 +45,7 @@ _GENERATION_CLAIM_POLL_SECONDS = 0.025
 _GENERATION_CLAIM_WAIT_SECONDS = 30.0
 
 
-def _generation_claim_lease_seconds(dm_client) -> int:
+def _generation_claim_lease_seconds(dm_client: LLMClient | None) -> int:
     try:
         timeout_seconds = float(getattr(dm_client, "request_timeout_seconds", 60.0))
     except (TypeError, ValueError):
@@ -71,7 +72,7 @@ class PreparedTurn:
     action: PlayerAction
     messages: list[ChatMessage]
     recalled_world: list[dict]
-    recalled_context: list[dict]
+    recalled_context: list[RecalledContextEntry]
     dice_events: list[DiceEvent]
     action_assessment: ActionAssessment
     adjudication: AdjudicationRecord
@@ -83,7 +84,7 @@ class TurnPipeline:
     def __init__(
         self,
         *,
-        dm_client,
+        dm_client: LLMClient | None,
         action_judge: ActionJudgeAgent | None = None,
         context_curator: ContextCuratorAgent | None = None,
         critic: ContinuityCriticAgent | None = None,
@@ -385,7 +386,7 @@ class TurnPipeline:
         dm_raw: str,
         recalled_world: list[dict],
         dice_events: list[DiceEvent],
-        recalled_context: list[dict] | None = None,
+        recalled_context: list[RecalledContextEntry] | None = None,
         action_assessment: ActionAssessment | None = None,
     ) -> TurnResult:
         """

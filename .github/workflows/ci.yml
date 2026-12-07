@@ -30,12 +30,20 @@ jobs:
         run: |
           python -m compileall -q src/one_person_dnd
 
+      - name: Architecture and repo invariants
+        run: |
+          python scripts/check_architecture.py
+
       - name: Check browser JavaScript
         run: |
-          node --check src/one_person_dnd/web/static/js/app.js
-          node --check src/one_person_dnd/web/static/js/turn_stream_state.js
+          for file in src/one_person_dnd/web/static/js/*.js; do
+            node --check "$file"
+          done
           node --test tests/js/*.js
 
       - name: Unit tests
         run: |
           python -m unittest discover -s tests -p "test*.py"
+          if [ -d deploy/nas ]; then
+            python -m unittest discover -s deploy/nas -p "test*.py"
+          fi

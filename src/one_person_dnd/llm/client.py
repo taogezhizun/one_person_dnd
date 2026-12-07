@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, replace
-from typing import Any, Iterable
+from typing import Any, Iterable, Protocol, runtime_checkable
 from urllib.parse import urlsplit
 
 import httpx
@@ -55,6 +55,23 @@ class ChatMessage:
 
 class LLMClientError(RuntimeError):
     pass
+
+
+@runtime_checkable
+class LLMClient(Protocol):
+    @property
+    def request_timeout_seconds(self) -> float: ...
+
+    @property
+    def model_name(self) -> str | None: ...
+
+    def chat(self, messages: list[ChatMessage]) -> str: ...
+
+    def chat_bounded(self, messages: list[ChatMessage], *, timeout_seconds: float) -> str: ...
+
+    def chat_stream_sse(self, messages: list[ChatMessage]) -> Iterable[str]: ...
+
+    def for_semantic_judge(self) -> LLMClient: ...
 
 
 class OpenAICompatClient:

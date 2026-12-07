@@ -7,6 +7,32 @@ from typing import Any
 
 CANONICAL_ABILITIES = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
 
+_PROTECTED_STATE_DELTA_FIELD_ORDER: tuple[str, ...] = ("level", "combat", "advancement", "rest")
+PROTECTED_STATE_DELTA_FIELDS: frozenset[str] = frozenset(_PROTECTED_STATE_DELTA_FIELD_ORDER)
+
+_TOP_LEVEL_CHARACTER_FIELDS: frozenset[str] = frozenset(
+    {
+        "name",
+        "race",
+        "ancestry",
+        "species",
+        "class",
+        "job",
+        "profession",
+        "background",
+        "goal",
+        "hp",
+        "max_hp",
+        "hp_max",
+        "gold",
+        "inventory",
+        "abilities",
+        "ability_scores",
+        "conditions",
+        "notes",
+    }
+)
+
 _ABILITY_ALIASES = {
     "str": "STR",
     "strength": "STR",
@@ -328,20 +354,63 @@ class CharacterSummary:
         return "\n".join(lines).strip()
 
 
+def parse_character_sheet(sheet_text: str, *, allow_empty: bool = False) -> dict[str, Any]:
+    """Parse stored character sheet JSON into a dict or raise CharacterSheetValidationError."""
+    if not isinstance(sheet_text, str):
+        if allow_empty and sheet_text is None:
+            return {}
+        raise CharacterSheetValidationError("Character sheet must be a JSON string")
+    cleaned = sheet_text.strip()
+    if not cleaned:
+        if allow_empty:
+            return {}
+        raise CharacterSheetValidationError("Character sheet JSON must be a non-empty object")
+    try:
+        loaded = json.loads(cleaned)
+    except (TypeError, ValueError) as exc:
+        raise CharacterSheetValidationError("Character sheet JSON is invalid") from exc
+    if not isinstance(loaded, dict):
+        raise CharacterSheetValidationError("Character sheet JSON must be an object")
+    return loaded
+
+
+def primary_character_member(sheet: dict[str, Any], *, create_if_empty: bool = False) -> dict[str, Any]:
+    """Return the primary character dict for party or legacy top-level sheets."""
+    if not isinstance(sheet, dict):
+        raise CharacterSheetValidationError("Character sheet must be an object")
+    if "party" in sheet:
+        party = sheet["party"]
+        if isinstance(party, list):
+            if party:
+                if isinstance(party[0], dict):
+                    return party[0]
+                raise CharacterSheetValidationError("Primary party member must be an object")
+            if create_if_empty:
+                party.append({})
+                return party[0]
+            raise CharacterSheetValidationError("Character sheet party list is empty")
+        if not create_if_empty:
+            raise CharacterSheetValidationError("Character sheet party field must be a list")
+    if create_if_empty:
+        if any(key in sheet for key in _TOP_LEVEL_CHARACTER_FIELDS):
+            return sheet
+        sheet["party"] = [{}]
+        return sheet["party"][0]
+    return sheet
+
+
 def _first_party_member(obj: dict[str, Any]) -> dict[str, Any]:
-    party = obj.get("party")
-    if isinstance(party, list) and party and isinstance(party[0], dict):
-        return party[0]
-    return obj
+    try:
+        return primary_character_member(obj)
+    except CharacterSheetValidationError:
+        return obj
 
 
 def describe_character_delta_contract(sheet_text: str) -> str:
     """Expose the stored JSON path without handing the entire sheet to the DM."""
     try:
-        sheet = json.loads(sheet_text or "{}")
-    except (TypeError, ValueError):
-        return "STATE_DELTA：角色卡格式无效，本回合请省略角色变更提案。"
-    if not isinstance(sheet, dict):
+        sheet = parse_character_sheet(sheet_text, allow_empty=True)
+    except CharacterSheetValidationError:
         return "STATE_DELTA：角色卡格式无效，本回合请省略角色变更提案。"
     summary = summarize_character_sheet(sheet_text)
     party = sheet.get("party")
@@ -349,6 +418,8 @@ def describe_character_delta_contract(sheet_text: str) -> str:
     inventory_example = {"inventory": [*summary.inventory, "新获得的物品名称"]}
     example = {"party": [inventory_example]} if party_layout else inventory_example
     path = "party[0]，顶层不得写 inventory/hp 等角色字段" if party_layout else "顶层角色对象，不得新增 party"
+    protected_fields = [f for f in _PROTECTED_STATE_DELTA_FIELD_ORDER if f in PROTECTED_STATE_DELTA_FIELDS]
+    protected_text = "、".join(protected_fields[:-1]) + f" 和 {protected_fields[-1]}"
     return (
         f"【角色变更提案合同】当前存储路径：{path}。\n"
         "STATE_DELTA 只写实际变化的字段。inventory 是完整替换数组；新增物品时保留尚未丢弃或消耗的原有物品。\n"
@@ -358,19 +429,14 @@ def describe_character_delta_contract(sheet_text: str) -> str:
         f"仅作为格式示例（末项须替换为实际获得物品，无获得时省略）：{json.dumps(example, ensure_ascii=False)}\n"
         "角色卡中已保存的物品才是已确认装备；历史叙事、待确认或被拦截的提案不能替代角色卡。"
         "若历史提及新物品但角色卡尚无，应保持待确认，不得当作已批准装备使用。"
-        "level、combat、advancement 和 rest 由成长/战斗/休息面板管理，不在 STATE_DELTA 中改写这些字段。"
+        f"{protected_text} 由成长/战斗/休息面板管理，不在 STATE_DELTA 中改写这些字段。"
     )
 
 
 def summarize_character_sheet(sheet_text: str) -> CharacterSummary:
     try:
-        loaded = json.loads(sheet_text or "{}")
-    except Exception:
-        return CharacterSummary(
-            invalid_ability_scores=list(CANONICAL_ABILITIES),
-            rule_warnings=["invalid_character_sheet"],
-        )
-    if not isinstance(loaded, dict):
+        loaded = parse_character_sheet(sheet_text, allow_empty=True)
+    except CharacterSheetValidationError:
         return CharacterSummary(
             invalid_ability_scores=list(CANONICAL_ABILITIES),
             rule_warnings=["invalid_character_sheet"],

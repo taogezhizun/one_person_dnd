@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Callable
 from pathlib import Path
 
 from one_person_dnd.db.conn import get_connection
@@ -372,6 +373,32 @@ def _apply_schema_v15(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE state_change_requests ADD COLUMN context_active INTEGER NOT NULL DEFAULT 1")
 
 
+MigrationFn = Callable[[sqlite3.Connection], None]
+
+MIGRATIONS: tuple[tuple[int, MigrationFn], ...] = (
+    (1, _apply_schema_v1),
+    (2, _apply_schema_v2),
+    (3, _apply_schema_v3),
+    (4, _apply_schema_v4),
+    (5, _apply_schema_v5),
+    (6, _apply_schema_v6),
+    (7, _apply_schema_v7),
+    (8, _apply_schema_v8),
+    (9, _apply_schema_v9),
+    (10, _apply_schema_v10),
+    (11, _apply_schema_v11),
+    (12, _apply_schema_v12),
+    (13, _apply_schema_v13),
+    (14, _apply_schema_v14),
+    (15, _apply_schema_v15),
+)
+
+if [version for version, _ in MIGRATIONS] != list(range(1, SCHEMA_VERSION + 1)):
+    raise RuntimeError(
+        f"MIGRATIONS must be sequential 1..{SCHEMA_VERSION}, got {[version for version, _ in MIGRATIONS]}"
+    )
+
+
 def init_db(db_path: Path) -> None:
     """
     Initialize (and lightly migrate) the SQLite database using PRAGMA user_version.
@@ -380,59 +407,16 @@ def init_db(db_path: Path) -> None:
     conn = get_connection(db_path)
     try:
         current_version = int(conn.execute("PRAGMA user_version;").fetchone()[0])
-        if current_version == 0:
-            _apply_schema_v1(conn)
-            current_version = 1
-
-        # Sequential migrations
-        if current_version < 2:
-            _apply_schema_v2(conn)
-            current_version = 2
-        if current_version < 3:
-            _apply_schema_v3(conn)
-            current_version = 3
-        if current_version < 4:
-            _apply_schema_v4(conn)
-            current_version = 4
-        if current_version < 5:
-            _apply_schema_v5(conn)
-            current_version = 5
-        if current_version < 6:
-            _apply_schema_v6(conn)
-            current_version = 6
-        if current_version < 7:
-            _apply_schema_v7(conn)
-            current_version = 7
-        if current_version < 8:
-            _apply_schema_v8(conn)
-            current_version = 8
-        if current_version < 9:
-            _apply_schema_v9(conn)
-            current_version = 9
-        if current_version < 10:
-            _apply_schema_v10(conn)
-            current_version = 10
-        if current_version < 11:
-            _apply_schema_v11(conn)
-            current_version = 11
-        if current_version < 12:
-            _apply_schema_v12(conn)
-            current_version = 12
-        if current_version < 13:
-            _apply_schema_v13(conn)
-            current_version = 13
-        if current_version < 14:
-            _apply_schema_v14(conn)
-            current_version = 14
-        if current_version < 15:
-            _apply_schema_v15(conn)
-            current_version = 15
-
-        conn.execute(f"PRAGMA user_version = {current_version};")
-        conn.commit()
         if current_version > SCHEMA_VERSION:
             raise RuntimeError(
                 f"DB schema version {current_version} is newer than app supports ({SCHEMA_VERSION})."
             )
+        for version, apply_migration in MIGRATIONS:
+            if current_version < version:
+                apply_migration(conn)
+                current_version = version
+
+        conn.execute(f"PRAGMA user_version = {current_version};")
+        conn.commit()
     finally:
         conn.close()

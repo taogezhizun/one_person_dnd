@@ -3,12 +3,16 @@ from __future__ import annotations
 import sqlite3
 
 
-def get_next_turn_index(conn: sqlite3.Connection, session_id: int) -> int:
+def get_max_turn_index(conn: sqlite3.Connection, session_id: int) -> int:
     row = conn.execute(
-        "SELECT COALESCE(MAX(turn_index), -1) + 1 AS next_idx FROM turn_logs WHERE session_id = ?",
+        "SELECT COALESCE(MAX(turn_index), -1) AS max_turn FROM turn_logs WHERE session_id = ?",
         (session_id,),
     ).fetchone()
-    return int(row["next_idx"])
+    return int(row["max_turn"]) if row is not None else -1
+
+
+def get_next_turn_index(conn: sqlite3.Connection, session_id: int) -> int:
+    return get_max_turn_index(conn, session_id) + 1
 
 
 def list_turn_logs(conn: sqlite3.Connection, *, session_id: int, limit: int = 50) -> list[dict]:

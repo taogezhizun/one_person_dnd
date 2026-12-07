@@ -13,7 +13,12 @@ from one_person_dnd.combat.rest import CharacterRestTransition
 from one_person_dnd.advancement import AdvancementError, AdvancementProposal
 from one_person_dnd.advancement import service as advancement_service
 from one_person_dnd.db.repos import character_sheets, manual_change_logs, state_change_requests
-from one_person_dnd.domain.characters import summarize_character_sheet
+from one_person_dnd.domain.characters import (
+    CharacterSheetValidationError,
+    parse_character_sheet,
+    primary_character_member,
+    summarize_character_sheet,
+)
 from one_person_dnd.domain.state_changes import StateChangePreview, merge_state_delta, preview_state_delta
 from one_person_dnd.domain.thread_updates import apply_thread_updates_json, preview_thread_updates_json
 from one_person_dnd.engine.guardrails import GuardrailError, validate_state_delta_json
@@ -37,48 +42,6 @@ def _to_int(v: Any) -> int | None:
 def _extract_quick_stats(sheet_text: str) -> dict[str, int | None]:
     summary = summarize_character_sheet(sheet_text)
     return {"hp": summary.hp, "gold": summary.gold}
-
-
-def _has_top_level_character_fields(obj: dict[str, Any]) -> bool:
-    return any(
-        key in obj
-        for key in (
-            "name",
-            "race",
-            "ancestry",
-            "species",
-            "class",
-            "job",
-            "profession",
-            "background",
-            "goal",
-            "hp",
-            "max_hp",
-            "hp_max",
-            "gold",
-            "inventory",
-            "abilities",
-            "ability_scores",
-            "conditions",
-            "notes",
-        )
-    )
-
-
-def _primary_character_target(obj: dict[str, Any]) -> dict[str, Any]:
-    party = obj.get("party")
-    if isinstance(party, list):
-        if party and isinstance(party[0], dict):
-            return party[0]
-        if not party:
-            party.append({})
-            return party[0]
-
-    if _has_top_level_character_fields(obj):
-        return obj
-
-    obj["party"] = [{}]
-    return obj["party"][0]
 
 
 def _split_text_list(value: str) -> list[str]:
@@ -439,13 +402,11 @@ def character_quick_adjust(
     try:
         raw = character_sheets.get_character_sheet(conn, session_id=session_id).strip()
         try:
-            obj = json.loads(raw) if raw else {}
-        except Exception:
-            obj = {}
-        if not isinstance(obj, dict):
+            obj = parse_character_sheet(raw, allow_empty=True)
+        except CharacterSheetValidationError:
             obj = {}
 
-        member = _primary_character_target(obj)
+        member = primary_character_member(obj, create_if_empty=True)
         current_hp = _to_int(member.get("hp")) or 0
         current_gold = _to_int(member.get("gold")) or 0
         new_hp = current_hp + int(hp_delta or 0)
@@ -494,13 +455,11 @@ def character_quick_state(
     try:
         raw = character_sheets.get_character_sheet(conn, session_id=session_id).strip()
         try:
-            obj = json.loads(raw) if raw else {}
-        except Exception:
-            obj = {}
-        if not isinstance(obj, dict):
+            obj = parse_character_sheet(raw, allow_empty=True)
+        except CharacterSheetValidationError:
             obj = {}
 
-        member = _primary_character_target(obj)
+        member = primary_character_member(obj, create_if_empty=True)
         member["conditions"] = _split_text_list(conditions_text)
         if isinstance(inventory_text, str):
             member["inventory"] = _split_text_list(inventory_text)

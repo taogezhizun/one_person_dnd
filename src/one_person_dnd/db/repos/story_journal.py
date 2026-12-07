@@ -30,6 +30,24 @@ def select_story_journal_for_prompt(conn: sqlite3.Connection, *, session_id: int
     ).fetchall()
 
 
+def list_entries_for_rollup(
+    conn: sqlite3.Connection,
+    *,
+    session_id: int,
+    start_turn: int,
+    end_turn: int,
+) -> list[sqlite3.Row]:
+    return conn.execute(
+        """
+        SELECT turn_index, summary
+        FROM story_journal_entries
+        WHERE session_id = ? AND turn_index IS NOT NULL AND turn_index BETWEEN ? AND ?
+        ORDER BY turn_index ASC, id ASC
+        """,
+        (session_id, start_turn, end_turn),
+    ).fetchall()
+
+
 def insert_story_journal_entry(
     conn: sqlite3.Connection,
     *,

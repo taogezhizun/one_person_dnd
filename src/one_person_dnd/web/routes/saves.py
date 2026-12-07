@@ -150,11 +150,7 @@ def _create_session_snapshot(
     session_row = sessions.get_session_sidebar(conn, session_id)
     if session_row is None:
         return None
-    row = conn.execute(
-        "SELECT COALESCE(MAX(turn_index), -1) AS max_turn FROM turn_logs WHERE session_id = ?",
-        (session_id,),
-    ).fetchone()
-    turn_index = max(0, int(row["max_turn"] if row is not None else 0))
+    turn_index = max(0, turn_logs.get_max_turn_index(conn, session_id))
     snapshot_id = session_snapshots.create_snapshot(
         conn,
         session_id=session_id,

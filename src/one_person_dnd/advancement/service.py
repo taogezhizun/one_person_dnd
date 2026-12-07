@@ -7,9 +7,15 @@ from dataclasses import replace
 
 from one_person_dnd.advancement import AdvancementError, AdvancementProposal, proficiency_bonus
 from one_person_dnd.combat import CombatError, combatant_from_sheet
+from one_person_dnd.combat import service as combat_service
 from one_person_dnd.combat.service import character_fingerprint
-from one_person_dnd.db.repos import character_sheets, combat_encounters, manual_change_logs, plot_threads, state_change_requests
-from one_person_dnd.domain.characters import summarize_character_sheet
+from one_person_dnd.db.repos import character_sheets, manual_change_logs, plot_threads, state_change_requests
+from one_person_dnd.domain.characters import (
+    CharacterSheetValidationError,
+    parse_character_sheet,
+    primary_character_member,
+    summarize_character_sheet,
+)
 from one_person_dnd.domain.state_changes import merge_state_delta
 
 
@@ -23,12 +29,9 @@ def _identity(session_id: int, thread: dict) -> str:
 
 def _primary(raw: str):
     try:
-        obj = json.loads(raw)
-        primary = obj["party"][0] if isinstance(obj.get("party"), list) else obj
-        if not isinstance(primary, dict):
-            raise ValueError()
-        return obj, primary
-    except (ValueError, AttributeError, IndexError, TypeError, KeyError) as exc:
+        obj = parse_character_sheet(raw)
+        return obj, primary_character_member(obj)
+    except CharacterSheetValidationError as exc:
         raise AdvancementError("Primary character is missing or invalid") from exc
 
 
@@ -49,7 +52,7 @@ def context(conn: sqlite3.Connection, session_id: int) -> dict:
 def prepare(conn: sqlite3.Connection, session_id: int, thread_id: int, *, exclude_request_id: int | None = None) -> AdvancementProposal:
     if any(r["id"] != exclude_request_id and r["kind"] in ("combat", "state_delta", "advancement", "rest") for r in state_change_requests.list_pending(conn, session_id=session_id, limit=1000)):
         raise AdvancementError("Resolve pending character/combat/advancement changes first", "advancement_pending")
-    encounter = combat_encounters.get(conn, session_id=session_id)
+    encounter = combat_service.get_encounter(conn, session_id)
     if encounter and (encounter.status == "active" or encounter.pending_attempt_id):
         raise AdvancementError("Finish and approve combat before advancing", "advancement_active_combat")
     thread = plot_threads.get_thread(conn, session_id=session_id, thread_id=thread_id)
@@ -128,16 +131,16 @@ def apply_request(conn: sqlite3.Connection, session_id: int, request_id: int):
         if prepare(conn, session_id, proposal.thread_id, exclude_request_id=request_id) != proposal:
             raise AdvancementError("Milestone or character changed; reject and prepare again", "advancement_state_changed")
         raw = character_sheets.get_character_sheet(conn, session_id=session_id)
-        merged = merge_state_delta(json.loads(raw), proposal.delta)
-        primary = merged["party"][0] if isinstance(merged.get("party"), list) else merged
+        merged = merge_state_delta(parse_character_sheet(raw), proposal.delta)
+        primary = primary_character_member(merged)
         source = proposal.delta["party"][0] if "party" in proposal.delta else proposal.delta
         primary["advancement"] = source["advancement"]
         primary["combat"] = source["combat"]
         updated = json.dumps(merged, ensure_ascii=False, indent=2)
-        encounter = combat_encounters.get(conn, session_id=session_id)
+        encounter = combat_service.get_encounter(conn, session_id)
         if encounter:
             approved_player = combatant_from_sheet(updated)
-            combat_encounters.compare_and_swap(conn, session_id=session_id, expected=encounter, updated=replace(encounter, player=approved_player, revision=encounter.revision + 1))
+            combat_service.compare_and_swap_encounter(conn, session_id, expected=encounter, updated=replace(encounter, player=approved_player, revision=encounter.revision + 1))
         character_sheets.upsert_character_sheet(conn, session_id=session_id, json_text=updated)
         state_change_requests.set_status(conn, session_id=session_id, request_id=request_id, status="applied")
         manual_change_logs.insert_log(conn, session_id=session_id, actor="player", change_type="apply_milestone_advancement", detail_json_text=json.dumps({"request_id": request_id, "thread_key": proposal.thread_key, "from_level": proposal.from_level, "to_level": proposal.to_level, "hp_gain": proposal.hp_gain, "hp_unchanged": proposal.hp_unchanged}))

@@ -636,7 +636,7 @@ class TestSaveSnapshotFullNarrativeRewind(unittest.TestCase):
                 enemy = Combatant("enemy", "守卫", 8, 8, 12, 0, (Weapon("club", "棍", 2, 4),))
                 transition = CombatEngine(SequenceRoller([18, 2])).start_encounter(player, [enemy], "future", "start")
                 combat_encounters.compare_and_swap(conn, session_id=session_id, expected=None,
-                                                  updated=approve_transition(transition))
+                                                  updated=approve_transition(transition).to_dict())
                 turn_runs.reserve(conn, session_id=session_id, attempt_id="future", fingerprint="future", snapshot={})
                 state_change_requests.create_request(conn, session_id=session_id, turn_index=3,
                                                      kind="state_delta", delta_json_text='{"hp":8}')

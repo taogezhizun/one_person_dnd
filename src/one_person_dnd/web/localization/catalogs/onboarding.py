@@ -115,19 +115,6 @@ MESSAGES: dict[str, tuple[str, str]] = {
     "models.test.success": ("连接成功：{message}", "Connection successful: {message}"),
     "models.test.failure": ("连接失败：{message}", "Connection failed: {message}"),
     "models.error.profile_not_found": ("未找到该模型配置", "That model configuration was not found"),
-    "models.setup.page_title": (
-        "模型配置已迁移 - one_person_dnd",
-        "Model Settings Moved - one_person_dnd",
-    ),
-    "models.setup.title": (
-        "模型配置已经合并到“模型”页面",
-        "Model settings now live on the Models page",
-    ),
-    "models.setup.body": (
-        "现在可以在同一处查看、测试、启用和编辑所有模型。",
-        "You can now view, test, activate, and edit every model in one place.",
-    ),
-    "models.setup.cta": ("前往模型页面", "Go to Models"),
 
     # New-adventure form and route-owned public errors.
     "new.page.title": ("创建新冒险 - one_person_dnd", "Create a New Adventure - one_person_dnd"),

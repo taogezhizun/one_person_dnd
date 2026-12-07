@@ -13,13 +13,41 @@ from dataclasses import replace
 from typing import Any
 
 from one_person_dnd.combat import (
-    CombatAction, CombatEngine, CombatError, CombatTransition, Combatant,
+    CombatAction, CombatEngine, CombatError, CombatState, CombatTransition, Combatant,
     PendingCombatTransition, approve_transition, combatant_from_sheet,
     default_configuration, reject_transition,
 )
 from one_person_dnd.db.repos import character_sheets, combat_encounters, manual_change_logs, state_change_requests
+from one_person_dnd.domain.characters import (
+    CharacterSheetValidationError,
+    parse_character_sheet,
+    primary_character_member,
+)
 from one_person_dnd.domain.state_changes import merge_state_delta
 from one_person_dnd.combat.rest import CharacterRestTransition
+
+
+def get_encounter(conn: sqlite3.Connection, session_id: int) -> CombatState | None:
+    raw = combat_encounters.get(conn, session_id=session_id)
+    return CombatState.from_dict(raw) if raw is not None else None
+
+
+def compare_and_swap_encounter(
+    conn: sqlite3.Connection,
+    session_id: int,
+    *,
+    expected: CombatState | None,
+    updated: CombatState | None,
+) -> None:
+    try:
+        combat_encounters.compare_and_swap(
+            conn,
+            session_id=session_id,
+            expected=expected.to_dict() if expected is not None else None,
+            updated=updated.to_dict() if updated is not None else None,
+        )
+    except combat_encounters.CombatEncounterConflictError as exc:
+        raise CombatError(str(exc), "combat_state_changed") from exc
 
 
 def character_fingerprint(raw: str) -> str:
@@ -31,7 +59,7 @@ def character_fingerprint(raw: str) -> str:
 
 
 def context(conn: sqlite3.Connection, session_id: int) -> dict[str, Any]:
-    state = combat_encounters.get(conn, session_id=session_id)
+    state = get_encounter(conn, session_id)
     raw = character_sheets.get_character_sheet(conn, session_id=session_id)
     try:
         config = combatant_from_sheet(raw).configuration()
@@ -64,7 +92,7 @@ def context(conn: sqlite3.Connection, session_id: int) -> dict[str, Any]:
 
 
 def prepare(conn: sqlite3.Connection, session_id: int, action: CombatAction, attempt_id: str, *, engine: CombatEngine | None = None) -> CombatTransition:
-    state = combat_encounters.get(conn, session_id=session_id)
+    state = get_encounter(conn, session_id)
     if state is None:
         raise CombatError("Confirm an encounter before taking a combat action", "combat_missing_encounter")
     if any(r["kind"] in ("advancement", "rest") for r in state_change_requests.list_pending(conn, session_id=session_id, limit=1000)):
@@ -77,7 +105,7 @@ def prepare(conn: sqlite3.Connection, session_id: int, action: CombatAction, att
 
 
 def prepare_start(conn: sqlite3.Connection, session_id: int, player: Combatant, enemies: list[Combatant], encounter_id: str, attempt_id: str, *, distance_ft: int = 5, escape_distance_ft: int = 60, engine: CombatEngine | None = None) -> CombatTransition:
-    current = combat_encounters.get(conn, session_id=session_id)
+    current = get_encounter(conn, session_id)
     if current and (current.pending_attempt_id or current.status == "active"):
         raise CombatError("Finish or explicitly end the current encounter first", "combat_encounter_active")
     if any(r["kind"] in ("combat", "state_delta", "advancement", "rest") for r in state_change_requests.list_pending(conn, session_id=session_id, limit=1000)):
@@ -100,7 +128,7 @@ def publish(conn: sqlite3.Connection, session_id: int, transition: CombatTransit
         raw = character_sheets.get_character_sheet(conn, session_id=session_id)
         if not transition.character_fingerprint or character_fingerprint(raw) != transition.character_fingerprint:
             raise CombatError("Character changed while the round was being prepared", "combat_state_changed")
-        combat_encounters.compare_and_swap(conn, session_id=session_id, expected=transition.before, updated=transition.after)
+        compare_and_swap_encounter(conn, session_id, expected=transition.before, updated=transition.after)
         request_id = state_change_requests.create_request(conn, session_id=session_id, turn_index=turn_index, kind="combat", delta_json_text=transition.to_json())
         conn.execute("RELEASE combat_publish")
         return request_id
@@ -123,26 +151,26 @@ def apply_request(conn: sqlite3.Connection, session_id: int, request_id: int):
             raise CombatError("Combat request is missing", "combat_state_changed")
         if request["status"] == "applied":
             conn.execute("RELEASE combat_apply")
-            return combat_encounters.get(conn, session_id=session_id)
+            return get_encounter(conn, session_id)
         if request["status"] != "pending":
             raise CombatError("Combat request is no longer pending", "combat_state_changed")
         transition = CombatTransition.from_json(request["delta_json_text"])
         raw = character_sheets.get_character_sheet(conn, session_id=session_id)
         if character_fingerprint(raw) != transition.character_fingerprint:
             raise CombatError("Character changed; reject this result and prepare again", "combat_state_changed")
-        current = combat_encounters.get(conn, session_id=session_id)
+        current = get_encounter(conn, session_id)
         if current != transition.after:
             raise CombatError("Stale combat result", "combat_state_changed")
         approved = approve_transition(transition, current)
-        obj = json.loads(raw)
+        obj = parse_character_sheet(raw)
         party = isinstance(obj.get("party"), list)
         merged = merge_state_delta(obj, transition.character_delta(party))
-        primary = merged["party"][0] if party else merged
+        primary = primary_character_member(merged)
         # Weapon lists are full configuration, not party-style index patches.
         primary["combat"] = approved.player.configuration()
         if transition.action and transition.action.kind in ("short_rest", "long_rest"):
             primary["rest"] = {"hours_since_long_rest": approved.hours_since_long_rest}
-        combat_encounters.compare_and_swap(conn, session_id=session_id, expected=current, updated=approved)
+        compare_and_swap_encounter(conn, session_id, expected=current, updated=approved)
         character_sheets.upsert_character_sheet(conn, session_id=session_id, json_text=json.dumps(merged, ensure_ascii=False, indent=2))
         state_change_requests.set_status(conn, session_id=session_id, request_id=request_id, status="applied")
         manual_change_logs.insert_log(conn, session_id=session_id, actor="player", change_type="apply_combat", detail_json_text=json.dumps({"request_id": request_id, "attempt_id": transition.attempt_id, "status": approved.status}))
@@ -169,9 +197,9 @@ def reject_request(conn: sqlite3.Connection, session_id: int, request_id: int) -
         if request is None or request["kind"] != "combat" or request["status"] != "pending":
             raise CombatError("Combat result is no longer pending", "combat_state_changed")
         transition = CombatTransition.from_json(request["delta_json_text"])
-        current = combat_encounters.get(conn, session_id=session_id)
+        current = get_encounter(conn, session_id)
         restored = reject_transition(transition, current)
-        combat_encounters.compare_and_swap(conn, session_id=session_id, expected=current, updated=restored)
+        compare_and_swap_encounter(conn, session_id, expected=current, updated=restored)
         state_change_requests.set_status(conn, session_id=session_id, request_id=request_id, status="rejected")
         conn.execute("RELEASE combat_reject")
     except Exception:
@@ -181,16 +209,16 @@ def reject_request(conn: sqlite3.Connection, session_id: int, request_id: int) -
 
 
 def end_encounter(conn: sqlite3.Connection, session_id: int) -> None:
-    current = combat_encounters.get(conn, session_id=session_id)
+    current = get_encounter(conn, session_id)
     if current and current.pending_attempt_id:
         raise PendingCombatTransition("Resolve pending round before ending encounter")
-    combat_encounters.compare_and_swap(conn, session_id=session_id, expected=current, updated=None)
+    compare_and_swap_encounter(conn, session_id, expected=current, updated=None)
     if current:
         manual_change_logs.insert_log(conn, session_id=session_id, actor="player", change_type="end_combat_record", detail_json_text=json.dumps({"encounter_id": current.encounter_id, "status": current.status, "hp_unchanged": current.player.hp}))
 
 
 def snapshot(conn: sqlite3.Connection, session_id: int) -> dict[str, Any] | None:
-    state = combat_encounters.get(conn, session_id=session_id)
+    state = get_encounter(conn, session_id)
     if state and state.pending_attempt_id:
         request = next((r for r in state_change_requests.list_pending(conn, session_id=session_id, limit=1000) if r["kind"] == "combat"), None)
         if request is None:
@@ -203,23 +231,18 @@ def snapshot(conn: sqlite3.Connection, session_id: int) -> dict[str, Any] | None
 
 
 def restore(conn: sqlite3.Connection, session_id: int, saved: dict[str, Any] | None) -> None:
-    from one_person_dnd.combat import CombatState
-
     restored = CombatState.from_dict(saved) if saved else None
     if restored and restored.pending_attempt_id:
         raise CombatError("Cannot restore an unapproved combat snapshot")
-    current = combat_encounters.get(conn, session_id=session_id)
-    combat_encounters.compare_and_swap(conn, session_id=session_id, expected=current, updated=restored)
+    current = get_encounter(conn, session_id)
+    compare_and_swap_encounter(conn, session_id, expected=current, updated=restored)
 
 
-def _primary_sheet(raw):
+def _primary_sheet(raw: str) -> tuple[dict[str, Any], dict[str, Any]]:
     try:
-        obj = json.loads(raw)
-        primary = obj["party"][0] if isinstance(obj.get("party"), list) else obj
-        if not isinstance(primary, dict):
-            raise ValueError()
-        return obj, primary
-    except (ValueError, TypeError, KeyError, IndexError, AttributeError) as exc:
+        obj = parse_character_sheet(raw)
+        return obj, primary_character_member(obj)
+    except CharacterSheetValidationError as exc:
         raise CombatError("Invalid character sheet") from exc
 
 
@@ -236,7 +259,7 @@ def _rest_hours(primary, encounter):
 def save_configuration(conn, session_id, player: Combatant):
     if not conn.in_transaction:
         conn.execute("BEGIN IMMEDIATE")
-    encounter = combat_encounters.get(conn, session_id=session_id)
+    encounter = get_encounter(conn, session_id)
     if encounter and (encounter.status == "active" or encounter.pending_attempt_id):
         raise CombatError("Current encounter is active", "combat_encounter_active")
     if any(r["kind"] in ("combat", "state_delta", "advancement", "rest") for r in state_change_requests.list_pending(conn, session_id=session_id, limit=1000)):
@@ -247,14 +270,14 @@ def save_configuration(conn, session_id, player: Combatant):
         primary["hp_max"] = player.max_hp
     character_sheets.upsert_character_sheet(conn, session_id=session_id, json_text=json.dumps(obj, ensure_ascii=False, indent=2))
     if encounter:
-        combat_encounters.compare_and_swap(conn, session_id=session_id, expected=encounter, updated=replace(encounter, player=player, revision=encounter.revision + 1))
+        compare_and_swap_encounter(conn, session_id, expected=encounter, updated=replace(encounter, player=player, revision=encounter.revision + 1))
     manual_change_logs.insert_log(conn, session_id=session_id, actor="player", change_type="confirm_character_combat_configuration", detail_json_text=json.dumps({"hp": player.hp, "max_hp": player.max_hp, "hit_die_sides": player.hit_die_sides}))
 
 
 def prepare_rest(conn, session_id, action: CombatAction, attempt_id: str, *, engine=None):
     if any(r["kind"] in ("combat", "state_delta", "advancement", "rest") for r in state_change_requests.list_pending(conn, session_id=session_id, limit=1000)):
         raise PendingCombatTransition("Resolve pending state before rest")
-    encounter = combat_encounters.get(conn, session_id=session_id)
+    encounter = get_encounter(conn, session_id)
     if encounter and (encounter.status == "active" or encounter.pending_attempt_id):
         raise CombatError("Cannot rest in active combat", "combat_unsafe_rest")
     raw = character_sheets.get_character_sheet(conn, session_id=session_id)
@@ -273,7 +296,7 @@ def publish_rest(conn, session_id, transition: CharacterRestTransition):
         raise PendingCombatTransition("Resolve pending state before rest")
     if character_fingerprint(character_sheets.get_character_sheet(conn, session_id=session_id)) != transition.character_fingerprint:
         raise CombatError("Character changed", "combat_state_changed")
-    encounter = combat_encounters.get(conn, session_id=session_id)
+    encounter = get_encounter(conn, session_id)
     if (json.loads(json.dumps(encounter.to_dict())) if encounter else None) != transition.encounter_before:
         raise CombatError("Encounter changed", "combat_state_changed")
     return state_change_requests.create_request(conn, session_id=session_id, turn_index=0, kind="rest", delta_json_text=transition.to_json())
@@ -292,13 +315,13 @@ def apply_rest_request(conn, session_id, request_id):
             return
         transition = CharacterRestTransition.from_json(request["delta_json_text"])
         raw = character_sheets.get_character_sheet(conn, session_id=session_id)
-        encounter = combat_encounters.get(conn, session_id=session_id)
+        encounter = get_encounter(conn, session_id)
         if character_fingerprint(raw) != transition.character_fingerprint or (json.loads(json.dumps(encounter.to_dict())) if encounter else None) != transition.encounter_before:
             raise CombatError("State changed before rest approval", "combat_state_changed")
         obj, primary = _primary_sheet(raw)
         primary.update({"hp": transition.after.hp, "combat": transition.after.configuration(), "rest": {"hours_since_long_rest": transition.hours_since_long_rest}})
         if encounter:
-            combat_encounters.compare_and_swap(conn, session_id=session_id, expected=encounter, updated=replace(encounter, player=transition.after, hours_since_long_rest=transition.hours_since_long_rest, revision=encounter.revision + 1))
+            compare_and_swap_encounter(conn, session_id, expected=encounter, updated=replace(encounter, player=transition.after, hours_since_long_rest=transition.hours_since_long_rest, revision=encounter.revision + 1))
         character_sheets.upsert_character_sheet(conn, session_id=session_id, json_text=json.dumps(obj, ensure_ascii=False, indent=2))
         state_change_requests.set_status(conn, session_id=session_id, request_id=request_id, status="applied")
         manual_change_logs.insert_log(conn, session_id=session_id, actor="player", change_type="apply_character_rest", detail_json_text=json.dumps({"request_id": request_id, "kind": transition.action.kind, "safe_rest_confirmed": True, "hours": transition.action.rest_hours}))

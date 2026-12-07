@@ -15,7 +15,12 @@ import json
 from dataclasses import asdict, dataclass, replace
 from typing import Any, Protocol
 
-from one_person_dnd.domain.characters import summarize_character_sheet
+from one_person_dnd.domain.characters import (
+    CharacterSheetValidationError,
+    parse_character_sheet,
+    primary_character_member,
+    summarize_character_sheet,
+)
 
 POLICY_VERSION = "srd_5_2_1_basic_solo_combat_v1"
 
@@ -327,13 +332,8 @@ def default_configuration(sheet_text: str) -> dict[str, Any]:
 
 def _primary(sheet_text: str) -> dict[str, Any]:
     try:
-        data = json.loads(sheet_text)
-        if isinstance(data, dict) and "party" in data:
-            data = data["party"][0]
-        if not isinstance(data, dict):
-            raise ValueError()
-        return data
-    except (ValueError, IndexError, KeyError, TypeError) as exc:
+        return primary_character_member(parse_character_sheet(sheet_text))
+    except CharacterSheetValidationError as exc:
         raise CombatError("Character sheet must contain a primary character object") from exc
 
 

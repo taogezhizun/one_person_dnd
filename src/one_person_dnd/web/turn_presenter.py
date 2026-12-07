@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterable, Mapping
-from typing import Any
+from typing import Any, NotRequired, TypedDict
 
 from one_person_dnd.adjudication import AdjudicationRecord
 from one_person_dnd.agents.action_judge import ActionJudgeAgent
@@ -12,6 +12,35 @@ from one_person_dnd.agents.proposal_guard import load_guard_report
 from one_person_dnd.domain.actions import ActionAssessment, action_language_flags, classify_action_text
 from one_person_dnd.engine.orchestrator import TurnResult
 from one_person_dnd.engine.parser import DMStructuredResponse, parse_dm_text
+
+
+class PresentedDM(TypedDict):
+    narration: str
+    choices: list[str]
+    dm_notes: str
+    memory_suggestions: str
+
+
+class PresentedActionAssessment(TypedDict):
+    action_type: str
+    signals: list[str]
+    warnings: list[str]
+    adjudication: NotRequired[dict[str, Any]]
+
+
+class PresentedTurn(TypedDict):
+    turn_index: int
+    player_text: str
+    dm: PresentedDM
+    dice_events: list[dict[str, Any]]
+    action_assessment: PresentedActionAssessment | None
+    critic_warnings: list[str]
+    response_warnings: list[str]
+    has_pending_review: bool
+    pending_review_delta: int
+    created_at: str
+    semantic_audit: dict[str, Any]
+    replayed: NotRequired[bool]
 
 
 class TurnPresenter:
@@ -34,8 +63,8 @@ class TurnPresenter:
         *,
         campaign_id: int,
         session_id: int,
-    ) -> list[dict[str, Any]]:
-        turns: list[dict[str, Any]] = []
+    ) -> list[PresentedTurn]:
+        turns: list[PresentedTurn] = []
         for row in reversed(list(rows)):
             dm_raw = str(row.get("dm_text") or "").strip()
             dm = parse_dm_text(dm_raw)
@@ -71,7 +100,7 @@ class TurnPresenter:
             )
         return turns
 
-    def present_result(self, result: TurnResult, *, player_text: str) -> dict[str, Any]:
+    def present_result(self, result: TurnResult, *, player_text: str) -> PresentedTurn:
         replayed = bool(getattr(result, "replayed", False))
         pending_review_delta = 0 if replayed else self._pending_review_delta(result.dm)
         if not replayed and (getattr(result, "semantic_audit", {}) or {}).get("combat_resolution"):
@@ -103,8 +132,8 @@ class TurnPresenter:
         response_warnings: list[str],
         pending_review_delta: int,
         created_at: str,
-        semantic_audit: dict | None = None,
-    ) -> dict[str, Any]:
+        semantic_audit: dict[str, Any] | None = None,
+    ) -> PresentedTurn:
         return {
             "turn_index": turn_index,
             "player_text": player_text,
@@ -133,10 +162,10 @@ class TurnPresenter:
             return {}
 
     @staticmethod
-    def _serialize_action_assessment(assessment: ActionAssessment | None) -> dict[str, Any] | None:
+    def _serialize_action_assessment(assessment: ActionAssessment | None) -> PresentedActionAssessment | None:
         if assessment is None:
             return None
-        result = {
+        result: PresentedActionAssessment = {
             "action_type": assessment.action_type,
             "signals": list(assessment.signals),
             "warnings": list(assessment.warnings),

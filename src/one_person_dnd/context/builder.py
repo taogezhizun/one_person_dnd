@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import sqlite3
 
+from typing import Literal
+
 from one_person_dnd.config import MemoryConfig
-from one_person_dnd.context.pack import ContextBlock, ContextPack
+from one_person_dnd.context.pack import ContextBlock, ContextPack, RecalledContextEntry
 from one_person_dnd.context.selection import select_story_blocks, select_thread_blocks, select_world_blocks
 from one_person_dnd.db.repos import character_sheets, sessions
 from one_person_dnd.domain.actions import ActionAssessment, PlayerAction
@@ -315,8 +317,11 @@ def _is_core_context_block(block: ContextBlock) -> bool:
     return block.kind in _CORE_CONTEXT_KINDS or block.source in _CORE_CONTEXT_SOURCES
 
 
-def _build_recalled_context(included_blocks: list[ContextBlock], skipped_blocks: list[ContextBlock] | None = None) -> list[dict]:
-    recalled: list[dict] = []
+def _build_recalled_context(
+    included_blocks: list[ContextBlock],
+    skipped_blocks: list[ContextBlock] | None = None,
+) -> list[RecalledContextEntry]:
+    recalled: list[RecalledContextEntry] = []
     for block in sorted(included_blocks, key=lambda b: b.priority, reverse=True):
         entry = _build_recalled_context_entry(block, status="included")
         if entry:
@@ -336,14 +341,14 @@ def _build_recalled_context(included_blocks: list[ContextBlock], skipped_blocks:
 def _build_recalled_context_entry(
     block: ContextBlock,
     *,
-    status: str,
+    status: Literal["included", "skipped"],
     reason: str | None = None,
     reason_code: str | None = None,
-) -> dict | None:
+) -> RecalledContextEntry | None:
     content = (block.content or "").strip()
     if not content:
         return None
-    entry = {
+    entry: RecalledContextEntry = {
         "kind": block.kind,
         "title": block.title,
         "source": block.source,

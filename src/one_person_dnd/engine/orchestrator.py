@@ -401,15 +401,12 @@ def _maybe_rollup_summaries(conn: sqlite3.Connection, *, session_id: int, curren
         return
 
     # Find the next chunk end by scanning available journal entries.
-    rows = conn.execute(
-        """
-        SELECT turn_index, summary
-        FROM story_journal_entries
-        WHERE session_id = ? AND turn_index IS NOT NULL AND turn_index BETWEEN ? AND ?
-        ORDER BY turn_index ASC, id ASC
-        """,
-        (session_id, start_turn, end_limit),
-    ).fetchall()
+    rows = story_journal.list_entries_for_rollup(
+        conn,
+        session_id=session_id,
+        start_turn=start_turn,
+        end_turn=end_limit,
+    )
     if len(rows) < CHAPTER_CHUNK:
         return
 

@@ -56,8 +56,8 @@ class CombatServiceTests(CombatFixture):
 
     def test_legacy_encounter_rest_approval_updates_authoritative_interval(self):
         self.approved()
-        current = combat_encounters.get(self.conn, session_id=self.session)
-        combat_encounters.compare_and_swap(self.conn, session_id=self.session, expected=current, updated=replace(current, status="victory"))
+        current = service.get_encounter(self.conn, self.session)
+        service.compare_and_swap_encounter(self.conn, self.session, expected=current, updated=replace(current, status="victory"))
         self.conn.commit()
         action = CombatAction("long_rest", safe_rest=True, rest_hours=8)
         transition = service.prepare(self.conn, self.session, action, "legacy-rest")
@@ -101,9 +101,9 @@ class CombatServiceTests(CombatFixture):
 
     def test_real_loop_publish_does_not_apply_approve_once_preserves_inventory(self):
         self.approved()
-        state = combat_encounters.get(self.conn, session_id=self.session)
+        state = service.get_encounter(self.conn, self.session)
         transition = service.prepare(self.conn, self.session, CombatAction("attack", "enemy", "sword"), "round", engine=CombatEngine(SequenceRoller([15, 6])))
-        self.assertEqual(combat_encounters.get(self.conn, session_id=self.session), state)
+        self.assertEqual(service.get_encounter(self.conn, self.session), state)
         request = service.publish(self.conn, self.session, transition, turn_index=3)
         self.conn.commit()
         self.assertEqual(service.snapshot(self.conn, self.session), state.to_dict())
@@ -116,7 +116,7 @@ class CombatServiceTests(CombatFixture):
         self.assertEqual(data["party"][0]["combat"], final.player.configuration())
         service.apply_request(self.conn, self.session, request)
         self.conn.commit()
-        self.assertEqual(combat_encounters.get(self.conn, session_id=self.session), final)
+        self.assertEqual(service.get_encounter(self.conn, self.session), final)
 
     def test_apply_caller_rollback_rolls_back_all_three_records(self):
         transition, request = self.start()
@@ -125,7 +125,7 @@ class CombatServiceTests(CombatFixture):
         self.assertTrue(self.conn.in_transaction)
         self.conn.rollback()
         self.assertEqual(character_sheets.get_character_sheet(self.conn, session_id=self.session), self.sheet)
-        self.assertEqual(combat_encounters.get(self.conn, session_id=self.session), transition.after)
+        self.assertEqual(service.get_encounter(self.conn, self.session), transition.after)
         self.assertEqual(state_change_requests.get_request(self.conn, request_id=request, session_id=self.session)["status"], "pending")
 
     def test_publish_caller_rollback_is_not_implicitly_committed(self):
@@ -145,7 +145,7 @@ class CombatServiceTests(CombatFixture):
             service.apply_request(self.conn, self.session, request)
         self.conn.rollback()
         self.assertEqual(character_sheets.get_character_sheet(self.conn, session_id=self.session), edited)
-        self.assertEqual(combat_encounters.get(self.conn, session_id=self.session), transition.after)
+        self.assertEqual(service.get_encounter(self.conn, self.session), transition.after)
 
     def test_edit_of_confirmed_character_blocks_old_encounter(self):
         self.approved()
@@ -260,10 +260,10 @@ class CombatRouteTests(CombatFixture):
         response = self.client.post("/combat/configure", data={"confirmed": "yes"})
         self.assertIn("当前遭遇", response.text)
         self.client.post("/character/change/apply", data={"request_id": request})
-        state = combat_encounters.get(self.conn, session_id=self.session)
+        state = service.get_encounter(self.conn, self.session)
         response = self.client.post("/combat/configure", data={"confirmed": "yes"})
         self.assertIn("当前遭遇", response.text)
-        self.assertEqual(combat_encounters.get(self.conn, session_id=self.session), state)
+        self.assertEqual(service.get_encounter(self.conn, self.session), state)
 
 
 if __name__ == "__main__":

@@ -61,7 +61,7 @@
     </main>
 
     <script id="dnd-i18n" type="application/json">{{ client_catalog | default({}) | tojson }}</script>
-    <script id="dnd-labels" type="application/json">{% if label_maps is defined %}{{ label_maps | tojson }}{% else %}{{ label_maps_json | safe }}{% endif %}</script>
+    <script id="dnd-labels" type="application/json">{{ label_maps | tojson }}</script>
     <script src="/static/js/i18n.js"></script>
     <script src="/static/js/turn_stream_state.js"></script>
     <script src="/static/js/app.js"></script>
