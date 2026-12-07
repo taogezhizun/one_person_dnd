@@ -92,6 +92,8 @@ Non-loopback mode exposes local saves and model-configuration pages to the netwo
 
 See [Local Runtime](docs/LOCAL_RUNTIME.md) for isolated preview copies, optional access protection, backups, and clean packaging. Protection is off by default and does not change the local quick start. This release is a local game preview, not a hosted-service deployment.
 
+See [NAS Deployment](deploy/nas/README.md) for UGREEN self-hosting. On 2026-10-08, fixed HTTPS login, browser layouts and one batch of synthetic data across a single-container restart passed. The owner's private DeepSeek profile configured on the NAS connected successfully and published one non-check observation turn retained after reload. Immediate SSE stages/reconnects, the newer model configuration across another restart, real-phone NAS app use and extended gameplay remain unverified.
+
 ## First Playthrough
 
 Choose `English` or `中文` in the top navigation. The preference is stored in a local cookie.

@@ -92,6 +92,8 @@ python -m one_person_dnd --host 0.0.0.0 --allow-non-loopback --no-browser
 
 隔离试玩副本、可选访问保护、备份与干净打包见 [本地运行](docs/LOCAL_RUNTIME.md)。访问保护默认关闭，不改变本机快速开始；本轮交付是本地游戏预览，不包含云服务创建或部署。
 
+绿联 NAS 自托管见 [NAS 部署](deploy/nas/README.md)：2026-10-08 已验证固定 HTTPS 登录、浏览器布局和一批合成数据跨单容器重启保留；用户在 NAS 配置的私人 DeepSeek 连接成功，一次非检定观察回合发布并在刷新后保留。阶段即时 SSE/弱网重连、模型配置再次重启后的持久化、真实手机 NAS app 与长期玩法仍待验收。
+
 ## 第一次游玩
 
 需要英文界面时，点击顶部导航中的 `English`；语言偏好会保存在本地 Cookie 中。

@@ -38,6 +38,14 @@ python -m one_person_dnd --host 0.0.0.0 --allow-non-loopback --no-browser
 
 This exposes saves and model configuration to the network. Same-origin write checks are not authentication. Owner access protection is off by default; opt-in settings, loopback HTTP limitations, isolated preview paths and recovery instructions are in [Local Runtime](LOCAL_RUNTIME.md). Non-loopback access requires a trusted network or an explicitly configured HTTPS access boundary; this local preview does not set one up.
 
+## NAS Candidate
+
+The opt-in [UGREEN NAS candidate](../deploy/nas/README.md) contains an allowlisted Docker build and a Compose configuration for x86-64 NAS hardware. It requires owner authentication and a verified HTTPS origin, keeps saves in an independent local volume, and publishes only a NAS loopback port by default. Owner login, anonymous redirects, synthetic writes/reads, checked synthetic contents across one DND-container restart and one private-model observation turn passed through UGREENlink on that binding. Re-login and compare actual saved contents after restarting; healthy status alone is not persistence proof. The model profile was created after that restart, so its persistence still needs another restart check. Immediate SSE stages, reconnect/long-timeout behavior and real-phone NAS app access remain pending. Never work around an access failure by disabling authentication or trusting arbitrary forwarded headers.
+
+For an ordinary container, Docker's desktop shortcut settings provide the UGREENlink entry without requiring a UPK; use UGREENlink ID login rather than DDNS/IP login to test that remote path. A generated HTTPS origin proves only the entry exists. `failed to forward request` while a temporary probe runs no HTTP server cannot distinguish an absent listener from loopback proxy incompatibility. Missing owner credentials must leave the original game entrypoint stopped before it listens; do not leave a probe entrypoint or restart loop in place. Current hardware checks and remaining acceptance items are maintained only in the NAS deployment guide above.
+
+Known UI limitation from the NAS observation turn: after the first live publication, the empty first-scene placeholder and opening suggestions remained until a reload, which hid them correctly; this is a non-blocking presentation issue, not evidence that the published turn failed to persist.
+
 ## Configure LLM
 
 Recommended path:

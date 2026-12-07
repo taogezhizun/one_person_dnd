@@ -6,6 +6,8 @@
 职责与证据边界见 [MULTI_AGENT_DESIGN.md](MULTI_AGENT_DESIGN.md)。代码接入不等于真实连续游玩已验收。
 隔离副本、可选本地访问保护与备份/打包见 [LOCAL_RUNTIME.md](LOCAL_RUNTIME.md)。本轮只交付本地预览，不包含托管服务。
 
+绿联 NAS 的候选运行包装位于 [deploy/nas](../deploy/nas/README.md)：Python wheel 面向非 root 单进程容器，独立 NAS 数据卷挂载到 `/data`，不改变业务模块。普通容器桌面快捷方式提供 UGREENlink 入口，无需以 UPK 为前置；固定 HTTPS 经 NAS loopback 发布端口已验证登录、匿名门禁、一批合成数据跨单容器重启保留及一次私人 DeepSeek 非检定回合发布。阶段 SSE/重连、重启后新建模型配置的持久化、真实移动客户端与长期玩法仍待验收。
+
 ## 模块图
 
 ```text
