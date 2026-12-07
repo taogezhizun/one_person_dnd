@@ -88,11 +88,7 @@ python -m one_person_dnd --host 127.0.0.1 --port 8000 --no-browser
 python -m one_person_dnd --host 0.0.0.0 --allow-non-loopback --no-browser
 ```
 
-非 loopback 模式会把本地存档和模型配置页面暴露给网络；内置同源写请求防护不能替代登录认证，只应在可信网络或另有访问控制时使用。
-
-隔离试玩副本、可选访问保护、备份与干净打包见 [本地运行](docs/LOCAL_RUNTIME.md)。访问保护默认关闭，不改变本机快速开始；本轮交付是本地游戏预览，不包含云服务创建或部署。
-
-绿联 NAS 自托管见 [NAS 部署](deploy/nas/README.md)：2026-10-08 已验证固定 HTTPS 登录、浏览器布局和一批合成数据跨单容器重启保留；用户在 NAS 配置的私人 DeepSeek 连接成功，一次非检定观察回合发布并在刷新后保留。阶段即时 SSE/弱网重连、模型配置再次重启后的持久化、真实手机 NAS app 与长期玩法仍待验收。
+非 loopback 模式会把本地存档和模型配置页面暴露给网络；内置同源写请求防护不能替代登录认证，只应在可信网络或另有访问控制时使用。可选访问保护默认关闭，不改变本机快速开始；本轮交付是本地游戏预览，不包含云服务创建或部署。
 
 ## 第一次游玩
 
@@ -125,31 +121,25 @@ python -m one_person_dnd --host 0.0.0.0 --allow-non-loopback --no-browser
 - **系统检定**：世界裁判只提出检定计划；规则模块计算属性、熟练、骰面和结果，叙事者和遵循裁判不能改骰。网络失败后原样重试不会重掷，已完成的 attempt 不会新增第二个回合。
 - **行动甲板**：最新一回合的 DM 建议紧邻输入区横向排列，点击后只填入输入框；旧回合建议收在对应故事记录下。
 - **系统判定**：世界裁判根据当前事实区分自动完成、需要检定、不可能、需要补充信息和规则暂不支持，不提前读取未来骰点。
-- **系统诊断**：模型协议、选项质量和其他技术提示集中放在右侧“系统”标签，不打断故事阅读。
+- **系统诊断**：模型协议、语义审查和其他技术提示集中放在右侧“系统”标签，不打断故事阅读。
 - **世界**：展示当前场景、置顶世界设定、已保存的 WorldBible 条目摘要，以及本回合进入 prompt 或被裁剪的角色、世界、剧情线、故事记忆、掷骰和行动判定信息。
 - **冒险面板**：集中管理角色、世界、剧情线和系统工具。桌面采用故事区加约 400px 面板的双栏结构，最大内容宽度约 2160px；故事和面板各自滚动，尺寸可拖拽并按章节保存。手机通过冒险面板按钮打开抽屉，关闭后回到故事；输入区适配窄屏与安全区。
 
-默认回合流程已接入三个独立上下文的 LLM 角色：**世界裁判 → 叙事者 → 遵循裁判**，通常沿用你选中的模型 profile。遵循裁判复核世界约束、冻结结果、角色自主性与无依据奖励；结构化校验继续拦截非法数值、越权字段和当前章节之外的剧情线修改。未经复核的草稿不会直接发布为故事；最多一次叙事修复及一次复核，不无限循环。正常回合需三次逻辑模型调用，叙事修复时增加两次；世界裁判和遵循裁判各可另做一次格式/截断恢复，遵循裁判与复核共用这个额度。恢复不会重新掷骰或放宽权限，重试仍计入持久的回合预算（默认上限 10 次）与截止时间，provider 网络重试另计；费用和等待时间会高于旧单 DM 流程。进度和诊断放在系统区域。
+默认回合流程已接入三个独立上下文的 LLM 角色：**世界裁判 → 叙事者 → 遵循裁判**，通常沿用你选中的模型 profile。未经复核的草稿不会直接发布为故事；费用和等待时间会高于旧单 DM 流程。`api_config.ini [harness]` 默认 `enabled = true`；关闭会回到兼容单 DM 流程，不享有上述语义审查与自然语言基础战斗流程。多角色复核仍可能判断错误，合法提案最终由你确认；已保存的角色卡才是权威状态。
 
-`api_config.ini [harness]` 默认 `enabled = true`；关闭会回到兼容单 DM 流程，不享有上述语义审查与自然语言基础战斗流程。多角色复核仍可能判断错误，合法提案最终由你确认；已保存的角色卡才是权威状态。
-
-仅当 profile 的 provider 为 `deepseek`，且 endpoint 精确指向官方 `api.deepseek.com` 时，遵循裁判及修复后的复核默认启用 thinking high，输出预算至少 16384 tokens（已有更高值保留）：兼容别名 `deepseek-chat` / `deepseek-reasoner` 转为 `deepseek-flash`，原生 `deepseek-flash` / `deepseek-v4-pro` 保留模型。世界裁判和叙事者保留原配置，不改写已保存的 profile。可用 `[harness] deepseek_judge_thinking = false` 关闭；其他 provider 或路由服务不会被替换。定向 A/B 和自然章观察不代表总体可靠率，旧非 thinking 测试也不能与新版混为一次验收。
+仅当 profile 为官方 DeepSeek 端点时，遵循裁判及复核默认启用 thinking high（可通过 `[harness] deepseek_judge_thinking = false` 关闭），世界裁判与叙事者保留原配置。
 
 ### 基础战斗边界
 
-基础子集参考 SRD 5.2.1，骰子使用 `d20`：先攻、单次近战/远程攻击、射程劣势、命中/暴击与伤害、敌方移动和攻击、闪避、脱离、疾走撤退、借机攻击，以及治疗药水、短休息生命骰和长休息。对手数值与出口先由玩家明确确认，未知装备不会自动套上假属性；旧角色先确认可编辑配置。每次玩家行动及随后敌方行动冻结为一份待确认结果，确认前不改角色 HP 或资源，也不能再结算下一轮；拒绝则回退到此前的已确认状态。
+基础子集参考 SRD 5.2.1，骰子使用 `d20`：先攻、单次近战/远程攻击、射程劣势、命中/暴击与伤害、敌方移动和攻击、闪避、脱离、疾走撤退、借机攻击，以及治疗药水、短休息生命骰和长休息。对手数值与出口先由玩家明确确认，每轮结果冻结为待确认提案，确认前不改角色 HP 或资源。
 
-这是简化的单线距离遭遇，不是完整 5E：不支持网格/掩护、法术、豁免、职业额外攻击、武器精通和死亡豁免。HP 归零表示单人遭遇失败/倒地，不直接宣布角色死亡。抵达已确认出口才能撤离，脱离不等于自动逃跑。休息须明确确认安全与时长，战斗中不能休息；长休息有间隔限制，弹药和药水不会补回。胜利、撤退或失败后可继续故事；奖品仍需有依据并单独确认。
+这是简化的单线距离遭遇，不是完整 5E：不支持网格/掩护、法术、豁免、职业额外攻击、武器精通和死亡豁免。HP 归零表示单人遭遇失败/倒地，不直接宣布角色死亡。休息须明确确认安全与时长，战斗中不能休息。
 
 ### 里程碑成长
 
-已确认生命骰与体质配置的角色，可在角色标签中选择一条已确认关闭、尚未领取的剧情线作为升级里程碑。是否值得升级由玩家明确选择，这不是自动满足 SRD 的 XP 门槛。预览和批准后才增加一级、最大 HP 与一枚生命骰；使用 SRD 固定 HP 增量，**当前 HP 不增加，不治疗伤势**，药水与弹药不补回。熟练技能检定随等级计算，手填武器加值仍需自行核对。每条里程碑只能领取一次，领取记录随角色卡快照恢复；活动战斗或待审状态冲突时不能领取。最高 20 级，不自动实现新职业特性、法术、专长或多职业成长。
+已确认生命骰与体质配置的角色，可在角色标签中选择一条已确认关闭、尚未领取的剧情线作为升级里程碑。预览和批准后才增加一级、最大 HP（SRD 固定增量）与一枚生命骰；**当前 HP 不增加，不治疗伤势**。只玩探索也可先“仅保存角色配置”，再使用休息表单或里程碑成长，无需先制造敌人。最高 20 级，不自动实现新职业特性、法术、专长或多职业成长。
 
-只玩探索也可先“仅保存角色配置”，再使用休息表单或里程碑成长，无需先制造敌人。休息结果也先待审，批准前不恢复 HP 或生命骰。
-
-目前定位仍是可试玩的 Preview，不是稳定版或完整 5E。官方私人 DeepSeek 已在两批隔离合成存档中各发布 13 个回合：固定调查章覆盖领取、消耗、拒绝、失败换策略、结案与恢复；自然救助支线还覆盖基础战斗和明确里程碑成长。两批均从保留数据库的失败阶段续跑，跨 v7/v8，不是当前版本从零的完整章可靠率测试。
-
-自然章仍保留“一铜币被写成一金币”的真实错账反例；v9 独立定向领取经生产 pipeline 和实际审批只新增一枚铜币、`gold=10` 不变，但这个单例不能证明所有奖励或长篇连续性正确。已发布回合累计模型阶段耗时中位数约 19/29 秒，慢回合约 75/81 秒，不含人工审批和跨进程恢复等待。长期成长、战斗平衡和总体可靠性尚未验证；截图仍是合成演示。详见 [发布验收与证据边界](docs/research/2026-10-06-release-acceptance.md)。
+目前定位仍是可试玩的 Preview，不是稳定版或完整 5E；版本限制与验证边界见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 本地数据和配置
 
@@ -174,48 +164,39 @@ cp .one_person_dnd/one_person_dnd.sqlite3 .one_person_dnd/one_person_dnd.sqlite3
 
 ## 开发者入口
 
-常用验证命令：
+常用验证命令（与 CI 一致）：
 
 ```bash
+python scripts/check_architecture.py
 python -m compileall -q src/one_person_dnd
+for f in src/one_person_dnd/web/static/js/*.js; do node --check "$f"; done
+node --test tests/js/*.js
 python -m unittest discover -s tests -p "test*.py"
 ```
 
-如果当前环境还没有 `pip install -e .`，可以临时使用：
-
-```bash
-PYTHONPATH=src python -m compileall -q src/one_person_dnd
-PYTHONPATH=src python -m unittest discover -s tests -p "test*.py"
-```
+如果当前环境还没有 `pip install -e .`，可以在上述 Python 命令前加 `PYTHONPATH=src`。
 
 项目结构：
 
 ```text
 src/one_person_dnd/
   launcher.py              # CLI 参数、Uvicorn 启动、自动打开浏览器
+  paths.py                 # 本地数据与配置路径解析
   config.py                # api_config.ini 读写
   llm/                     # OpenAI-compatible client 和 provider presets
-  domain/                  # PlayerAction、ActionAssessment、CharacterSummary 等领域对象
+  domain/                  # PlayerAction、CharacterSummary、状态/剧情线变更模型
   adjudication/            # 可重放的属性检定与 attempt 幂等记录
-  combat/                  # 冻结基础战斗、有限资源与待确认事务适配
-  context/                 # ContextPack、上下文选择和组装
+  combat/                  # 冻结基础战斗、有限资源、休息与待确认事务适配
+  advancement/             # 玩家选择的里程碑成长与等级熟练计算
+  context/                 # ContextPack、版本化事实快照和上下文组装
   agents/                  # 世界裁判、叙事、遵循裁判、校验、可恢复回合与 TurnPipeline
   engine/                  # prompt、DM 协议解析、回合编排、掷骰、guardrails
   db/                      # SQLite schema、迁移和 repo 层
-  web/                     # FastAPI routes、统一回合 presenter、Jinja2 templates、static assets
-tests/                     # unittest 测试
+  web/                     # FastAPI routes、认证与防护、本地化、统一回合 presenter、模板与静态资源
+tests/                     # unittest 与 JS 测试
 ```
 
-更多维护文档：
-
-- [多 LLM Agent 设计](docs/MULTI_AGENT_DESIGN.md)：已接入的角色职责、可恢复回合与历史离线实验；离线角色比较不等于游戏效果验收。
-- [本地运行](docs/LOCAL_RUNTIME.md)：隔离路径、默认关闭的访问保护、备份恢复与干净 wheel。
-- [AGENTS.md](AGENTS.md)：给后续 Agent 的项目约定、维护边界和验证命令。
-- [docs/PRODUCT_DESIGN.md](docs/PRODUCT_DESIGN.md)：产品定位、桌面/移动体验、视觉方向和 Harness 边界。
-- [本轮调研](docs/research/2026-10-04-experience-harness.md)：公开来源、设计取舍和验收矩阵。
-- [发布验收](docs/research/2026-10-06-release-acceptance.md)：当前预览的回归、真实玩法证据与剩余边界。
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)：模块、路由、数据模型、回合流程和 prompt/memory 机制。
-- [docs/RUNBOOK.md](docs/RUNBOOK.md)：本地运行、配置、备份、排障和发布前检查。
+维护入口见 [AGENTS.md](AGENTS.md)。
 
 ## 许可证与归属
 

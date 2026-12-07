@@ -30,5 +30,3 @@ Playable preview for local use. This is not a stable release or complete D&D 5E 
 - Semantic review can still miss inconsistencies. Observed median turn time was about 19-29 seconds, with slow turns around 80 seconds.
 - Combat and advancement remain a bounded solo subset; full classes, spells, grids, multi-character combat and death saves are not implemented.
 - This release does not include Render/Docker deployment assets or publish any cloud service. Local model keys and saves are not part of the repository.
-
-See [release verification](docs/research/2026-10-06-release-acceptance.md) for the final checks and their limits.

@@ -88,11 +88,7 @@ The app only listens on loopback addresses unless network exposure is explicitly
 python -m one_person_dnd --host 0.0.0.0 --allow-non-loopback --no-browser
 ```
 
-Non-loopback mode exposes local saves and model-configuration pages to the network. The built-in same-origin write protection is not authentication; use this mode only on a trusted network or behind separate access control.
-
-See [Local Runtime](docs/LOCAL_RUNTIME.md) for isolated preview copies, optional access protection, backups, and clean packaging. Protection is off by default and does not change the local quick start. This release is a local game preview, not a hosted-service deployment.
-
-See [NAS Deployment](deploy/nas/README.md) for UGREEN self-hosting. On 2026-10-08, fixed HTTPS login, browser layouts and one batch of synthetic data across a single-container restart passed. The owner's private DeepSeek profile configured on the NAS connected successfully and published one non-check observation turn retained after reload. Immediate SSE stages/reconnects, the newer model configuration across another restart, real-phone NAS app use and extended gameplay remain unverified.
+Non-loopback mode exposes local saves and model-configuration pages to the network. The built-in same-origin write protection is not authentication; use this mode only on a trusted network or behind separate access control. Optional access protection is off by default and does not change the local quick start; this release is a local game preview, not a hosted-service deployment.
 
 ## First Playthrough
 
@@ -124,31 +120,25 @@ Choose `English` or `中文` in the top navigation. The preference is stored in 
 - **System Check**: the World Arbiter proposes a check plan; deterministic rules calculate abilities, proficiency, dice, and outcomes. Neither Narrator nor Judge can change the dice. Retrying the same request replays its frozen result; a completed attempt cannot create a duplicate turn.
 - **Action Deck**: the latest DM-provided next steps arranged beside the composer. Click one to fill the input box; older suggestions stay with their turns.
 - **System Assessment**: the World Arbiter uses current facts to distinguish automatic actions, checks, impossible actions, clarification, and unsupported rules without reading future dice results.
-- **DM Review / Response Review**: warnings when the model output has protocol, playability, duplicate-choice, vague-choice, or outcome-declaring issues.
+- **System Diagnostics**: protocol, semantic-review, and technical notices stay in the System tab rather than interrupting narration.
 - **Turn Context**: a readable view of what was included in the prompt, and what was recalled but trimmed by the context budget.
 - **Adventure Panel**: character, world, plot-thread, and system controls. On desktop, story history and the panel scroll independently below navigation. On narrow screens, these controls move into a keyboard-accessible drawer while story and action input remain on the main screen.
 
-The default runtime now uses three LLM roles with separate contexts: **World Arbiter → Narrator → Adherence Judge**. They normally use your selected model profile. The Judge reviews world constraints, frozen outcomes, player agency, and unsupported rewards; structured guards still reject invalid numbers, out-of-scope fields, and changes to other sessions. Unreviewed drafts are not published as story. At most one narration repair and one recheck are allowed. A normal turn uses three logical model calls, with two more for narration repair. World Arbiter and Judge each have one additional shape/truncation recovery; Judge and recheck share that allowance. Recovery never rerolls or grants new authority. Retries count toward the persistent turn budget (default cap 10 calls) and deadline; provider transport retries are separate. Cost and latency can exceed the previous single-DM flow. Progress and diagnostics stay in the system area.
+The default runtime uses three LLM roles with separate contexts: **World Arbiter → Narrator → Adherence Judge**. Unreviewed drafts are not published as story, and cost/latency can exceed the legacy single-DM flow. `api_config.ini [harness]` defaults to `enabled = true`; disabling it restores the legacy single-DM path without semantic review or natural-language basic combat. Multiple roles can still judge incorrectly: valid proposals remain subject to player approval, and the saved character sheet remains authoritative.
 
-`api_config.ini [harness]` defaults to `enabled = true`. Disabling it restores the legacy single-DM path without this semantic review or natural-language basic-combat flow. Multiple roles can still judge incorrectly: valid proposals remain subject to player approval, and the saved character sheet remains authoritative.
-
-Only for `provider = deepseek` with an endpoint precisely on official `api.deepseek.com`, the Judge and post-repair recheck default to thinking high with an output budget of at least 16384 tokens, preserving larger existing values. Compatible aliases `deepseek-chat` / `deepseek-reasoner` select `deepseek-flash`; native `deepseek-flash` / `deepseek-v4-pro` retain their model. World Arbiter and Narrator retain the original configuration; the saved profile is not rewritten. Set `[harness] deepseek_judge_thinking = false` to disable this. Other providers and router services are not replaced. Focused A/B and chapter observations do not establish an overall reliability rate; older non-thinking runs are not acceptance of this new mode.
+For official DeepSeek profiles, the Judge and post-repair recheck default to thinking high (`[harness] deepseek_judge_thinking = false` disables this), while World Arbiter and Narrator keep the selected configuration.
 
 ### Basic Combat Limits
 
-The basic subset follows SRD 5.2.1 and uses `d20` for dice: initiative, single melee/ranged attacks, range disadvantage, hit/critical/damage resolution, enemy movement and attacks, Dodge, Disengage, Dash retreat, opportunity attacks, healing potions, Short Rest Hit Point Dice, and Long Rests. The player explicitly confirms opponent stats and the escape route. Unknown equipment does not receive invented stats; older characters first confirm an editable configuration. Each player action and subsequent enemy turns become one pending result. HP/resources remain unchanged until approval, and another round cannot resolve while one is pending; rejection restores the preceding approved state.
+The basic subset follows SRD 5.2.1 and uses `d20` for dice: initiative, single melee/ranged attacks, range disadvantage, hit/critical/damage resolution, enemy movement and attacks, Dodge, Disengage, Dash retreat, opportunity attacks, healing potions, Short Rest Hit Point Dice, and Long Rests. The player explicitly confirms opponent stats and the escape route; each round freezes as a pending proposal before mutating HP or resources.
 
-This is a simplified single-lane distance encounter, not complete 5E. Grids/cover, spells, saving throws, class Extra Attack, weapon mastery, and death saves are unsupported. Zero HP means a downed/defeated solo encounter, not a death ruling. You must reach the confirmed escape route; Disengage is not automatic escape. Rest requires confirmed safety and duration, cannot occur during combat, and Long Rest benefits have an interval limit. Rest never replenishes ammunition or potions. Continue the story after victory, retreat, or defeat; rewards still need support and separate approval.
+This is a simplified single-lane distance encounter, not complete 5E. Grids/cover, spells, saving throws, class Extra Attack, weapon mastery, and death saves are unsupported. Zero HP means a downed/defeated solo encounter, not a death ruling. Rest requires confirmed safety and duration and cannot occur during combat.
 
 ### Milestone Advancement
 
-After confirming Hit Point Dice and Constitution, choose an unclaimed, confirmed closed plot thread as an advancement milestone in the character tab. The player explicitly decides whether it merits advancement; this is not automatic SRD XP eligibility. Only after preview and approval do you gain a level, maximum HP, and one Hit Point Die, using the SRD fixed HP increase. **Current HP does not increase and injuries are not healed**; potions and ammunition remain unchanged. Proficient skill checks follow your level, while manual weapon bonuses still need review. A milestone can be claimed once, and its ledger follows character-sheet snapshot restores. Active combat or conflicting pending changes block advancement. Level 20 is the cap; new class features, spells, feats, and multiclass advancement are not automatically implemented.
+After confirming Hit Point Dice and Constitution, choose an unclaimed, confirmed closed plot thread as an advancement milestone in the character tab. Preview and approval grant one level, fixed SRD maximum HP increase, and one Hit Point Die; **current HP does not increase and injuries are not healed**. Exploration-only characters can use “Save player configuration only” before resting or advancing without creating an enemy. Level 20 is the cap; new class features, spells, feats, and multiclass advancement are not implemented.
 
-Exploration-only characters can use “Save player configuration only” before resting or advancing, without creating an enemy. Rest results also await approval before restoring HP or Hit Point Dice.
-
-This remains a playable Preview, not a stable release or complete 5E. Official private DeepSeek published 13 turns in each of two isolated synthetic batches: a fixed investigation covered acquisition, consumption, rejection, failed-check strategy changes, closure and restore; a natural rescue branch also covered basic combat and explicit milestone advancement. Both resumed failed phases from retained databases across v7/v8, rather than establishing a fresh full-chapter reliability rate for the current version.
-
-The natural run preserves a real counterexample where one copper coin became one gold piece. A separate v9 fixture used the production pipeline and actual approval to add only one copper coin while retaining `gold=10`; one case does not prove every reward or long-form continuity correct. Recorded cumulative model-stage time per published turn had medians around 19/29 seconds, with slow turns around 75/81 seconds, excluding manual review and cross-process recovery waits. Long-term advancement, combat balance and overall reliability remain unverified; screenshots are synthetic demonstrations. See [Release Acceptance and Evidence Boundaries](docs/research/2026-10-06-release-acceptance.md).
+This remains a playable Preview, not a stable release or complete 5E; see [CHANGELOG.md](CHANGELOG.md) for scope and known limits.
 
 ## Local Data and Configuration
 
@@ -173,47 +163,39 @@ Do not commit `api_config.ini`, `.one_person_dnd/`, or real API keys.
 
 ## Developer Notes
 
-Common verification commands:
+Common verification commands (matching CI):
 
 ```bash
+python scripts/check_architecture.py
 python -m compileall -q src/one_person_dnd
+for f in src/one_person_dnd/web/static/js/*.js; do node --check "$f"; done
+node --test tests/js/*.js
 python -m unittest discover -s tests -p "test*.py"
 ```
 
-If the package has not been installed in editable mode:
-
-```bash
-PYTHONPATH=src python -m compileall -q src/one_person_dnd
-PYTHONPATH=src python -m unittest discover -s tests -p "test*.py"
-```
+Prefix Python commands with `PYTHONPATH=src` if the package is not editable-installed.
 
 Project structure:
 
 ```text
 src/one_person_dnd/
   launcher.py              # CLI args, Uvicorn startup, optional browser open
+  paths.py                 # Local data/config path resolution
   config.py                # api_config.ini read/write
   llm/                     # OpenAI-compatible client and provider presets
-  domain/                  # PlayerAction, ActionAssessment, CharacterSummary, etc.
+  domain/                  # PlayerAction, CharacterSummary, state/thread delta models
   adjudication/            # Replayable ability checks and attempt idempotency
-  combat/                  # Frozen basic combat, finite resources, and approval transactions
-  context/                 # ContextPack and context selection/assembly
+  combat/                  # Frozen basic combat, finite resources, rest, and approval transactions
+  advancement/             # Player-selected milestone advancement and level proficiency
+  context/                 # ContextPack, versioned fact snapshots, and context assembly
   agents/                  # World Arbiter, Narrator, Adherence Judge, guards, recoverable turns, TurnPipeline
-  engine/                  # prompts, DM protocol parsing, orchestration, dice, guardrails
+  engine/                  # Prompts, DM protocol parsing, orchestration, dice, guardrails
   db/                      # SQLite schema, migrations, and repositories
-  web/                     # FastAPI routes, canonical turn presenter, Jinja2 templates, static assets
-tests/                     # unittest suite
+  web/                     # FastAPI routes, auth/security, localization, canonical turn presenter, templates, static assets
+tests/                     # unittest and JS test suites
 ```
 
-More documentation:
-
-- [Multi-Agent Design](docs/MULTI_AGENT_DESIGN.md): runtime roles, recoverable turns, and earlier offline experiments; role comparisons are not gameplay acceptance.
-- [Local Runtime](docs/LOCAL_RUNTIME.md): isolated paths, opt-in access protection, backup recovery, and clean wheels.
-- [Release Acceptance](docs/research/2026-10-06-release-acceptance.md): current-preview regressions, real gameplay evidence, and remaining limits.
-- [AGENTS.md](AGENTS.md): maintenance rules and verification commands for future agents.
-- [docs/PRODUCT_DESIGN.md](docs/PRODUCT_DESIGN.md): product position, experience principles, visual direction, and the three bounded optimization rounds.
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): modules, routes, data model, turn flow, prompt, and memory design.
-- [docs/RUNBOOK.md](docs/RUNBOOK.md): local running, configuration, backup, troubleshooting, and release checks.
+Maintenance entry: [AGENTS.md](AGENTS.md).
 
 ## License and Attributions
 

@@ -21,4 +21,4 @@ These notices apply to third-party files copied into this repository. Python pac
 
 ## Generated Scene Artwork
 
-`src/one_person_dnd/web/static/images/expedition-coast.webp` was generated for this project using the built-in image generation tool on 2026-10-04. It is illustrative opening artwork, not a map or a claim about the player's saved world. The generation brief is recorded in [the redesign research](docs/research/2026-10-04-experience-harness.md).
+`src/one_person_dnd/web/static/images/expedition-coast.webp` was generated for this project using the built-in image generation tool on 2026-10-04. It is illustrative opening artwork, not a map or a claim about the player's saved world.
