@@ -231,7 +231,17 @@ def snapshot(conn: sqlite3.Connection, session_id: int) -> dict[str, Any] | None
 
 
 def restore(conn: sqlite3.Connection, session_id: int, saved: dict[str, Any] | None) -> None:
-    restored = CombatState.from_dict(saved) if saved else None
+    if saved is None:
+        restored = None
+    else:
+        if not isinstance(saved, dict) or not saved:
+            raise CombatError("Invalid combat snapshot payload")
+        try:
+            restored = CombatState.from_dict(saved)
+        except CombatError:
+            raise
+        except (KeyError, TypeError, ValueError) as exc:
+            raise CombatError("Invalid combat snapshot payload") from exc
     if restored and restored.pending_attempt_id:
         raise CombatError("Cannot restore an unapproved combat snapshot")
     current = get_encounter(conn, session_id)

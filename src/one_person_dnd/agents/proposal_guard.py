@@ -103,6 +103,21 @@ def _validate_member(
     if _ABILITY_FIELDS & delta.keys():
         # An alias must not silently shadow a second, conflicting ability value.
         for field in _ABILITY_FIELDS:
+            base_values = base.get(field)
+            delta_values = delta.get(field)
+            if isinstance(base_values, dict) and isinstance(delta_values, dict):
+                base_by_canonical: dict[str, list[tuple[str, Any]]] = {}
+                for bkey, bval in base_values.items():
+                    ability = canonical_ability_name(bkey)
+                    if ability:
+                        base_by_canonical.setdefault(ability, []).append((bkey, bval))
+                for dkey, dval in delta_values.items():
+                    ability = canonical_ability_name(dkey)
+                    if not ability:
+                        continue
+                    for bkey, bval in base_by_canonical.get(ability, ()):
+                        if bkey != dkey and bval != dval:
+                            invalid = True
             values = merged.get(field)
             if not isinstance(values, dict):
                 continue

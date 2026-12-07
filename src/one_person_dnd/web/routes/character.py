@@ -261,7 +261,11 @@ def change_apply(request: Request, request_id: int = Form(...)) -> HTMLResponse:
 
         if kind != "state_delta":
             state_change_requests.set_status(
-                conn, request_id=int(request_id), session_id=session_id, status="rejected", error_text="暂不支持自动应用该类型"
+                conn,
+                request_id=int(request_id),
+                session_id=session_id,
+                status="rejected",
+                error_text="Unsupported request kind",
             )
             conn.commit()
             return _render_panel(

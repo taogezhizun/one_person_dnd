@@ -42,6 +42,8 @@ _PROTOCOL_DELIM_RE = re.compile(
 )
 
 _HAN_RE = re.compile(r"[\u3400-\u9fff]")
+_CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+_AGENTS_MD_MAX_BYTES = 2048
 _PLACEHOLDER_RE = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
 _SAFE_FILTER_RE = re.compile(r"\|\s*safe\b")
 _MD_FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
@@ -1061,6 +1063,35 @@ def check_i18n_catalogs(repo_root: Path = REPO_ROOT) -> list[str]:
     return violations
 
 
+def check_no_hardcoded_cjk_in_web_routes(repo_root: Path = REPO_ROOT) -> list[str]:
+    violations: list[str] = []
+    web_dir = repo_root / "src" / "one_person_dnd" / "web"
+    routes_dir = web_dir / "routes"
+    targets: list[Path] = sorted(routes_dir.glob("*.py")) if routes_dir.is_dir() else []
+    for filename in (
+        "auth_routes.py",
+        "state_notices.py",
+        "turn_errors.py",
+        "recalled_context_presenter.py",
+    ):
+        candidate = web_dir / filename
+        if candidate.is_file():
+            targets.append(candidate)
+
+    for path in targets:
+        rel = _rel(path, repo_root)
+        tree = _parse_python(path)
+        doc_ids = _docstring_nodes(tree)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in doc_ids:
+                if _CJK_RE.search(node.value):
+                    snippet = node.value.replace("\n", " ")[:40]
+                    violations.append(
+                        f"{rel}:{node.lineno}: hardcoded CJK string literal in web module: {snippet!r}"
+                    )
+    return violations
+
+
 # ---------------------------------------------------------------------------
 # 6. Git, Config, License & Docs Sync
 # ---------------------------------------------------------------------------
@@ -1193,6 +1224,18 @@ def check_markdown_links_and_agent_pointer(repo_root: Path = REPO_ROOT) -> list[
     return violations
 
 
+def check_agent_prose_budget(repo_root: Path = REPO_ROOT) -> list[str]:
+    agents_path = repo_root / "AGENTS.md"
+    if not agents_path.is_file():
+        return ["AGENTS.md:1: missing required AGENTS.md"]
+    size = agents_path.stat().st_size
+    if size > _AGENTS_MD_MAX_BYTES:
+        return [
+            f"AGENTS.md:1: exceeds prose budget ({size} bytes > {_AGENTS_MD_MAX_BYTES} bytes)"
+        ]
+    return []
+
+
 CHECKS: tuple[tuple[str, Callable[[Path], list[str]]], ...] = (
     ("no_direct_sqlite_connect", check_no_direct_sqlite_connect),
     ("no_dml_ddl_outside_db", check_no_dml_ddl_outside_db),
@@ -1209,10 +1252,12 @@ CHECKS: tuple[tuple[str, Callable[[Path], list[str]]], ...] = (
     ("svg_sprite_icons", check_svg_sprite_icons),
     ("no_orphaned_templates", check_no_orphaned_templates),
     ("i18n_catalogs", check_i18n_catalogs),
+    ("no_hardcoded_cjk_in_web_routes", check_no_hardcoded_cjk_in_web_routes),
     ("git_tracked_hygiene", check_git_tracked_hygiene),
     ("config_example_parity", check_config_example_parity),
     ("vendor_notices_and_licenses", check_vendor_notices_and_licenses),
     ("markdown_links_and_agent_pointer", check_markdown_links_and_agent_pointer),
+    ("agent_prose_budget", check_agent_prose_budget),
 )
 
 

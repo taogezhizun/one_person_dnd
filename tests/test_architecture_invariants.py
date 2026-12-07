@@ -89,6 +89,35 @@ class TestArchitectureInvariants(unittest.TestCase):
     def test_i18n_catalogs(self) -> None:
         self.assertEqual(CHECKER.check_i18n_catalogs(REPO_ROOT), [])
 
+    def test_no_hardcoded_cjk_in_web_routes(self) -> None:
+        self.assertEqual(CHECKER.check_no_hardcoded_cjk_in_web_routes(REPO_ROOT), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            routes_dir = root / "src" / "one_person_dnd" / "web" / "routes"
+            routes_dir.mkdir(parents=True, exist_ok=True)
+            (routes_dir / "sample.py").write_text(
+                '"""文档字符串允许中文"""\n'
+                'def ok(name: str) -> str:\n'
+                '    """函数说明允许中文"""\n'
+                '    return f"{name}-fork"\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(CHECKER.check_no_hardcoded_cjk_in_web_routes(root), [])
+
+            (routes_dir / "bad.py").write_text(
+                'def bad(name: str) -> str:\n'
+                '    return f"{name}-分叉"\n',
+                encoding="utf-8",
+            )
+            (root / "src" / "one_person_dnd" / "web" / "turn_errors.py").write_text(
+                'MSG = "错误"\n',
+                encoding="utf-8",
+            )
+            violations = CHECKER.check_no_hardcoded_cjk_in_web_routes(root)
+            self.assertEqual(len(violations), 2)
+            self.assertTrue(any("bad.py" in v for v in violations))
+            self.assertTrue(any("turn_errors.py" in v for v in violations))
+
     def test_git_tracked_hygiene(self) -> None:
         self.assertEqual(CHECKER.check_git_tracked_hygiene(REPO_ROOT), [])
 
@@ -100,6 +129,18 @@ class TestArchitectureInvariants(unittest.TestCase):
 
     def test_markdown_links_and_agent_pointer(self) -> None:
         self.assertEqual(CHECKER.check_markdown_links_and_agent_pointer(REPO_ROOT), [])
+
+    def test_agent_prose_budget(self) -> None:
+        self.assertEqual(CHECKER.check_agent_prose_budget(REPO_ROOT), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertEqual(len(CHECKER.check_agent_prose_budget(root)), 1)
+            (root / "AGENTS.md").write_text("x" * 2048, encoding="utf-8")
+            self.assertEqual(CHECKER.check_agent_prose_budget(root), [])
+            (root / "AGENTS.md").write_text("x" * 2049, encoding="utf-8")
+            violations = CHECKER.check_agent_prose_budget(root)
+            self.assertEqual(len(violations), 1)
+            self.assertIn("2048", violations[0])
 
     def test_checker_is_doc_agnostic_without_docs_or_git_dir(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

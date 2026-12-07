@@ -354,6 +354,10 @@ class CharacterSummary:
         return "\n".join(lines).strip()
 
 
+def _reject_json_constant(token: str) -> Any:
+    raise ValueError(f"Unsupported JSON constant: {token}")
+
+
 def parse_character_sheet(sheet_text: str, *, allow_empty: bool = False) -> dict[str, Any]:
     """Parse stored character sheet JSON into a dict or raise CharacterSheetValidationError."""
     if not isinstance(sheet_text, str):
@@ -366,8 +370,8 @@ def parse_character_sheet(sheet_text: str, *, allow_empty: bool = False) -> dict
             return {}
         raise CharacterSheetValidationError("Character sheet JSON must be a non-empty object")
     try:
-        loaded = json.loads(cleaned)
-    except (TypeError, ValueError) as exc:
+        loaded = json.loads(cleaned, parse_constant=_reject_json_constant)
+    except (TypeError, ValueError, RecursionError) as exc:
         raise CharacterSheetValidationError("Character sheet JSON is invalid") from exc
     if not isinstance(loaded, dict):
         raise CharacterSheetValidationError("Character sheet JSON must be an object")

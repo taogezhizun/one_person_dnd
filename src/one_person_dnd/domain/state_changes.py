@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from one_person_dnd.domain.characters import summarize_character_sheet
+from one_person_dnd.domain.characters import canonical_ability_name, summarize_character_sheet
 
 
 @dataclass(frozen=True)
@@ -18,11 +18,42 @@ class PreviewTranslator(Protocol):
     def __call__(self, key: str, /, **values: object) -> str: ...
 
 
+_ABILITY_MAPPING_KEYS = frozenset({"abilities", "ability_scores"})
+
+
+def _merge_ability_mapping(base: dict[str, Any], delta: dict[str, Any]) -> dict[str, Any]:
+    out = dict(base)
+    for key, value in delta.items():
+        canonical = canonical_ability_name(key)
+        if canonical is None:
+            out[key] = merge_state_delta(out[key], value) if key in out else value
+            continue
+        matching_keys = [existing for existing in out if canonical_ability_name(existing) == canonical]
+        if not matching_keys:
+            out[key] = value
+            continue
+        if key == canonical or canonical in matching_keys:
+            target_key = canonical
+        else:
+            target_key = matching_keys[0]
+        for existing in matching_keys:
+            if existing != target_key:
+                del out[existing]
+        out[target_key] = value
+    return out
+
+
 def merge_state_delta(base: Any, delta: Any) -> Any:
     if isinstance(base, dict) and isinstance(delta, dict):
         out = dict(base)
         for key, value in delta.items():
-            out[key] = merge_state_delta(out[key], value) if key in out else value
+            if key in out:
+                if key in _ABILITY_MAPPING_KEYS and isinstance(out[key], dict) and isinstance(value, dict):
+                    out[key] = _merge_ability_mapping(out[key], value)
+                else:
+                    out[key] = merge_state_delta(out[key], value)
+            else:
+                out[key] = value
         return out
 
     if isinstance(base, list) and isinstance(delta, list):

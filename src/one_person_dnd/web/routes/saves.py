@@ -9,6 +9,14 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from one_person_dnd.config import AppState, save_app_state
 from one_person_dnd.db import get_connection
+from one_person_dnd.db.defaults import (
+    DEFAULT_FORK_BASE_NAME,
+    DEFAULT_MANUAL_SNAPSHOT_NAME,
+    DEFAULT_SCENE,
+    DEFAULT_SESSION_TITLE,
+    DEFAULT_UNNAMED_SNAPSHOT_NAME,
+    format_safety_snapshot_name,
+)
 from one_person_dnd.db.repos import (
     adjudication_records,
     turn_runs,
@@ -26,15 +34,22 @@ from one_person_dnd.db.repos import (
 from one_person_dnd.domain.characters import summarize_character_sheet
 from one_person_dnd.engine.parser import parse_dm_text
 from one_person_dnd.paths import ensure_app_dirs
+from one_person_dnd.web.localization import locale_for
 from one_person_dnd.web.routes.common import get_current_campaign_session, load_active_llm_config, templates
 
 router = APIRouter()
 
-_DEFAULT_SESSION_TITLE = "默认会话"
-_DEFAULT_SCENE = "起始"
-_MANUAL_SNAPSHOT_NAME = "手动快照"
-_UNNAMED_SNAPSHOT_NAME = "未命名快照"
-_FORK_BASE_NAME = "分叉"
+_DEFAULT_SESSION_TITLE = DEFAULT_SESSION_TITLE
+_DEFAULT_SCENE = DEFAULT_SCENE
+_MANUAL_SNAPSHOT_NAME = DEFAULT_MANUAL_SNAPSHOT_NAME
+_UNNAMED_SNAPSHOT_NAME = DEFAULT_UNNAMED_SNAPSHOT_NAME
+_FORK_BASE_NAME = DEFAULT_FORK_BASE_NAME
+_REQUIRED_NARRATIVE_LIST_KEYS = (
+    "turn_logs",
+    "story_journal_entries",
+    "plot_threads",
+    "session_summaries",
+)
 
 
 def _capture_narrative_json(conn, *, session_id: int) -> str:
@@ -58,7 +73,11 @@ def _capture_narrative_json(conn, *, session_id: int) -> str:
     )
 
 
-def _normalize_restored_adjudication_json(raw: object) -> tuple[str | None, str | None]:
+def _normalize_restored_adjudication_json(
+    raw: object,
+    *,
+    expected_attempt_id: str | None = None,
+) -> tuple[str | None, str | None]:
     """Return snapshot JSON plus its canonical fingerprint when replay-safe.
 
     Early v10 snapshots used ``fingerprint`` inside the serialized record.
@@ -74,6 +93,13 @@ def _normalize_restored_adjudication_json(raw: object) -> tuple[str | None, str 
         return raw, None
     if not isinstance(record, dict):
         return raw, None
+    if expected_attempt_id is not None and "attempt_id" in record:
+        embedded_attempt_id = record.get("attempt_id")
+        if (
+            not isinstance(embedded_attempt_id, str)
+            or embedded_attempt_id.strip() != expected_attempt_id.strip()
+        ):
+            return raw, None
 
     fingerprint = record.get("request_fingerprint")
     if not isinstance(fingerprint, str) or not fingerprint.strip():
@@ -86,59 +112,99 @@ def _normalize_restored_adjudication_json(raw: object) -> tuple[str | None, str 
     return raw, fingerprint.strip()
 
 
+def _parse_narrative_payload(narrative_json: str) -> dict:
+    if not isinstance(narrative_json, str) or not narrative_json.strip():
+        raise ValueError("Snapshot narrative_json must be a non-empty JSON object")
+    try:
+        data = json.loads(narrative_json)
+    except (TypeError, json.JSONDecodeError) as exc:
+        raise ValueError("Snapshot narrative_json is invalid JSON") from exc
+    if not isinstance(data, dict):
+        raise ValueError("Snapshot narrative_json must decode to a JSON object")
+    for key in _REQUIRED_NARRATIVE_LIST_KEYS:
+        if key not in data:
+            raise ValueError(f"Snapshot narrative_json is missing required collection: {key}")
+        collection = data[key]
+        if not isinstance(collection, list) or any(not isinstance(item, dict) for item in collection):
+            raise ValueError(f"Snapshot narrative_json.{key} must be a list of objects")
+    if "proposal_context_ids" in data and not isinstance(data["proposal_context_ids"], list):
+        raise ValueError("Snapshot narrative_json.proposal_context_ids must be a list")
+    return data
+
+
 def _restore_narrative(conn, *, session_id: int, narrative_json: str) -> None:
     """
     Replace the session's turn_logs/story_journal_entries/plot_threads/
     session_summaries with a snapshot's captured narrative, and drop pending
     state_change_requests (they may reference turn/thread state that no
     longer exists after the rewind). The adjudication ledger is rebuilt only
-    from restored turn logs whose adjudication JSON carries its original
-    fingerprint; old records without one are skipped rather than assigned a
-    fabricated replay identity. Applied/rejected requests are left intact as
-    an audit trail. Caller owns the transaction (commit/rollback).
+    from restored turn logs whose adjudication JSON is a dict carrying its
+    original fingerprint and matching embedded attempt_id (if present); old or
+    mismatched records are skipped rather than assigned a fabricated replay
+    identity. Applied/rejected requests are left intact as an audit trail.
+    Caller owns the transaction (commit/rollback).
     """
-    data = json.loads(narrative_json)
-    adjudication_records.delete_all_for_session(conn, session_id=session_id)
-    turn_runs.delete_all_for_session(conn, session_id=session_id)
-    turn_logs.delete_all_for_session(conn, session_id=session_id)
-    restored_turn_rows: list[dict] = []
-    for original_turn in data.get("turn_logs", []):
-        turn = dict(original_turn)
-        normalized_json, _fingerprint = _normalize_restored_adjudication_json(
-            turn.get("adjudication_json")
-        )
-        if normalized_json is not None:
-            turn["adjudication_json"] = normalized_json
-        restored_turn_rows.append(turn)
-    turn_logs.bulk_insert(conn, session_id=session_id, rows=restored_turn_rows)
-    for turn in turn_logs.list_all_for_session(conn, session_id=session_id):
-        attempt_id = turn.get("attempt_id")
-        record_json, fingerprint = _normalize_restored_adjudication_json(
-            turn.get("adjudication_json")
-        )
-        if not isinstance(attempt_id, str) or not attempt_id.strip():
-            continue
-        if not isinstance(record_json, str) or not record_json.strip():
-            continue
-        if not isinstance(fingerprint, str) or not fingerprint.strip():
-            continue
-        adjudication_records.create(
+    data = _parse_narrative_payload(narrative_json)
+    conn.execute("SAVEPOINT restore_narrative")
+    try:
+        adjudication_records.delete_all_for_session(conn, session_id=session_id)
+        turn_runs.delete_all_for_session(conn, session_id=session_id)
+        turn_logs.delete_all_for_session(conn, session_id=session_id)
+        restored_turn_rows: list[dict] = []
+        for original_turn in data["turn_logs"]:
+            turn = dict(original_turn)
+            raw_attempt_id = turn.get("attempt_id")
+            expected_attempt_id = (
+                raw_attempt_id.strip()
+                if isinstance(raw_attempt_id, str) and raw_attempt_id.strip()
+                else None
+            )
+            normalized_json, _fingerprint = _normalize_restored_adjudication_json(
+                turn.get("adjudication_json"),
+                expected_attempt_id=expected_attempt_id,
+            )
+            if normalized_json is not None:
+                turn["adjudication_json"] = normalized_json
+            restored_turn_rows.append(turn)
+        turn_logs.bulk_insert(conn, session_id=session_id, rows=restored_turn_rows)
+        for turn in turn_logs.list_all_for_session(conn, session_id=session_id):
+            attempt_id = turn.get("attempt_id")
+            if not isinstance(attempt_id, str) or not attempt_id.strip():
+                continue
+            record_json, fingerprint = _normalize_restored_adjudication_json(
+                turn.get("adjudication_json"),
+                expected_attempt_id=attempt_id,
+            )
+            if not isinstance(record_json, str) or not record_json.strip():
+                continue
+            if not isinstance(fingerprint, str) or not fingerprint.strip():
+                continue
+            adjudication_records.create(
+                conn,
+                session_id=session_id,
+                attempt_id=attempt_id,
+                fingerprint=fingerprint.strip(),
+                record_json=record_json,
+                turn_index=int(turn["turn_index"]),
+            )
+        story_journal.delete_all_for_session(conn, session_id=session_id)
+        story_journal.bulk_insert(conn, session_id=session_id, rows=data["story_journal_entries"])
+        plot_threads.delete_all_for_session(conn, session_id=session_id)
+        plot_threads.bulk_insert(conn, session_id=session_id, rows=data["plot_threads"])
+        summaries.delete_all_for_session(conn, session_id=session_id)
+        summaries.bulk_insert(conn, session_id=session_id, rows=data["session_summaries"])
+        state_change_requests.delete_all_pending_for_session(conn, session_id=session_id)
+        state_change_requests.restore_context_ids(
             conn,
             session_id=session_id,
-            attempt_id=attempt_id,
-            fingerprint=fingerprint.strip(),
-            record_json=record_json,
-            turn_index=int(turn["turn_index"]),
+            request_ids=data.get("proposal_context_ids", []),
         )
-    story_journal.delete_all_for_session(conn, session_id=session_id)
-    story_journal.bulk_insert(conn, session_id=session_id, rows=data.get("story_journal_entries", []))
-    plot_threads.delete_all_for_session(conn, session_id=session_id)
-    plot_threads.bulk_insert(conn, session_id=session_id, rows=data.get("plot_threads", []))
-    summaries.delete_all_for_session(conn, session_id=session_id)
-    summaries.bulk_insert(conn, session_id=session_id, rows=data.get("session_summaries", []))
-    state_change_requests.delete_all_pending_for_session(conn, session_id=session_id)
-    state_change_requests.restore_context_ids(conn, session_id=session_id, request_ids=data.get("proposal_context_ids", []))
-    combat_service.restore(conn, session_id, data.get("combat_encounter"))
+        combat_service.restore(conn, session_id, data.get("combat_encounter"))
+        conn.execute("RELEASE restore_narrative")
+    except Exception:
+        conn.execute("ROLLBACK TO restore_narrative")
+        conn.execute("RELEASE restore_narrative")
+        raise
 
 
 def _create_session_snapshot(
@@ -380,7 +446,7 @@ def saves_session_restore(
         safety_result = _create_session_snapshot(
             conn,
             session_id=session_id,
-            snapshot_name=f"恢复前自动备份 · {target_name}",
+            snapshot_name=format_safety_snapshot_name(target_name),
         )
         if safety_result is None:
             return RedirectResponse(url="/saves", status_code=303)
@@ -407,7 +473,7 @@ def saves_session_restore(
         # the legacy state-only restore above and leave turn_logs etc. alone
         # rather than deleting narrative we never captured a replacement for.
         narrative_json = snap.get("narrative_json")
-        narrative_restored = bool(narrative_json)
+        narrative_restored = narrative_json is not None
         if narrative_restored:
             _restore_narrative(conn, session_id=session_id, narrative_json=narrative_json)
         else:
@@ -449,7 +515,9 @@ def saves_session_fork(
     session_id: int = Form(...),
     snapshot_id: int = Form(...),
     fork_title: str = Form(""),
+    request: Request = None,
 ) -> RedirectResponse:
+    ui = locale_for(request)
     paths = ensure_app_dirs()
     campaign_id, _current_session_id = get_current_campaign_session()
     conn = get_connection(paths.db_path)
@@ -461,7 +529,7 @@ def saves_session_fork(
             return RedirectResponse(url="/saves", status_code=303)
 
         source_name = (snap.get("snapshot_name") or _FORK_BASE_NAME).strip()
-        new_title = (fork_title or "").strip() or f"{source_name}-分叉"
+        new_title = (fork_title or "").strip() or f"{source_name}{ui('saves.fork.default_suffix')}"
         new_session_id = sessions.create_session(
             conn,
             campaign_id=campaign_id,

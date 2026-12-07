@@ -415,7 +415,7 @@ def game_turn_stream(
                         now = _claim_clock()
                         if now - claim_renewed_at >= _STREAM_CLAIM_RENEW_SECONDS:
                             if not pipeline.renew_generation_claim(conn, prepared=prepared):
-                                raise AdjudicationStoreCorrupt("生成租约已失效")
+                                raise AdjudicationStoreCorrupt("Generation lease expired")
                             claim_renewed_at = now
                     if first_token_ms is None:
                         first_token_ms = int((time.perf_counter() - t0) * 1000)

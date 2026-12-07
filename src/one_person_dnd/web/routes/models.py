@@ -191,7 +191,7 @@ def models_test(
         client = create_llm_client(cfg)
         resp = client.chat(
             [
-                ChatMessage(role="system", content="你是一个连通性测试助手。只回答 OK。"),
+                ChatMessage(role="system", content="You are a connectivity test assistant. Reply with OK only."),
                 ChatMessage(role="user", content="test"),
             ]
         )

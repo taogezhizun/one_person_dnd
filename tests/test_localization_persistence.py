@@ -126,7 +126,24 @@ class TestLocaleNeutralPersistence(unittest.TestCase):
                 "SELECT title FROM sessions WHERE parent_session_id = ? ORDER BY id DESC LIMIT 1",
                 (second_session_id,),
             ).fetchone()
-            self.assertEqual(fork["title"], "手动快照-分叉")
+            self.assertEqual(fork["title"], "手动快照-fork")
+        finally:
+            conn.close()
+
+        self.client.cookies.set(LOCALE_COOKIE, "zh-CN")
+        zh_response = self.client.post(
+            "/saves/session/fork",
+            data={"session_id": second_session_id, "snapshot_id": snapshot_id, "fork_title": ""},
+            follow_redirects=False,
+        )
+        self.assertEqual(zh_response.status_code, 303)
+        conn = get_connection(self.paths.db_path)
+        try:
+            zh_fork = conn.execute(
+                "SELECT title FROM sessions WHERE parent_session_id = ? ORDER BY id DESC LIMIT 1",
+                (second_session_id,),
+            ).fetchone()
+            self.assertEqual(zh_fork["title"], "手动快照-分叉")
         finally:
             conn.close()
 

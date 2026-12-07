@@ -4,6 +4,7 @@ from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from one_person_dnd.db import get_connection
+from one_person_dnd.db.defaults import format_structured_world_bible_content
 from one_person_dnd.db.repos import campaigns, story_journal, world_bible
 from one_person_dnd.paths import ensure_app_dirs
 from one_person_dnd.web.routes.common import get_current_campaign_session, templates
@@ -64,38 +65,29 @@ def world_bible_create(
     conn = get_connection(paths.db_path)
     try:
         t = type.strip()
-        lines: list[str] = []
-        if content_free.strip():
-            lines.append(content_free.strip())
-
-        def append_field(label: str, value: str) -> None:
-            cleaned = value.strip()
-            if cleaned:
-                lines.append(f"{label}：{cleaned}")
-
-        if t == "Location":
-            append_field("地理", location_geo)
-            append_field("势力", location_factions)
-            append_field("资源", location_resources)
-            append_field("危险", location_dangers)
-            append_field("关键地点", location_points)
-        elif t == "NPC":
-            append_field("外观", npc_appearance)
-            append_field("动机", npc_motivation)
-            append_field("秘密", npc_secret)
-            append_field("关系", npc_relations)
-            append_field("战斗倾向", npc_combat)
-        elif t == "Organization":
-            append_field("目标", org_goal)
-            append_field("资源", org_resources)
-            append_field("敌对", org_enemies)
-            append_field("影响范围", org_influence)
-        elif t == "Rule":
-            append_field("硬约束", rule_hard_constraints)
-            append_field("魔法规则", rule_magic)
-            append_field("禁忌", rule_taboos)
-
-        content = "\n".join(lines).strip() or "（空）"
+        content = format_structured_world_bible_content(
+            entry_type=t,
+            content_free=content_free,
+            fields={
+                "location_geo": location_geo,
+                "location_factions": location_factions,
+                "location_resources": location_resources,
+                "location_dangers": location_dangers,
+                "location_points": location_points,
+                "npc_appearance": npc_appearance,
+                "npc_motivation": npc_motivation,
+                "npc_secret": npc_secret,
+                "npc_relations": npc_relations,
+                "npc_combat": npc_combat,
+                "org_goal": org_goal,
+                "org_resources": org_resources,
+                "org_enemies": org_enemies,
+                "org_influence": org_influence,
+                "rule_hard_constraints": rule_hard_constraints,
+                "rule_magic": rule_magic,
+                "rule_taboos": rule_taboos,
+            },
+        )
         world_bible.insert_world_bible_entry(
             conn,
             campaign_id=campaign_id,

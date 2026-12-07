@@ -54,6 +54,7 @@ MESSAGES: dict[str, tuple[str, str]] = {
     "saves.fork.title": ("故事分支标题", "Story Branch Title"),
     "saves.fork.title_placeholder": ("故事分支标题（可选）", "Story branch title (optional)"),
     "saves.fork.create": ("创建故事分支", "Create Story Branch"),
+    "saves.fork.default_suffix": ("-分叉", "-fork"),
     "saves.snapshots.empty_title": ("本章还没有快照。", "This chapter has no snapshots yet."),
     "saves.snapshots.empty_hint": (
         "为当前状态命名并保存后，就能从这里恢复或创建故事分支。",

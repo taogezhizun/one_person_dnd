@@ -6,6 +6,12 @@ from fastapi.templating import Jinja2Templates
 
 from one_person_dnd.config import AppState, LLMConfig, load_app_state, load_llm_config, save_app_state
 from one_person_dnd.db import get_connection
+from one_person_dnd.db.defaults import (
+    DEFAULT_CAMPAIGN_NAME,
+    DEFAULT_LLM_PROFILE_NAME,
+    DEFAULT_SCENE,
+    DEFAULT_SESSION_TITLE,
+)
 from one_person_dnd.db.repos import app_settings, campaigns, llm_profiles, sessions
 from one_person_dnd.paths import ensure_app_dirs
 from one_person_dnd.web.labels import register_jinja_globals
@@ -34,9 +40,9 @@ def ensure_default_campaign_session() -> tuple[int, int]:
     try:
         campaign_id = campaigns.get_first_campaign_id(conn)
         if campaign_id is None:
-            campaign_id = campaigns.create_campaign(conn, "默认战役")
+            campaign_id = campaigns.create_campaign(conn, DEFAULT_CAMPAIGN_NAME)
             session_id = sessions.create_session(
-                conn, campaign_id=campaign_id, title="默认会话", current_scene="起始"
+                conn, campaign_id=campaign_id, title=DEFAULT_SESSION_TITLE, current_scene=DEFAULT_SCENE
             )
             conn.commit()
             return campaign_id, session_id
@@ -44,7 +50,7 @@ def ensure_default_campaign_session() -> tuple[int, int]:
         session_id = sessions.get_first_session_id(conn, campaign_id)
         if session_id is None:
             session_id = sessions.create_session(
-                conn, campaign_id=campaign_id, title="默认会话", current_scene="起始"
+                conn, campaign_id=campaign_id, title=DEFAULT_SESSION_TITLE, current_scene=DEFAULT_SCENE
             )
             conn.commit()
             return campaign_id, session_id
@@ -76,7 +82,7 @@ def get_current_campaign_session() -> tuple[int, int]:
         session_id = sessions.get_first_session_id(conn, campaign_id)
         if session_id is None:
             session_id = sessions.create_session(
-                conn, campaign_id=campaign_id, title="默认会话", current_scene="起始"
+                conn, campaign_id=campaign_id, title=DEFAULT_SESSION_TITLE, current_scene=DEFAULT_SCENE
             )
             conn.commit()
     finally:
@@ -102,7 +108,7 @@ def ensure_default_llm_profile_from_ini() -> None:
             return
         profile_id = llm_profiles.create_profile(
             conn,
-            name="默认配置",
+            name=DEFAULT_LLM_PROFILE_NAME,
             provider=(ini_cfg.provider or "openai_compat"),
             base_url=ini_cfg.base_url,
             api_key=ini_cfg.api_key,

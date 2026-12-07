@@ -5,6 +5,7 @@ from one_person_dnd.domain.characters import (
     CharacterSheetValidationError,
     describe_character_delta_contract,
     normalize_generated_character_sheet,
+    parse_character_sheet,
     summarize_character_sheet,
 )
 
@@ -311,3 +312,23 @@ class TestCharacterSummary(unittest.TestCase):
             {"STR", "DEX", "CON", "INT", "WIS", "CHA"},
         )
         self.assertIn("invalid_ability_scores", summary.rule_warnings)
+
+    def test_parse_character_sheet_rejects_nonfinite_json_constants(self) -> None:
+        for raw in (
+            '{"hp": NaN}',
+            '{"hp": Infinity}',
+            '{"hp": -Infinity}',
+            '{"party": [{"abilities": {"STR": NaN}}]}',
+        ):
+            with self.subTest(raw=raw):
+                with self.assertRaises(CharacterSheetValidationError):
+                    parse_character_sheet(raw)
+                summary = summarize_character_sheet(raw)
+                self.assertIn("invalid_character_sheet", summary.rule_warnings)
+
+    def test_parse_character_sheet_catches_deep_nesting_recursion_error(self) -> None:
+        deeply_nested = '{"a":' * 20000 + '1' + '}' * 20000
+        with self.assertRaises(CharacterSheetValidationError):
+            parse_character_sheet(deeply_nested)
+        summary = summarize_character_sheet(deeply_nested)
+        self.assertIn("invalid_character_sheet", summary.rule_warnings)

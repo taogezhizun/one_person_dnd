@@ -171,6 +171,15 @@ class CombatServiceTests(CombatFixture):
         with self.assertRaises(CombatError):
             service.restore(self.conn, self.session, dict(saved, pending_attempt_id="unapproved"))
 
+    def test_restore_rejects_empty_and_non_dict_or_malformed_combat_payloads(self):
+        self.approved()
+        before = service.snapshot(self.conn, self.session)
+        for bad_payload in ({}, [], "", 0, False, "corrupt", 123, {"encounter_id": "only"}):
+            with self.subTest(bad_payload=bad_payload):
+                with self.assertRaises(CombatError):
+                    service.restore(self.conn, self.session, bad_payload)
+                self.assertEqual(service.snapshot(self.conn, self.session), before)
+
     def test_start_with_pending_character_change_does_not_roll(self):
         state_change_requests.create_request(self.conn, session_id=self.session, turn_index=0, kind="state_delta", delta_json_text='{"party":[{"hp":11}]}')
         self.conn.commit()

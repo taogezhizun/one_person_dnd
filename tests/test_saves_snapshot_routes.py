@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from one_person_dnd.adjudication import AdjudicationRecord
+from one_person_dnd.combat import CombatError
 from one_person_dnd.db.conn import get_connection
 from one_person_dnd.db.repos import (
     adjudication_records,
@@ -669,6 +670,155 @@ class TestSaveSnapshotFullNarrativeRewind(unittest.TestCase):
                 self.assertIsNone(combat_encounters.get(conn, session_id=session_id))
                 self.assertIsNone(turn_runs.get(conn, session_id=session_id, attempt_id="future"))
                 self.assertEqual(state_change_requests.list_pending(conn, session_id=session_id), [])
+            finally:
+                conn.close()
+        finally:
+            tmp.cleanup()
+
+    def test_restore_narrative_fails_closed_on_empty_or_incomplete_payload_without_wiping_history(self) -> None:
+        tmp, paths = _make_env()
+        try:
+            conn = get_connection(paths.db_path)
+            try:
+                campaign_id = campaigns.create_campaign(conn, "完整性测试")
+                session_id = sessions.create_session(
+                    conn, campaign_id=campaign_id, title="第一章", current_scene="广场"
+                )
+                turn_logs.insert_turn_log(
+                    conn,
+                    session_id=session_id,
+                    turn_index=0,
+                    player_text="保留行动",
+                    dm_text="保留叙事",
+                    dice_events_json="[]",
+                )
+                conn.commit()
+
+                invalid_payloads = [
+                    "",
+                    "   ",
+                    "[]",
+                    "{}",
+                    json.dumps({"turn_logs": [], "story_journal_entries": [], "plot_threads": []}),
+                    json.dumps(
+                        {
+                            "turn_logs": "not-a-list",
+                            "story_journal_entries": [],
+                            "plot_threads": [],
+                            "session_summaries": [],
+                        }
+                    ),
+                    json.dumps(
+                        {
+                            "turn_logs": [],
+                            "story_journal_entries": [],
+                            "plot_threads": [],
+                            "session_summaries": [],
+                            "combat_encounter": {},
+                        }
+                    ),
+                ]
+                for payload in invalid_payloads:
+                    with self.subTest(payload=payload):
+                        with self.assertRaises((ValueError, CombatError)):
+                            saves._restore_narrative(conn, session_id=session_id, narrative_json=payload)
+                        turns = turn_logs.list_all_for_session(conn, session_id=session_id)
+                        self.assertEqual(len(turns), 1)
+                        self.assertEqual(turns[0]["player_text"], "保留行动")
+
+                bad_snapshot_id = session_snapshots.create_snapshot(
+                    conn,
+                    session_id=session_id,
+                    snapshot_name="损坏快照",
+                    turn_index=0,
+                    current_scene="损坏场景",
+                    session_state="",
+                    pinned_world_notes="",
+                    character_sheet_json="{}",
+                    narrative_json="{}",
+                )
+                conn.commit()
+            finally:
+                conn.close()
+
+            with (
+                patch("one_person_dnd.web.routes.saves.ensure_app_dirs", return_value=paths),
+                patch(
+                    "one_person_dnd.web.routes.saves.get_current_campaign_session",
+                    return_value=(campaign_id, session_id),
+                ),
+            ):
+                with self.assertRaises(ValueError):
+                    saves.saves_session_restore(session_id=session_id, snapshot_id=bad_snapshot_id)
+
+            conn = get_connection(paths.db_path)
+            try:
+                turns = turn_logs.list_all_for_session(conn, session_id=session_id)
+                self.assertEqual(len(turns), 1)
+                self.assertEqual(turns[0]["player_text"], "保留行动")
+                self.assertEqual(sessions.get_session_sidebar(conn, session_id)["current_scene"], "广场")
+            finally:
+                conn.close()
+        finally:
+            tmp.cleanup()
+
+    def test_restore_narrative_skips_non_dict_and_mismatched_attempt_id_adjudication_records(self) -> None:
+        tmp, paths = _make_env()
+        try:
+            conn = get_connection(paths.db_path)
+            try:
+                campaign_id = campaigns.create_campaign(conn, "裁决校验")
+                session_id = sessions.create_session(
+                    conn, campaign_id=campaign_id, title="第一章", current_scene="地窖"
+                )
+                turn_logs.insert_turn_log(
+                    conn,
+                    session_id=session_id,
+                    turn_index=0,
+                    player_text="正常回合",
+                    dm_text="叙事0",
+                    dice_events_json="[]",
+                    attempt_id="attempt-match",
+                    adjudication_json=json.dumps(
+                        {"attempt_id": "attempt-match", "request_fingerprint": "fp-match"}
+                    ),
+                )
+                turn_logs.insert_turn_log(
+                    conn,
+                    session_id=session_id,
+                    turn_index=1,
+                    player_text="冒名回合",
+                    dm_text="叙事1",
+                    dice_events_json="[]",
+                    attempt_id="attempt-real",
+                    adjudication_json=json.dumps(
+                        {"attempt_id": "attempt-other", "request_fingerprint": "fp-wrong"}
+                    ),
+                )
+                turn_logs.insert_turn_log(
+                    conn,
+                    session_id=session_id,
+                    turn_index=2,
+                    player_text="非对象回合",
+                    dm_text="叙事2",
+                    dice_events_json="[]",
+                    attempt_id="attempt-list",
+                    adjudication_json=json.dumps(["not", "a", "dict"]),
+                )
+                narrative = saves._capture_narrative_json(conn, session_id=session_id)
+
+                saves._restore_narrative(conn, session_id=session_id, narrative_json=narrative)
+                conn.commit()
+
+                self.assertIsNotNone(
+                    adjudication_records.get_by_attempt(conn, session_id=session_id, attempt_id="attempt-match")
+                )
+                self.assertIsNone(
+                    adjudication_records.get_by_attempt(conn, session_id=session_id, attempt_id="attempt-real")
+                )
+                self.assertIsNone(
+                    adjudication_records.get_by_attempt(conn, session_id=session_id, attempt_id="attempt-list")
+                )
             finally:
                 conn.close()
         finally:

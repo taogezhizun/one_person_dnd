@@ -132,3 +132,34 @@ class TestStateChanges(unittest.TestCase):
         merged = merge_state_delta(base, delta)
 
         self.assertEqual(merged["party"][0], {"name": "A", "hp": 8, "gold": 5})
+
+    def test_merge_ability_alias_replaces_canonical_entry_without_duplication(self) -> None:
+        for field_name in ("abilities", "ability_scores"):
+            for legacy in (False, True):
+                for alias_key, delta_value, expected_value in (
+                    ("strength", 16, 16),
+                    ("strength", 14, 14),
+                    ("力量", 18, 18),
+                    ("力量", 14, 14),
+                ):
+                    with self.subTest(field=field_name, legacy=legacy, alias=alias_key, val=delta_value):
+                        member = {"name": "Lyra", field_name: {"STR": 14, "DEX": 12}}
+                        delta_member = {field_name: {alias_key: delta_value}}
+                        base = member if legacy else {"party": [member]}
+                        delta = delta_member if legacy else {"party": [delta_member]}
+
+                        merged = merge_state_delta(base, delta)
+                        merged_member = merged if legacy else merged["party"][0]
+
+                        self.assertEqual(merged_member[field_name], {"STR": expected_value, "DEX": 12})
+                        self.assertNotIn(alias_key, merged_member[field_name])
+                        if delta_value == 14:
+                            self.assertEqual(merged, base)
+
+    def test_merge_canonical_ability_key_replaces_existing_alias_key(self) -> None:
+        base = {"party": [{"abilities": {"力量": 14, "DEX": 12}}]}
+        delta = {"party": [{"abilities": {"STR": 16}}]}
+
+        merged = merge_state_delta(base, delta)
+
+        self.assertEqual(merged["party"][0]["abilities"], {"STR": 16, "DEX": 12})
