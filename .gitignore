@@ -38,5 +38,8 @@ build/
 dist/
 .pytest_cache/
 
+# local notebooks
+*.local.ipynb
+
 # logs
 *.log

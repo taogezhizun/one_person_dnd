@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from urllib.parse import urlsplit
 
 from starlette.responses import PlainTextResponse
@@ -31,6 +32,16 @@ def _origin_parts(value: str) -> tuple[str, str, int] | None:
     except ValueError:
         return None
     return parsed.scheme.casefold(), parsed.hostname.casefold(), port
+
+
+def load_public_origin_from_env() -> str | None:
+    """Read and validate optional DND_PUBLIC_ORIGIN for reverse-proxied deployments."""
+    origin = os.environ.get("DND_PUBLIC_ORIGIN", "").strip() or None
+    if origin is None:
+        return None
+    if _origin_parts(origin) is None:
+        raise ValueError("DND_PUBLIC_ORIGIN must be an HTTP(S) origin without a path")
+    return origin.rstrip("/")
 
 
 class UnsafeWriteProtectionMiddleware:

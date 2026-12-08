@@ -1,4 +1,5 @@
 import io
+import os
 import tempfile
 import unittest
 from contextlib import redirect_stderr
@@ -87,6 +88,45 @@ class TestUnsafeWriteProtection(unittest.TestCase):
         self.assertEqual(response.status_code, 303)
         saves_page = self.client.get("/saves")
         self.assertIn("legacy-local-campaign", saves_page.text)
+
+    def test_public_origin_env_allows_proxied_https_origin_without_owner_auth(self) -> None:
+        proxied_origin = "https://proxied.example"
+        with patch.dict(
+            os.environ,
+            {"DND_AUTH_REQUIRED": "0", "DND_PUBLIC_ORIGIN": f"{proxied_origin}/"},
+        ):
+            with TestClient(create_app(), base_url="http://127.0.0.1:8000") as proxied:
+                allowed = proxied.post(
+                    "/saves/campaign/new",
+                    data={"name": "proxied-origin-campaign"},
+                    headers={
+                        "Origin": proxied_origin,
+                        "Sec-Fetch-Site": "same-origin",
+                    },
+                    follow_redirects=False,
+                )
+                self.assertEqual(allowed.status_code, 303)
+
+                rejected = proxied.post(
+                    "/saves/campaign/new",
+                    data={"name": "evil-proxied-campaign"},
+                    headers={"Origin": "https://evil.example"},
+                    follow_redirects=False,
+                )
+                self.assertEqual(rejected.status_code, 403)
+
+                saves_page = proxied.get("/saves")
+                self.assertIn("proxied-origin-campaign", saves_page.text)
+                self.assertNotIn("evil-proxied-campaign", saves_page.text)
+
+    def test_invalid_public_origin_env_fails_closed_before_db_init(self) -> None:
+        with (
+            patch.dict(os.environ, {"DND_AUTH_REQUIRED": "0", "DND_PUBLIC_ORIGIN": "https://bad.example/path"}),
+            patch("one_person_dnd.web.app.init_db") as init_db_mock,
+            self.assertRaises(ValueError),
+        ):
+            create_app()
+        init_db_mock.assert_not_called()
 
 
 class TestLauncherNetworkSafety(unittest.TestCase):

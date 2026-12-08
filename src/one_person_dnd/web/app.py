@@ -11,19 +11,20 @@ from one_person_dnd.db import init_db
 from one_person_dnd.paths import ensure_app_dirs
 from one_person_dnd.web.auth import AuthRuntime, AuthSettings, OwnerAccessMiddleware, SESSION_COOKIE, SESSION_SECONDS
 from one_person_dnd.web.localization import LocaleMiddleware, locale_for
-from one_person_dnd.web.security import UnsafeWriteProtectionMiddleware
+from one_person_dnd.web.security import UnsafeWriteProtectionMiddleware, load_public_origin_from_env
 
 
 def create_app() -> FastAPI:
     app = FastAPI(title="one_person_dnd")
     auth_settings = AuthSettings.from_env()
+    public_origin = auth_settings.public_origin if auth_settings else load_public_origin_from_env()
     auth_runtime = AuthRuntime(auth_settings)
     app.state.owner_auth = auth_runtime
     app.add_middleware(OwnerAccessMiddleware, runtime=auth_runtime)
     app.add_middleware(
         UnsafeWriteProtectionMiddleware,
         require_origin=auth_settings is not None,
-        public_origin=auth_settings.public_origin if auth_settings else None,
+        public_origin=public_origin,
     )
     if auth_settings:
         from starlette.middleware.sessions import SessionMiddleware
